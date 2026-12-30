@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>Lecture 9 — Mass Storage · Operating System I</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Briefing Palette */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --on-secondary: #ffffff;
+      --secondary-soft: #e6f0f3;
+      --tertiary: #785008;
+      --tertiary-soft: #f5e6c4;
+      --error: #b42318;
+      --error-soft: #fbeae8;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #2b6e52;
+      --positive-soft: #e6f2ec;
+      --warning: #9a5b00;
+      --warning-soft: #fdf3dc;
+      --focus: #1f4e5f;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Fonts (Arabic first + Briefing Latin voices) */
+      --font-headline: 'Noto Sans Arabic', 'Source Serif 4', serif;
+      --font-body: 'Noto Sans Arabic', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Noto Sans Arabic', 'Geist Mono', monospace;
+      --font-mono: 'Geist Mono', monospace;
+      --font-latin-serif: 'Source Serif 4', serif;
+      --font-latin-sans: 'Plus Jakarta Sans', sans-serif;
+
+      /* Shape & Effects */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(1.85rem, 1.35rem + 2vw, 2.75rem);
+      --headline-size: clamp(1.3rem, 1.1rem + 0.9vw, 1.75rem);
+      --subhead-size: clamp(1.05rem, 0.98rem + 0.35vw, 1.25rem);
+      --body-size: clamp(1rem, 0.96rem + 0.15vw, 1.0625rem);
+      --label-size: 0.8125rem;
+
+      /* Spacing */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.75;
+    }
+
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    /* Layout Container */
+    .page-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: var(--space-lg) var(--space-md) var(--space-2xl);
+      display: grid;
+      gap: var(--space-xl);
+    }
+    .page-shell * { min-width: 0; }
+
+    /* LTR Helpers inside RTL */
+    .en-inline {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: var(--font-latin-sans);
+      font-weight: 600;
+      color: var(--secondary);
+      padding: 0 var(--space-xs);
+    }
+    .ltr-block {
+      direction: ltr;
+      text-align: left;
+      font-family: var(--font-latin-sans);
+    }
+    .mono-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Dossier Header */
+    .dossier-header {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: 4px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+    }
+    .dossier-bar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 800;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-block;
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .main-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .standfirst {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--secondary);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    /* Study Control & Progress Strip */
+    .study-controls {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .progress-wrap {
+      flex: 1 1 260px;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .progress-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .progress-track {
+      height: 10px;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--secondary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      border: 1px solid var(--outline);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover { background: var(--secondary); border-color: var(--secondary); }
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-secondary:hover { background: var(--surface-container-high); }
+    .btn-gold {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--outline);
+    }
+    .btn-gold:hover { background: var(--tertiary-soft); }
+
+    /* Quick Slide Index */
+    .slide-index-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+      gap: var(--space-xs);
+    }
+    .index-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      text-decoration: none;
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      font-weight: 600;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .index-link:hover { background: var(--surface-container-high); }
+    .index-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .index-num {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.78rem;
+      color: var(--secondary);
+      background: var(--secondary-soft);
+      padding: 2px 6px;
+      border-radius: var(--badge-radius);
+      flex-shrink: 0;
+    }
+
+    /* Legend for Study Tags */
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      font-size: 0.9rem;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 2px var(--space-sm);
+      border-radius: var(--badge-radius);
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+    .tag-understand { background: var(--secondary-soft); color: var(--secondary); }
+    .tag-memorize { background: var(--tertiary-soft); color: var(--tertiary); }
+    .tag-practice { background: var(--positive-soft); color: var(--positive); }
+    .tag-sheet { background: var(--primary-container); color: var(--on-primary-container); }
+
+    /* Topic Divider */
+    .topic-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: 2px solid var(--outline);
+      padding-bottom: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .topic-title {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    /* Paper-Style Slide Card */
+    .slide-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      box-shadow: 0 1px 0 var(--outline-variant);
+    }
+    .slide-card.is-done {
+      border-right: 5px solid var(--positive);
+    }
+    .slide-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+    }
+    .slide-meta-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .slide-badge {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: var(--badge-radius);
+      direction: ltr;
+    }
+    .slide-heading {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.35;
+      color: var(--on-surface);
+    }
+
+    .done-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .done-toggle[aria-pressed="true"] {
+      background: var(--positive-soft);
+      color: var(--positive);
+      border-color: var(--positive);
+    }
+    .done-toggle:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+    /* Content Grids inside Slides */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Concept Sub-Panels */
+    .sub-panel {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .sub-panel-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--secondary);
+      margin: 0;
+    }
+
+    /* Easy English Exam Box */
+    .exam-english-box {
+      background: var(--secondary-soft);
+      border-right: 4px solid var(--secondary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .exam-box-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--secondary);
+    }
+    .exam-sentence {
+      direction: ltr;
+      text-align: left;
+      font-family: var(--font-latin-sans);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      margin: 0;
+    }
+    .exam-translation {
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Memory Trick Box */
+    .memory-trick {
+      background: var(--tertiary-soft);
+      border-right: 4px solid var(--tertiary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.95rem;
+    }
+    .memory-trick strong { color: var(--tertiary); }
+
+    /* Exam Alerts: Note, Pro Tip, Common Trap */
+    .alerts-stack {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .alert-box {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--card-border);
+      font-size: 0.94rem;
+    }
+    .alert-note {
+      background: var(--surface-container);
+      border-right: 4px solid var(--primary);
+    }
+    .alert-tip {
+      background: var(--warning-soft);
+      border-right: 4px solid var(--warning);
+    }
+    .alert-trap {
+      background: var(--error-soft);
+      border-right: 4px solid var(--error);
+    }
+    .alert-title { font-weight: 800; margin-left: var(--space-xs); }
+    .alert-trap .alert-title { color: var(--error); }
+    .alert-tip .alert-title { color: var(--warning); }
+
+    /* Law / Formula Box */
+    .law-box {
+      background: var(--surface-container);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .formula-line {
+      direction: ltr;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.35rem);
+      font-weight: 700;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      color: var(--on-surface);
+      overflow-x: auto;
+    }
+
+    /* Tables */
+    .table-scroll {
+      overflow-x: auto;
+      border: var(--card-border);
+      border-radius: var(--rounded);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface-container-low);
+      font-size: 0.94rem;
+    }
+    th, td {
+      padding: var(--space-sm) var(--space-md);
+      text-align: right;
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-container);
+      font-weight: 800;
+      border-bottom: 1.5px solid var(--outline);
+      color: var(--on-surface);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* SVG Diagram Containers */
+    .diagram-frame {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .diagram-caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      margin: 0;
+    }
+    svg.diagram-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 360px;
+    }
+
+    /* Interactive Step Simulator */
+    .sim-box {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-top: 3px solid var(--secondary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .sim-stage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .sim-node {
+      background: var(--surface-container-low);
+      border: 2px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      text-align: center;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+    .sim-node.active {
+      background: var(--primary-container);
+      border-color: var(--outline);
+    }
+    .sim-node-title {
+      font-weight: 800;
+      font-size: 0.85rem;
+      direction: ltr;
+    }
+    .sim-node-state {
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+    .sim-node.active .sim-node-state {
+      color: var(--on-primary-container);
+      font-weight: 700;
+    }
+    .sim-explain {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    /* Interactive Unit Converter */
+    .converter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .text-input, .select-input {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: 1.5px solid var(--outline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      width: 100%;
+    }
+    .text-input:focus-visible, .select-input:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Topic Review & Questions Box */
+    .review-box {
+      background: var(--surface-container);
+      border: 1.5px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .review-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+    }
+    .review-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0;
+    }
+    .qa-item {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .qa-question {
+      font-weight: 700;
+      margin: 0;
+    }
+    .answer-panel {
+      background: var(--positive-soft);
+      border-right: 4px solid var(--positive);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      display: none;
+    }
+    .answer-panel.visible { display: block; }
+
+    /* Interactive MCQ Options */
+    .mcq-options {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .mcq-btn {
+      text-align: right;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .mcq-btn:hover { background: var(--surface-container-high); }
+    .mcq-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .mcq-btn.selected-correct {
+      background: var(--positive-soft);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+    .mcq-btn.selected-wrong {
+      background: var(--error-soft);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .mcq-feedback {
+      font-size: 0.9rem;
+      font-weight: 700;
+      min-height: 1.4em;
+    }
+
+    /* Flashcard Trainer */
+    .flashcard-stage {
+      background: var(--background);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .flashcard-face {
+      min-height: 170px;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: grid;
+      align-content: center;
+      gap: var(--space-sm);
+      text-align: center;
+    }
+    .flash-term {
+      font-family: var(--font-latin-sans);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--secondary);
+      direction: ltr;
+    }
+    .flash-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Cheat Sheet Table */
+    .cheat-table th {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Mobile Adjustments */
+    @media (max-width: 640px) {
+      .page-shell { padding: var(--space-sm); gap: var(--space-lg); }
+      .slide-card, .dossier-header, .review-box { padding: var(--space-md); }
+      th, td { padding: var(--space-xs) var(--space-sm); font-size: 0.86rem; }
+    }
+
+    /* Print Friendly Paper Style */
+    @media print {
+      body { background: var(--surface-container-low); font-size: 11pt; }
+      .study-controls, .no-print, .flashcard-stage, .sim-box .action-row { display: none !important; }
+      .slide-card, .review-box {
+        box-shadow: none;
+        border: 1px solid var(--outline);
+        break-inside: avoid-page;
+      }
+      .answer-panel { display: block !important; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* ---- additions: English memorisation + fill-in diagrams ---- */
+    svg { direction: ltr; }
+    .mem-en { direction: ltr; text-align: left; }
+    .mem-en ol, .mem-en ul { margin: 0; padding-left: 1.35rem; padding-right: 0; }
+    .mem-en li + li { margin-top: 0.3rem; }
+    .en-table { direction: ltr; }
+    .en-table th, .en-table td { text-align: left; }
+    .home-link { font-weight: 700; color: inherit; }
+
+    .dr-fig { align-content: start; }
+    .dr-pic { position: relative; direction: ltr; width: 100%; max-width: 620px; margin: 0 auto; background: #fff; }
+    .dr-pic img { display: block; width: 100%; height: auto; }
+    .mask { position: absolute; display: flex; align-items: center; justify-content: center; background: #fff3c4; border: 1.5px solid #b42318; color: #b42318; font: 800 0.8rem/1 sans-serif; overflow: visible; }
+    .mask.open { display: none; }
+    .fig-show, .fig-quiz { display: grid; gap: 0.6rem; }
+    .fig-quiz[hidden], .fig-show[hidden] { display: none; }
+    .fig-show > button { justify-self: center; }
+    .fig-hush { filter: blur(7px); pointer-events: none; user-select: none; }
+    .fig-q { direction: ltr; text-align: left; margin: 0; }
+    .fig-inputs { list-style: none; direction: ltr; text-align: left; padding: 0; margin: 0; display: grid; gap: 0.4rem 1rem; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); }
+    .fig-inputs label { display: flex; align-items: center; gap: 0.4rem; }
+    .fig-inputs li.wide { grid-column: 1 / -1; }
+    .fig-inputs li.wide label { flex-wrap: wrap; }
+    .fig-l { font-weight: 800; color: #b42318; }
+    .fig-inputs input { flex: 1; min-width: 0; min-height: 40px; padding: 0.3rem 0.5rem; border: 1.5px solid var(--outline); border-radius: 4px; background: #fff; color: #17181a; font: inherit; }
+    .fig-inputs input.ok { border-color: #2b6e52; background: #e6f2ec; }
+    .fig-inputs input.no { border-color: #b42318; background: #fbeae8; }
+    .fig-ans { display: block; font-weight: 700; color: #2b6e52; padding-left: 1.8rem; font-size: 0.92rem; }
+    .fig-score { margin: 0; font-weight: 800; }
+    .fig-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .formula-box {
+      background: var(--background);
+      border: 2px solid var(--outline);
+      border-left: 6px solid var(--primary-container);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      margin: var(--space-md) 0;
+    }
+    .formula-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--tertiary);
+      margin-bottom: var(--space-xs);
+    }
+    .formula-eq {
+      direction: ltr;
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.35rem);
+      font-weight: 600;
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      padding: 0.85rem 1rem;
+      border-radius: var(--rounded);
+      overflow-x: auto;
+      margin-bottom: var(--space-md);
+    }
+
+    /* Callouts: NOTE, PRO TIP, EXAM TRAP, MEMORY TRICK */
+    .lab-panel {
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      margin: var(--space-md) 0;
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+      margin-bottom: var(--space-md);
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .field-group label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+    }
+    .field-group input,
+    .field-group select {
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      padding: 0.55rem 0.7rem;
+      min-height: 44px;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+    }
+    .field-group select { padding-right: 2rem; }
+    .field-group input:focus,
+    .field-group select:focus { border-color: var(--secondary); }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin: var(--space-md) 0;
+    }
+    .metric-tile {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: 3px solid var(--secondary);
+      border-radius: var(--rounded);
+      padding: 0.75rem;
+    }
+    .metric-tile .m-label {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .metric-tile .m-val {
+      font-family: var(--font-headline);
+      font-size: 1.45rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .viz-box {
+      min-height: 240px;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .inline-status {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--error);
+      min-height: 1.2em;
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Footer */
+    .formula-box, .calc-steps { direction: ltr; text-align: left; }
+    .formula-eq { overflow-wrap: anywhere; }
+    .given { direction: ltr; text-align: left; padding: 0.8rem 1rem; background: var(--surface-container); border-left: 4px solid var(--secondary); border-radius: 4px; line-height: 1.8; }
+    .field-group label { text-transform: none; }
+    .star-note { color: var(--on-surface-variant); font-size: 0.92rem; }
+    #s-svg { display: block; width: 100%; min-width: 460px; height: auto; margin-top: 1rem; background: #fff; }
+
+    /* ---- site navigation bar ---- */
+    html { scroll-padding-top: 4.5rem; }
+    .site-nav { position: sticky; top: 0; z-index: 50; background: #17181a; color: #fff; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
+    .site-nav-in { display: flex; align-items: center; gap: 0.25rem; max-width: 1180px; margin: 0 auto; padding: 0.35rem 0.75rem; }
+    .site-tabs { display: flex; gap: 0.25rem; overflow-x: auto; flex: 1; min-width: 0; direction: ltr; scrollbar-width: none; }
+    .site-tabs a, .site-toc > summary { display: flex; align-items: center; min-height: 44px; padding: 0 0.85rem; border-radius: 6px; color: #fff; text-decoration: none; font-weight: 700; font-size: 0.95rem; white-space: nowrap; }
+    .site-tabs a:hover, .site-toc > summary:hover { background: #34363b; }
+    .site-tabs a[aria-current] { background: #f2b705; color: #17181a; }
+    .site-nav a:focus-visible, .site-nav summary:focus-visible { outline: 3px solid #f2b705; outline-offset: -3px; }
+    .site-toc > summary { cursor: pointer; list-style: none; border: 1px solid #6a6d74; }
+    .site-toc > summary::-webkit-details-marker { display: none; }
+    .site-toc-list { position: absolute; top: 100%; right: 0; left: 0; margin: 0 auto; max-width: 1180px; max-height: calc(100vh - 5rem); max-height: calc(100dvh - 5rem); overflow-y: auto; padding: 0.75rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 0.15rem 0.75rem; background: #fff; border: 1px solid #17181a; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+    .site-toc-list a { display: flex; gap: 0.6rem; align-items: center; min-height: 40px; padding: 0.2rem 0.5rem; color: #17181a; text-decoration: none; border-radius: 4px; }
+    .site-toc-list a:hover, .site-toc-list a:focus-visible { background: #f1efe8; }
+    .site-toc-list b { min-width: 1.6rem; color: #1f4e5f; }
+    @media (max-width: 520px) { .site-tabs a, .site-toc > summary { padding: 0 0.6rem; font-size: 0.88rem; } }
+    @media print { .site-nav { display: none; } }
+  </style>
+</head>
+<body>
+<nav class="site-nav" aria-label="محتويات الموقع"><div class="site-nav-in"><div class="site-tabs"><a lang="en" href="index.html">Lecture 1</a><a lang="en" href="lecture-2.html">Lecture 2</a><a lang="en" href="lecture-9.html" aria-current="page">Lecture 9</a><a lang="en" href="final-exam.html">Final Exam</a></div><details class="site-toc"><summary>الأقسام</summary><div class="site-toc-list"><a href="#slide-01"><b dir="ltr">01</b><span>تحتاج تعرف الأول</span></a><a href="#slide-02"><b dir="ltr">02</b><span>Mass Storage Structure</span></a><a href="#slide-03"><b dir="ltr">03</b><span>Moving-head Disk</span></a><a href="#slide-04"><b dir="ltr">04</b><span>Hard Disk Drives</span></a><a href="#slide-05"><b dir="ltr">05</b><span>Hard Disk Performance</span></a><a href="#slide-06"><b dir="ltr">06</b><span>Nonvolatile Memory Devices</span></a><a href="#slide-07"><b dir="ltr">07</b><span>NAND Controller Algorithms</span></a><a href="#slide-08"><b dir="ltr">08</b><span>RAM drives + Magnetic Tape</span></a><a href="#slide-09"><b dir="ltr">09</b><span>Disk Attachment</span></a><a href="#slide-10"><b dir="ltr">10</b><span>Disk Structure / Address Mapping</span></a><a href="#slide-11"><b dir="ltr">11</b><span>HDD Scheduling: الهدف</span></a><a href="#slide-12"><b dir="ltr">12</b><span>FCFS</span></a><a href="#slide-13"><b dir="ltr">13</b><span>SCAN (Elevator)</span></a><a href="#slide-14"><b dir="ltr">14</b><span>C-SCAN</span></a><a href="#slide-15"><b dir="ltr">15</b><span>SSTF · LOOK · C-LOOK</span></a><a href="#slide-16"><b dir="ltr">16</b><span>جرّب بنفسك (Simulator)</span></a><a href="#slide-17"><b dir="ltr">17</b><span>Selecting an Algorithm + Deadline</span></a><a href="#slide-18"><b dir="ltr">18</b><span>NVM Scheduling</span></a><a href="#slide-19"><b dir="ltr">19</b><span>Error Detection & Correction</span></a><a href="#slide-20"><b dir="ltr">20</b><span>Storage Device Management</span></a><a href="#slide-21"><b dir="ltr">21</b><span>Swap-Space Management</span></a><a href="#slide-22"><b dir="ltr">22</b><span>Storage Attachment</span></a><a href="#slide-23"><b dir="ltr">23</b><span>NAS و Cloud Storage</span></a><a href="#slide-24"><b dir="ltr">24</b><span>Storage Array و SAN</span></a><a href="#slide-25"><b dir="ltr">25</b><span>RAID Structure</span></a><a href="#slide-26"><b dir="ltr">26</b><span>RAID Levels</span></a><a href="#slide-27"><b dir="ltr">27</b><span>Snapshot · Replication · Hot spare</span></a><a href="#slide-28"><b dir="ltr">28</b><span>ZFS</span></a><a href="#slide-29"><b dir="ltr">29</b><span>Object Storage و HDFS</span></a><a href="#slide-30"><b dir="ltr">30</b><span>Flashcards + خريطة Sheet 5</span></a><a href="#slide-31"><b dir="ltr">31</b><span>امتحان تجريبي</span></a><a href="#slide-32"><b dir="ltr">32</b><span>CHEAT SHEET</span></a></div></details></div></nav>
+  <div class="page-shell">
+
+    <!-- HEADER / DOSSIER COVER -->
+    <header class="dossier-header">
+      <div class="dossier-bar">
+        <div class="dossier-bar-group">
+          <span class="dossier-pill">PAPER STUDY GUIDE</span>
+          <span class="dossier-meta">CHAPTER 11 — MASS-STORAGE SYSTEMS</span>
+        </div>
+        <span class="dossier-meta">ALL SLIDES + CHEAT SHEET</span>
+      </div>
+
+      <h1 class="main-title">محاضرة 9: <bdi dir="ltr">Mass Storage, Disk Scheduling &amp; RAID</bdi></h1>
+      <p class="standfirst">الشرح بالعامية المصرية، والحفظ كله بالإنجليزي وبنفس كلمات سلايد الدكتور. المحاضرة دي لسه ما جاتش في أي امتحان عندنا، وليها جزء كبير في <bdi>Sheet 5</bdi>، فذاكرها كويس.</p>
+
+      <div class="legend-bar" aria-label="دليل رموز المذاكرة">
+        <strong>خطة مذاكرتك:</strong>
+        <span class="tag tag-understand">للفهم: افهم الفكرة الأول</span>
+        <span class="tag tag-memorize">للحفظ: إنجليزي بكلمات السلايد</span>
+        <span class="tag tag-practice">للتدريب: أسئلة الشيت والامتحان</span>
+        <span class="tag tag-sheet">مطلوب في Sheet 5</span>
+      </div>
+
+      <!-- INTERACTIVE STUDY TOOLBAR -->
+      <section class="study-controls no-print" aria-label="أدوات المذاكرة والتنقل">
+        <div class="controls-top">
+          <div class="progress-wrap">
+            <div class="progress-label-row">
+              <span>تقدمك في المذاكرة (علّم كل Slide تخلصها)</span>
+              <span id="progress-text" class="mono-ltr">⁦0 / 32⁩ Slides (0%)</span>
+            </div>
+            <div class="progress-track">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-gold" onclick="toggleAllAnswers(true)">إظهار كل الإجابات</button>
+            <button type="button" class="btn btn-secondary" onclick="toggleAllAnswers(false)">إخفاء الإجابات للاختبار</button>
+            <button type="button" class="btn btn-primary" onclick="printStudySheet()">طباعة كملخص ورقي (Print)</button>
+            <button type="button" id="reset-progress-btn" class="btn btn-secondary" onclick="resetStudyProgress(this)">تصفير التقدم</button>
+          </div>
+        </div>
+
+        
+      </section>
+    </header>
+
+    <!-- SLIDE 01: PREREQUISITES -->
+    <div class="topic-banner"><h2 class="topic-title">Topic 1: الهارد ديسك وأداؤه</h2><span class="tag tag-sheet" dir="ltr">Sheet 5: Slides 4–8, 21</span></div>
+
+    <article id="slide-01" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 01</span><span class="tag tag-understand">للفهم</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-01" aria-pressed="false" onclick="toggleSlideDone('slide-01', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">قبل ما تبدأ: كلمات لازم تبقى واضحة</h2>
+<div class="table-scroll"><table class=""><thead><tr><th>الكلمة</th><th>معناها ببساطة</th></tr></thead><tbody><tr><td><bdi>Volatile / Nonvolatile</bdi></td><td>بيتمسح لما الكهربا تقطع / بيفضل محفوظ. الـ <bdi>DRAM</bdi> بيتمسح، والهارد والـ <bdi>SSD</bdi> بيفضلوا.</td></tr><tr><td><bdi>HDD</bdi></td><td>هارد ميكانيكي: أقراص بتلف وراس بتتحرك. فيه وقت ضايع في الحركة.</td></tr><tr><td><bdi>NVM / SSD</bdi></td><td>شرايح إلكترونية من غير أي حركة، فأسرع بكتير.</td></tr><tr><td><bdi>I/O request</bdi></td><td>طلب قراءة أو كتابة. لو الهارد مشغول، الطلبات بتقف في <bdi>queue</bdi>.</td></tr><tr><td><bdi>Block</bdi></td><td>أصغر حتة داتا بتتنقل مرة واحدة.</td></tr><tr><td><bdi>b</bdi> و <bdi>B</bdi></td><td><bdi>Gb</bdi> يعني <bdi>gigabit</bdi>، و <bdi>GB</bdi> يعني <bdi>gigabyte</bdi>. البايت 8 بت، فخد بالك في المسائل.</td></tr></tbody></table></div>
+<div class="sub-panel"><h3 class="sub-panel-title">المحاضرة في سطر</h3><p>الهارد بطيء عشان بيتحرك. فالمحاضرة كلها: إزاي نحسب وقته، نقلل حركته (<bdi>scheduling</bdi>)، نجهزه ونوصّله، ونحمي الداتا لو عطل (<bdi>RAID</bdi>).</p></div>
+    </article>
+
+    <article id="slide-02" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 02</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 5: Slide 4</bdi></span><span class="tag tag-memorize">حفظ</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-02" aria-pressed="false" onclick="toggleSlideDone('slide-02', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Mass Storage Structure: التخزين الكبير الدايم</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>عشان تقرا حاجة من الهارد: الدراع يتحرك للـ <bdi>cylinder</bdi> الصح (<bdi>seek</bdi>)، وبعدين تستنى القرص يلف لحد ما الـ <bdi>sector</bdi> ييجي تحت الراس (<bdi>rotational latency</bdi>).</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 4</span></div><div class="exam-sentence mem-en"><ol><li>Bulk of secondary storage for modern computers is <strong>hard disk drives (HDDs)</strong> and <strong>nonvolatile memory (NVM) devices</strong>.</li><li>HDDs <strong>spin platters of magnetically-coated material</strong> under <strong>moving read-write heads</strong>.</li><li>Drives rotate at <strong>60 to 250 times per second</strong>.</li><li><strong>Transfer rate</strong> is rate at which <strong>data flow between drive and computer</strong>.</li><li><strong>Positioning time (random-access time)</strong> is time to move disk arm to desired cylinder (<strong>seek time</strong>) and time for desired sector to rotate under the disk head (<strong>rotational latency</strong>).</li><li><strong>Head crash</strong> results from disk head <strong>making contact with the disk surface</strong> – that’s bad.</li><li>Disks can be <strong>removable</strong>.</li></ol></div></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>Positioning = Seek + Rotational.</strong> <strong>S</strong>eek = arm move<strong>s</strong>. <strong>R</strong>otational = platter <strong>r</strong>otates.</div>
+<div class="alert-box alert-trap"><span class="alert-title">⚠️ فخ:</span> الـ <strong>positioning time</strong> اسمه التاني <strong>random-access time</strong>. ومش بيشمل وقت نقل الداتا نفسها.</div>
+    </article>
+
+    <article id="slide-03" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 03</span><span class="tag tag-sheet"><bdi dir="ltr">Slide 6</bdi></span><span class="tag tag-memorize">ارسم وسمّي</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-03" aria-pressed="false" onclick="toggleSlideDone('slide-03', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Moving-head Disk Mechanism: أجزاء الهارد</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>كل <bdi>platter</bdi> عليه دواير اسمها <bdi>tracks</bdi>، وكل دايرة متقسمة <bdi>sectors</bdi>. نفس الدايرة على كل الأقراص فوق بعض اسمها <bdi>cylinder</bdi>.</p></div>
+<div class="diagram-frame dr-fig" data-fig="disk9"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Moving-head Disk Mechanism</bdi> (سلايد 6)</p><div class="fig-show"><div class="dr-pic"><img src="img/disk9.png" alt="Moving-head Disk Mechanism" width="439" height="346" loading="lazy"></div><button type="button" class="btn btn-secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/disk9.png" alt="Same diagram with hidden labels" width="439" height="346" loading="lazy"><span class="mask" data-k="0" style="left:8.20%;top:4.38%;width:10.16%;height:5.94%">a</span><span class="mask" data-k="1" style="left:39.18%;top:4.69%;width:10.98%;height:5.94%">b</span><span class="mask" data-k="2" style="left:77.87%;top:22.97%;width:20.16%;height:6.09%">c</span><span class="mask" data-k="3" style="left:3.44%;top:29.22%;width:12.30%;height:5.47%">d</span><span class="mask" data-k="4" style="left:5.25%;top:57.19%;width:14.10%;height:5.94%">e</span><span class="mask" data-k="5" style="left:50.98%;top:56.25%;width:14.59%;height:10.00%">f</span><span class="mask" data-k="6" style="left:4.59%;top:79.38%;width:9.18%;height:5.94%">g</span><span class="mask" data-k="7" style="left:45.41%;top:85.47%;width:6.39%;height:5.47%">h</span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="track" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="spindle" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="arm assembly" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(d)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="3" data-ans="sector" aria-label="Blank d"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(e)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="4" data-ans="cylinder" aria-label="Blank e"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(f)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="5" data-ans="read-write head" aria-label="Blank f"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(g)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="6" data-ans="platter" aria-label="Blank g"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(h)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="7" data-ans="arm" aria-label="Blank h"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="btn btn-secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="btn btn-secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="btn btn-secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+<div class="table-scroll"><table class=""><thead><tr><th>Part</th><th>يعني إيه</th></tr></thead><tbody><tr><td><bdi>platter</bdi></td><td>القرص نفسه، متغطي بمادة مغناطيسية.</td></tr><tr><td><bdi>track <i>t</i></bdi></td><td>دايرة واحدة على وش القرص.</td></tr><tr><td><bdi>sector <i>s</i></bdi></td><td>حتة من الدايرة.</td></tr><tr><td><bdi>cylinder <i>c</i></bdi></td><td>نفس الـ track على كل الأقراص.</td></tr><tr><td><bdi>spindle</bdi></td><td>العمود اللي بيلف الأقراص.</td></tr><tr><td><bdi>read-write head</bdi></td><td>الراس اللي بتقرا وتكتب.</td></tr><tr><td><bdi>arm / arm assembly</bdi></td><td>الدراع / المجموعة اللي بتحرك كل الدراعات مع بعض.</td></tr></tbody></table></div>
+<div class="alert-box alert-trap"><span class="alert-title">⚠️ فخ:</span> <strong>track</strong> على قرص واحد، و<strong>cylinder</strong> على كل الأقراص.</div>
+    </article>
+
+    <article id="slide-04" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 04</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 5: Slide 7</bdi></span><span class="tag tag-memorize">حفظ</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-04" aria-pressed="false" onclick="toggleSlideDone('slide-04', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Hard Disk Drives: الأرقام اللي في السلايد</h2>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 7</span></div><div class="exam-sentence mem-en"><ol><li>Platters range from <strong>.85” to 14”</strong> (historically). Commonly <strong>3.5”, 2.5”, and 1.8”</strong>.</li><li>Range from <strong>⁦30GB⁩ to 3TB</strong> per drive.</li><li><strong>Transfer Rate – theoretical – 6 Gb/sec</strong>.</li><li><strong>Effective Transfer Rate – real – 1Gb/sec</strong>.</li><li>Seek time from <strong>⁦3ms⁩ to ⁦12ms⁩</strong> – <strong>⁦9ms⁩</strong> common for desktop drives.</li><li>Average seek time measured or calculated based on <strong>⁦1/3⁩ of tracks</strong>.</li><li>Latency based on <strong>spindle speed</strong>: 1 / (RPM / 60) = <strong>60 / RPM</strong>.</li><li>Average latency = <strong>½ latency</strong>.</li></ol></div></div>
+<div class="sub-panel"><h3 class="sub-panel-title">ليه نص؟</h3><p>ساعات الـ <bdi>sector</bdi> بيبقى تحت الراس على طول، وساعات لازم القرص يلف لفة كاملة. فالمتوسط نص لفة.</p></div>
+<div class="alert-box alert-trap"><span class="alert-title">⚠️ فخ:</span> <strong>6 Gb/sec</strong> ده النظري، والحقيقي <strong>1 Gb/sec</strong>. والاتنين <strong>bits</strong> مش bytes.</div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>Theoretical 6, Effective 1.</strong> Full rotation = 60 / RPM. Average = <strong>half</strong>.</div>
+    </article>
+
+    <article id="slide-05" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 05</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 5: Slides 8, 21</bdi></span><span class="tag tag-memorize">مسألة مهمة</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-05" aria-pressed="false" onclick="toggleSlideDone('slide-05', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Hard Disk Performance: احسب وقت القراءة</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>اجمع كل وقت ضايع: الدراع يتحرك + القرص يلف + الداتا تتنقل + الـ controller يشتغل.</p></div>
+<div class="table-scroll"><table class="en-table "><thead><tr><th>Term (Slide 21)</th><th>Memorize</th></tr></thead><tbody><tr><td><strong>Seek Time</strong></td><td>time to move disk arm to desired cylinder</td></tr><tr><td><strong>Rotational Latency</strong></td><td>time for desired sector to rotate under the disk head</td></tr><tr><td><strong>Access Time</strong></td><td>average seek time + average latency</td></tr><tr><td><strong>Transmission Time</strong></td><td>amount to transfer / transfer rate</td></tr><tr><td><strong>Read Time</strong> ⭐</td><td>access time + transmission time (plus controller overhead if given)</td></tr></tbody></table></div>
+<div class="formula-box"><div class="formula-label">Slide 8 formulas</div><div class="formula-eq">Average latency = ½ × (60 / RPM) sec = 30,000 / RPM ms</div><div class="formula-eq">Average access time = average seek time + average latency</div><div class="formula-eq">Average I/O time = average access time + (amount to transfer / transfer rate) + controller overhead</div></div>
+<h3 class="sub-panel-title">مسألة السلايد، خطوة خطوة</h3><p class="mem-en"><strong>Transfer a ⁦4KB⁩ block on a 7200 RPM disk with a ⁦5ms⁩ average seek time, 1Gb/sec transfer rate with a .1ms controller overhead.</strong></p>
+<ol class="mem-en calc-steps"><li>Average latency = ⁦30,000 / 7200⁩ = <strong>⁦4.17 ms⁩</strong></li><li>Average access time = ⁦5 + 4.17⁩ = <strong>⁦9.17 ms⁩</strong></li><li>Transfer time = ⁦4KB⁩ / 1Gb/s = (⁦4 × 8⁩) / 1024² sec = ⁦32 / 1,048,576⁩ sec = <strong>⁦0.031 ms⁩</strong></li><li>Average I/O time = ⁦9.17 + 0.031 + 0.1⁩ = <strong>⁦9.301 ms⁩</strong></li></ol>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 8: access latency</span></div><div class="exam-sentence mem-en"><ul><li>For <strong>fastest</strong> disk ⁦3ms⁩ + ⁦2ms⁩ = <strong>⁦5ms⁩</strong></li><li>For <strong>slow</strong> disk ⁦9ms⁩ + ⁦5.56ms⁩ = <strong>⁦14.56ms⁩</strong></li></ul></div></div>
+<div class="alert-box alert-trap"><span class="alert-title">⚠️ فخ:</span> السلايد بتجمع الـ overhead الأول: ⁦5 + 4.17 + 0.1 = 9.27⁩، وبعدين ونزود 0.031 تطلع <strong>⁦9.301 ms⁩</strong>. نفس الناتج. ومتنساش تضرب الـ <strong>KB × 8</strong> عشان السرعة بالـ bits.</div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>S + L + T + O</strong> = <strong>S</strong>eek + <strong>L</strong>atency + <strong>T</strong>ransfer + <strong>O</strong>verhead.</div>
+<section class="lab-panel no-print" aria-label="Timing calculator"><h3 class="sub-panel-title">جرّب أرقام من عندك (حُل بإيدك الأول)</h3>
+ <div class="controls-grid"><div class="field-group"><label for="c-seek">Seek (ms)</label><input id="c-seek" type="number" min="0" step="0.1" value="5" oninput="timing()"></div><div class="field-group"><label for="c-rpm">RPM</label><input id="c-rpm" type="number" min="1" value="7200" oninput="timing()"></div><div class="field-group"><label for="c-size">Size (KB)</label><input id="c-size" type="number" min="0" value="4" oninput="timing()"></div><div class="field-group"><label for="c-rate">Rate (Gb/sec)</label><input id="c-rate" type="number" min="0.01" step="0.1" value="1" oninput="timing()"></div><div class="field-group"><label for="c-over">Overhead (ms)</label><input id="c-over" type="number" min="0" step="0.1" value="0.1" oninput="timing()"></div></div>
+ <div class="metrics-strip" dir="ltr"><div class="metric-tile"><div class="m-label">Avg latency</div><div class="m-val" id="o-lat"></div></div><div class="metric-tile"><div class="m-label">Access time</div><div class="m-val" id="o-acc"></div></div><div class="metric-tile"><div class="m-label">Transfer time</div><div class="m-val" id="o-tr"></div></div><div class="metric-tile"><div class="m-label">Average I/O time</div><div class="m-val" id="o-io"></div></div></div><p>الحاسبة مش بتقرّب في النص، فبتطلع <bdi>9.297</bdi>. السلايد قرّبت 4.1667 لـ 4.17 فطلعت <bdi>9.301</bdi>. في الامتحان اكتب رقم السلايد.</p></section>
+<p class="star-note">⭐ = شرح إضافي مش مكتوب في السلايد.</p>
+    </article>
+
+    <section class="review-box" aria-label="مراجعة Topic 1"><div class="review-header"><h3 class="review-title">مراجعة Topic 1</h3><span class="tag tag-practice">تدريب</span></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Define: seek time, rotational latency, access time, transmission time.</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n1', this)">اعرض الإجابة النموذجية</button><div id="ans-n1" class="answer-panel"><div class="ltr-block mem-en"><strong>Seek time:</strong> time to move disk arm to desired cylinder.<br><strong>Rotational latency:</strong> time for desired sector to rotate under the disk head.<br><strong>Access time:</strong> average seek time + average latency.<br><strong>Transmission time:</strong> amount to transfer / transfer rate.</div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Find the average I/O time to transfer ⁦8KB⁩ on a 15,000 RPM disk, average seek ⁦3 ms⁩, 1Gb/sec, controller overhead ⁦0.2 ms⁩.</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n2', this)">اعرض الإجابة النموذجية</button><div id="ans-n2" class="answer-panel"><div class="ltr-block mem-en">Latency = ⁦30,000 / 15,000⁩ = <strong>⁦2 ms⁩</strong><br>Access = ⁦3 + 2⁩ = <strong>⁦5 ms⁩</strong><br>Transfer = ⁦64 / 1024⁩² sec = <strong>⁦0.061 ms⁩</strong><br>Average I/O time = ⁦5 + 0.061 + 0.2⁩ = <strong>⁦5.261 ms⁩</strong></div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">What is a head crash?</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_1', 'l9_1_0')"><bdi dir="ltr">A) The disk arm moves to the wrong cylinder</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_1', 'l9_1_1')"><bdi dir="ltr">B) The disk head makes contact with the disk surface</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_1', 'l9_1_2')"><bdi dir="ltr">C) The platter stops spinning</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_1', 'l9_1_3')"><bdi dir="ltr">D) The controller loses power</bdi></button></div><div id="fb-l9_1" class="mcq-feedback"></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Average rotational latency of a 6000 RPM disk is:</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_2', 'l9_2_0')"><bdi dir="ltr">A) ⁦10 ms⁩</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_2', 'l9_2_1')"><bdi dir="ltr">B) ⁦5 ms⁩</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_2', 'l9_2_2')"><bdi dir="ltr">C) ⁦2.5 ms⁩</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_2', 'l9_2_3')"><bdi dir="ltr">D) ⁦6 ms⁩</bdi></button></div><div id="fb-l9_2" class="mcq-feedback"></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Positioning time equals:</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_3', 'l9_3_0')"><bdi dir="ltr">A) seek time + rotational latency</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_3', 'l9_3_1')"><bdi dir="ltr">B) seek time + transfer time</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_3', 'l9_3_2')"><bdi dir="ltr">C) rotational latency + overhead</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_3', 'l9_3_3')"><bdi dir="ltr">D) transfer time only</bdi></button></div><div id="fb-l9_3" class="mcq-feedback"></div></div></section>
+
+    <div class="topic-banner"><h2 class="topic-title">Topic 2: الـ NVM والتوصيل</h2><span class="tag tag-sheet" dir="ltr">Sheet 5: Slides 12, 15–17</span></div>
+
+    <article id="slide-06" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 06</span><span class="tag tag-sheet"><bdi dir="ltr">Slides 10–11</bdi></span><span class="tag tag-memorize">حفظ</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-06" aria-pressed="false" onclick="toggleSlideDone('slide-06', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Nonvolatile Memory Devices: الـ SSD وإخواته</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>مفيش حاجة بتتحرك، فمفيش <bdi>seek</bdi> ولا <bdi>rotational latency</bdi>. بس فيه مشكلة: ما ينفعش تكتب فوق القديم، لازم تمسح الأول، والمسح بيستهلك الخلايا.</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 10</span></div><div class="exam-sentence mem-en"><ul><li>If disk-drive like, then called <strong>solid-state disks (SSDs)</strong>.</li><li>Other forms include <strong>USB drives</strong>, DRAM disk replacements, surface-mounted on motherboards, and main storage in devices like <strong>smartphones</strong>.</li></ul></div></div>
+<div class="table-scroll"><table class="en-table "><thead><tr><th>Compared with HDD</th><th>NVM</th></tr></thead><tbody><tr><td>Reliability</td><td>can be <strong>more reliable</strong></td></tr><tr><td>Price</td><td><strong>more expensive</strong> per MB</td></tr><tr><td>Life span</td><td>maybe <strong>shorter</strong> – need careful management</td></tr><tr><td>Capacity</td><td><strong>less</strong></td></tr><tr><td>Speed</td><td><strong>much faster</strong></td></tr><tr><td>Moving parts</td><td><strong>no moving parts</strong>, so <strong>no seek time or rotational latency</strong></td></tr><tr><td>Connection</td><td>busses can be too slow → connect directly to <strong>PCI</strong></td></tr></tbody></table></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 11</span></div><div class="exam-sentence mem-en"><ol><li>Read and written in <strong>“page”</strong> increments (think sector) but <strong>can’t overwrite in place</strong>.</li><li>Must first be <strong>erased</strong>, and erases happen in larger <strong>“block”</strong> increments.</li><li>Can only be erased a <strong>limited number of times</strong> before worn out – <strong>~ 100,000</strong>.</li><li>Life span measured in <strong>drive writes per day (DWPD)</strong>.</li><li>A 1TB NAND drive with rating of <strong>5DWPD</strong> is expected to have <strong>5TB per day</strong> written within warrantee period without failing.</li></ol></div></div>
+<div class="alert-box alert-trap"><span class="alert-title">⚠️ فخ:</span> القراءة والكتابة بالـ <strong>page</strong>، والمسح بالـ <strong>block</strong>.</div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>P</strong>age = <strong>p</strong>ut (read/write). <strong>B</strong>lock = <strong>b</strong>lank (erase).</div>
+    </article>
+
+    <article id="slide-07" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 07</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 5: Slide 12</bdi></span><span class="tag tag-memorize">مهم جدًا للمقالي</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-07" aria-pressed="false" onclick="toggleSlideDone('slide-07', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">NAND Flash Controller Algorithms: الأربعة اللي لازم تحفظهم</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>لأن مفيش كتابة فوق القديم، الـ <bdi>block</bdi> بيبقى فيه صفحات صالحة وصفحات قديمة. الـ <bdi>controller</bdi> بيعرف مكان الصالح، وينضّف القديم، ويوزّع الكتابة عشان مفيش خلية تموت بدري.</p></div>
+<div class="diagram-frame dr-fig" data-fig="nand9"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">NAND block with valid and invalid pages</bdi> (سلايد 12)</p><div class="dr-pic"><img src="img/nand9.png" alt="NAND block with valid and invalid pages" width="382" height="167" loading="lazy"></div></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 12</span></div><div class="exam-sentence mem-en"><ol><li>With <strong>no overwrite</strong>, pages end up with <strong>mix of valid and invalid data</strong>.</li><li>To track which logical blocks are valid, controller maintains <strong>flash translation layer (FTL)</strong> table.</li><li>Also implements <strong>garbage collection</strong> to <strong>free invalid page space</strong>.</li><li>Allocates <strong>overprovisioning</strong> to provide <strong>working space for GC</strong>.</li><li>Each cell has lifespan, so <strong>wear leveling</strong> needed to <strong>write equally to all cells</strong>.</li></ol></div></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>F-G-O-W</strong>: <strong>F</strong>TL (track valid) → <strong>G</strong>arbage collection (free invalid) → <strong>O</strong>verprovisioning (space for GC) → <strong>W</strong>ear leveling (write equally).</div>
+<p>⭐ <bdi>TRIM</bdi>: أمر من الـ OS يقول للـ SSD إن الملف اتمسح. مش في السلايد.</p>
+    </article>
+
+    <article id="slide-08" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 08</span><span class="tag tag-sheet"><bdi dir="ltr">Slides 13–14</bdi></span><span class="tag tag-memorize">حفظ</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-08" aria-pressed="false" onclick="toggleSlideDone('slide-08', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Volatile Memory و Magnetic Tape: الأسرع والأبطأ</h2>
+<div class="sub-panel"><h3 class="sub-panel-title"><bdi>RAM drive</bdi></h3><p>حتة من الـ DRAM بنستعملها كأنها هارد. سريعة جدًا، بس بتتمسح مع الكهربا.</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 13</span></div><div class="exam-sentence mem-en"><ol><li><strong>DRAM</strong> frequently used as mass-storage device. <strong>Not technically secondary storage because volatile</strong>, but can have file systems, be used like very fast secondary storage.</li><li><strong>RAM drives</strong> (including RAM disks) present as <strong>raw block devices</strong>, commonly file system formatted.</li><li>Why RAM drives? Caches / buffers are allocated / managed by <strong>programmer, operating system, hardware</strong>; RAM drives are <strong>under user control</strong>.</li><li>Used as <strong>high speed temporary storage</strong>: programs could share bulk data, quickly, by reading/writing to RAM drive.</li></ol></div></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 14 (short form)</span></div><div class="exam-sentence mem-en"><ol><li><strong>Magnetic tape</strong> was used as an <strong>early secondary-storage medium</strong>. It is <strong>nonvolatile</strong> and can hold <strong>large quantities of data</strong>.</li><li>Its access time is <strong>slow</strong>: random access is about <strong>a thousand times slower than HDDs</strong> and about <strong>a hundred thousand times slower than SSDs</strong>.</li><li>Used mainly for <strong>backup</strong>, for storage of <strong>infrequently used information</strong>, and as a medium for <strong>transferring information from one system to another</strong>.</li></ol></div></div>
+<div class="alert-box alert-trap"><span class="alert-title">⚠️ فخ:</span> الـ RAM drive تخزين <strong>volatile</strong>، فمش <strong>secondary storage</strong> بالمعنى الحرفي.</div>
+    </article>
+
+    <article id="slide-09" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 09</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 5: Slide 16</bdi></span><span class="tag tag-memorize">حفظ</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-09" aria-pressed="false" onclick="toggleSlideDone('slide-09', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Disk Attachment: الهارد بيتوصل إزاي</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>الـ CPU بيحط الأمر عند الـ <bdi>host controller</bdi>، وهو يكلم الـ <bdi>device controller</bdi> اللي في الهارد، والداتا بتعدّي بالـ <bdi>DMA</bdi> على الميموري على طول.</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 16</span></div><div class="exam-sentence mem-en"><ol><li><strong>Host-attached storage</strong> accessed through <strong>I/O ports</strong> talking to <strong>I/O busses</strong>.</li><li>Several busses available: <strong>ATA, SATA, eSATA, SAS</strong> (serial attached SCSI), <strong>USB</strong>, and <strong>fibre channel (FC)</strong>. Most common is <strong>SATA</strong>.</li><li>Because NVM much faster than HDD, new fast interface for NVM called <strong>NVM express (NVMe)</strong>, connecting <strong>directly to PCI bus</strong>.</li><li>Data transfers on a bus carried out by special electronic processors called <strong>controllers</strong> (or <strong>host-bus adapters, HBAs</strong>).</li><li><strong>Host controller</strong> on the <strong>computer end</strong> of the bus, <strong>device controller</strong> on <strong>device end</strong>.</li></ol></div></div>
+<h3 class="sub-panel-title">الترتيب (احفظه بالترتيب)</h3>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 16: steps</span></div><div class="exam-sentence mem-en"><ol><li>Computer places command on <strong>host controller</strong>, using <strong>memory-mapped I/O ports</strong>.</li><li>Host controller <strong>sends messages to device controller</strong>.</li><li>Data transferred via <strong>DMA</strong> between device and computer <strong>DRAM</strong>.</li></ol></div></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>Host → Device → DMA.</strong> HDD = SATA. NVM = NVMe on PCI.</div>
+    </article>
+
+    <article id="slide-10" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 10</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 5: Slides 15, 17</bdi></span><span class="tag tag-memorize">حفظ</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-10" aria-pressed="false" onclick="toggleSlideDone('slide-10', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Disk Structure: الـ OS بيشوف الهارد صف طويل</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>الـ OS مش شايف أقراص ولا دواير. شايف <bdi>array</bdi> واحد طويل من الـ <bdi>blocks</bdi>: 0، 1، 2... والهارد هو اللي بيحوّل الرقم لمكان حقيقي.</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 17</span></div><div class="exam-sentence mem-en"><ol><li>Disk drives are addressed as large <strong>1-dimensional arrays of logical blocks</strong>, where the logical block is the <strong>smallest unit of transfer</strong>.</li><li><strong>Low-level formatting</strong> creates logical blocks on physical media.</li><li>The 1-dimensional array of logical blocks is <strong>mapped into the sectors of the disk sequentially</strong>.</li><li><strong>Sector 0</strong> is the <strong>first sector of the first track on the outermost cylinder</strong>.</li><li>Mapping proceeds in order <strong>through that track</strong>, then the <strong>rest of the tracks in that cylinder</strong>, and then through the <strong>rest of the cylinders from outermost to innermost</strong>.</li><li>Logical to physical address should be easy, <strong>except for bad sectors</strong> and <strong>non-constant # of sectors per track</strong> via <strong>constant angular velocity</strong>.</li></ol></div></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>Track → Cylinder → next cylinder, outermost to innermost.</strong></div>
+<div class="alert-box alert-trap"><span class="alert-title">⚠️ فخ:</span> الترقيم بيبدأ من <strong>برّه (outermost)</strong> لجوّه، مش العكس.</div>
+<p>الشيت كاتب <bdi>Disk structure slide 15</bdi>، والسلايد رقم 15 مش موجودة في ملف الـ PDF. الكلام ده من سلايد 17، وهو نفس الموضوع.</p>
+    </article>
+
+    <section class="review-box" aria-label="مراجعة Topic 2"><div class="review-header"><h3 class="review-title">مراجعة Topic 2</h3><span class="tag tag-practice">تدريب</span></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">List the NAND flash controller algorithms and what each one does.</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n3', this)">اعرض الإجابة النموذجية</button><div id="ans-n3" class="answer-panel"><div class="ltr-block mem-en">1. <strong>Flash translation layer (FTL)</strong> table: track which logical blocks are valid<br>2. <strong>Garbage collection:</strong> free invalid page space<br>3. <strong>Overprovisioning:</strong> provide working space for GC<br>4. <strong>Wear leveling:</strong> write equally to all cells</div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Complete: The logical block is the ______ unit of transfer. Sector 0 is the first sector of the ______ track on the ______ cylinder.</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n4', this)">اعرض الإجابة النموذجية</button><div id="ans-n4" class="answer-panel"><div class="ltr-block mem-en"><strong>smallest</strong> … <strong>first</strong> … <strong>outermost</strong></div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">In NAND flash, erases happen in units of:</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_4', 'l9_4_0')"><bdi dir="ltr">A) pages</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_4', 'l9_4_1')"><bdi dir="ltr">B) blocks</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_4', 'l9_4_2')"><bdi dir="ltr">C) sectors</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_4', 'l9_4_3')"><bdi dir="ltr">D) cells</bdi></button></div><div id="fb-l9_4" class="mcq-feedback"></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Which one gives working space for garbage collection?</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_5', 'l9_5_0')"><bdi dir="ltr">A) Wear leveling</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_5', 'l9_5_1')"><bdi dir="ltr">B) FTL</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_5', 'l9_5_2')"><bdi dir="ltr">C) Overprovisioning</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_5', 'l9_5_3')"><bdi dir="ltr">D) DWPD</bdi></button></div><div id="fb-l9_5" class="mcq-feedback"></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">NVMe connects directly to the:</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_6', 'l9_6_0')"><bdi dir="ltr">A) SATA bus</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_6', 'l9_6_1')"><bdi dir="ltr">B) USB bus</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_6', 'l9_6_2')"><bdi dir="ltr">C) PCI bus</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_6', 'l9_6_3')"><bdi dir="ltr">D) fibre channel</bdi></button></div><div id="fb-l9_6" class="mcq-feedback"></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">A RAM drive is not technically secondary storage because it is:</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_7', 'l9_7_0')"><bdi dir="ltr">A) slow</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_7', 'l9_7_1')"><bdi dir="ltr">B) volatile</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_7', 'l9_7_2')"><bdi dir="ltr">C) expensive</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_7', 'l9_7_3')"><bdi dir="ltr">D) small</bdi></button></div><div id="fb-l9_7" class="mcq-feedback"></div></div></section>
+
+    <div class="topic-banner"><h2 class="topic-title">Topic 3: HDD Scheduling</h2><span class="tag tag-sheet" dir="ltr">Sheet 5: Slides 18–28</span></div>
+
+    <article id="slide-11" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 11</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 5: Slides 18–20</bdi></span><span class="tag tag-memorize">حفظ</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-11" aria-pressed="false" onclick="toggleSlideDone('slide-11', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">HDD Scheduling: نرتب الطلبات عشان نقلل الحركة</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>فيه طلبات كتير واقفة في الـ queue. لو خدمناهم بترتيب ذكي، الدراع هيتحرك أقل. كل ما المسافة أقل، الـ <bdi>seek time</bdi> أقل.</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 18</span></div><div class="exam-sentence mem-en"><ol><li>The operating system is responsible for <strong>using hardware efficiently</strong> — for the disk drives, this means having a <strong>fast access time and disk bandwidth</strong>.</li><li><strong>Minimize seek time.</strong> Seek time ≈ <strong>seek distance</strong>.</li><li><strong>Disk bandwidth</strong> is the <strong>total number of bytes transferred, divided by the total time</strong> between the first request for service and the completion of the last transfer.</li></ol></div></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 19</span></div><div class="exam-sentence mem-en"><ol><li>Sources of disk I/O request: <strong>OS, system processes, users processes</strong>.</li><li>I/O request includes: <strong>input or output mode, disk address, memory address, number of sectors to transfer</strong>.</li><li>OS maintains <strong>queue of requests, per disk or device</strong>.</li><li><strong>Idle</strong> disk can immediately work on I/O request, <strong>busy</strong> disk means work must <strong>queue</strong>.</li><li>Optimization algorithms <strong>only make sense when a queue exists</strong>.</li><li>In the past, OS responsible for queue management; now, <strong>built into the storage devices, controllers</strong>. Just provide <strong>LBAs</strong>, handle sorting of requests.</li></ol></div></div>
+<div class="given" dir="ltr"><strong>The slide’s example (cylinders 0–199):</strong><br>Queue = 98, 183, 37, 122, 14, 124, 65, 67 &nbsp;·&nbsp; Head pointer = 53</div>
+    </article>
+
+    <article id="slide-12" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 12</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 5: Slide 22</bdi></span><span class="tag tag-practice">مسألة</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-12" aria-pressed="false" onclick="toggleSlideDone('slide-12', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">FCFS: بالدور زي ما جُم</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>اللي طلب الأول يتخدم الأول. عادل، بس الدراع بيروح وييجي كتير.</p></div>
+<div class="diagram-frame dr-fig" data-fig="fcfs9"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">FCFS</bdi> (سلايد 22)</p><div class="fig-show"><div class="dr-pic"><img src="img/fcfs9.png" alt="FCFS" width="475" height="346" loading="lazy"></div><button type="button" class="btn btn-secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/fcfs9.png" alt="Same diagram with hidden labels" width="475" height="346" loading="lazy"><span class="mask" data-k="0" style="left:1.82%;top:26.72%;width:93.79%;height:71.87%">a</span></div><ol class="fig-inputs"><li class="wide"><label><span class="fig-l">(a) Order served after 53</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="98, 183, 37, 122, 14, 124, 65, 67" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li class="wide"><label><span class="fig-l">(b) Total head movement (cylinders)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="640" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="btn btn-secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="btn btn-secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="btn btn-secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+<div class="given calc" dir="ltr">53 → 98 → 183 → 37 → 122 → 14 → 124 → 65 → 67<br>⁦45 + 85 + 146 + 85 + 108 + 110 + 59 + 2⁩ = <strong>640 cylinders</strong></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>F</strong>irst <strong>C</strong>ome <strong>F</strong>irst <strong>S</strong>erved: copy the queue in the same order, add the differences.</div>
+    </article>
+
+    <article id="slide-13" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 13</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 5: Slides 23–24</bdi></span><span class="tag tag-practice">مسألة</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-13" aria-pressed="false" onclick="toggleSlideDone('slide-13', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">SCAN: زي الأسانسير</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>الدراع يمشي في اتجاه واحد يخدم كل اللي قدامه لحد آخر القرص، وبعدين يلف ويخدم وهو راجع.</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 23</span></div><div class="exam-sentence mem-en"><ol><li>The disk arm <strong>starts at one end</strong> of the disk, and <strong>moves toward the other end, servicing requests until it gets to the other end</strong> of the disk, where the head movement is <strong>reversed</strong> and servicing continues.</li><li>SCAN algorithm sometimes called the <strong>elevator algorithm</strong>.</li><li>If requests are <strong>uniformly dense</strong>, <strong>largest density at other end</strong> of disk and those <strong>wait the longest</strong>.</li></ol></div></div>
+<div class="diagram-frame dr-fig" data-fig="scan9"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">SCAN</bdi> (سلايد 24) · الاتجاه في الرسمة ناحية الصفر</p><div class="fig-show"><div class="dr-pic"><img src="img/scan9.png" alt="SCAN" width="486" height="362" loading="lazy"></div><button type="button" class="btn btn-secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/scan9.png" alt="Same diagram with hidden labels" width="486" height="362" loading="lazy"><span class="mask" data-k="0" style="left:1.48%;top:24.78%;width:95.70%;height:74.03%">a</span></div><ol class="fig-inputs"><li class="wide"><label><span class="fig-l">(a) Path after 53 (include the disk end)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="37, 14, 0, 65, 67, 98, 122, 124, 183" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="btn btn-secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="btn btn-secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="btn btn-secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+<div class="given calc" dir="ltr">53 → 37 → 14 → 0 → 65 → 67 → 98 → 122 → 124 → 183<br>(⁦53 − 0⁩) + (⁦183 − 0⁩) = ⁦53 + 183⁩ = <strong>236 cylinders</strong></div>
+<div class="alert-box alert-trap"><span class="alert-title">⚠️ السلايد فيها رقمين مختلفين:</span> سلايد 23 مكتوب فيها <strong>208</strong>، بس رسمة سلايد 24 بتوصل للصفر، وده حسابه <strong>236</strong>. الـ 208 بتطلع لو الدراع لف من عند 14 من غير ما يوصل للصفر: <bdi dir="ltr">⁦39 + 169 = 208⁩</bdi>. <strong>اسأل الدكتور عايز أنهي.</strong> وفي الامتحان اكتب المسار كله عشان طريقتك تبان.</div>
+    </article>
+
+    <article id="slide-14" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 14</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 5: Slides 25–26</bdi></span><span class="tag tag-practice">مسألة</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-14" aria-pressed="false" onclick="toggleSlideDone('slide-14', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">C-SCAN: اتجاه واحد وبس</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>يخدم وهو طالع بس. لما يوصل للآخر يرجع للأول على طول من غير ما يخدم حد. كده الانتظار متساوي أكتر للكل.</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 25</span></div><div class="exam-sentence mem-en"><ol><li>Provides a <strong>more uniform wait time than SCAN</strong>.</li><li>The head moves <strong>from one end of the disk to the other, servicing requests as it goes</strong>.</li><li>When it reaches the other end, it <strong>immediately returns to the beginning</strong> of the disk, <strong>without servicing any requests on the return trip</strong>.</li><li>Treats the cylinders as a <strong>circular list</strong> that wraps around from the last cylinder to the first one.</li></ol></div></div>
+<div class="diagram-frame dr-fig" data-fig="cscan9"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">C-SCAN</bdi> (سلايد 26) · الاتجاه ناحية 199</p><div class="fig-show"><div class="dr-pic"><img src="img/cscan9.png" alt="C-SCAN" width="472" height="329" loading="lazy"></div><button type="button" class="btn btn-secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/cscan9.png" alt="Same diagram with hidden labels" width="472" height="329" loading="lazy"><span class="mask" data-k="0" style="left:0.76%;top:25.25%;width:96.49%;height:74.10%">a</span></div><ol class="fig-inputs"><li class="wide"><label><span class="fig-l">(a) Path after 53 (include both disk ends)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="65, 67, 98, 122, 124, 183, 199, 0, 14, 37" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="btn btn-secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="btn btn-secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="btn btn-secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+<div class="given calc" dir="ltr">53 → 65 → 67 → 98 → 122 → 124 → 183 → 199 → 0 → 14 → 37<br>(⁦199 − 53⁩) + (⁦199 − 0⁩) + (⁦37 − 0⁩) = ⁦146 + 199 + 37⁩ = <strong>382 cylinders</strong></div>
+<div class="alert-box alert-trap"><span class="alert-title">⚠️ فخ:</span> السلايد سايبة السؤال مفتوح: <strong>Total number of cylinders?</strong> لو رجوع الراس محسوب يبقى <strong>382</strong>، ولو مش محسوب يبقى ⁦146 + 37⁩ = <strong>183</strong>. اكتب انت حسبت إيه.</div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>C</strong> = <strong>C</strong>ircular: serve one way, jump back empty.</div>
+    </article>
+
+    <article id="slide-15" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 15</span><span class="tag tag-sheet"><bdi dir="ltr">Slide 27 + ⭐</bdi></span><span class="tag tag-understand">للفهم</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-15" aria-pressed="false" onclick="toggleSlideDone('slide-15', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">SSTF و LOOK و C-LOOK: الأسماء اللي ممكن تقابلك</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p><strong>SSTF</strong> اسمه بس في سلايد 27: بيروح لأقرب طلب دايمًا. <strong>LOOK</strong> و<strong>C-LOOK</strong> ⭐ مش في السلايد: زي SCAN وC-SCAN بس بيلفوا من عند آخر طلب، مش آخر القرص.</p></div>
+<div class="table-scroll"><table class="en-table "><thead><tr><th>Algorithm</th><th>Path from 53</th><th>Total</th></tr></thead><tbody><tr><td><strong>SSTF</strong> ⭐</td><td>65, 67, 37, 14, 98, 122, 124, 183</td><td>⁦12 + 2 + 30 + 23 + 84 + 24 + 2 + 59⁩ = <strong>236</strong></td></tr><tr><td><strong>LOOK</strong> ⭐ (toward 0)</td><td>37, 14, 65, 67, 98, 122, 124, 183</td><td>⁦39 + 169⁩ = <strong>208</strong></td></tr><tr><td><strong>C-LOOK</strong> ⭐ (toward 199)</td><td>65, 67, 98, 122, 124, 183, 14, 37</td><td>⁦130 + 169 + 23⁩ = <strong>322</strong></td></tr></tbody></table></div>
+<div class="alert-box alert-trap"><span class="alert-title">⚠️ فخ:</span> <strong>SSTF</strong> ممكن يعمل <strong>starvation</strong>: طلب بعيد يفضل مستني طول ما فيه طلبات قريبة.</div>
+<p class="star-note">⭐ = شرح إضافي مش مكتوب في السلايد.</p>
+    </article>
+
+    <article id="slide-16" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 16</span><span class="tag tag-practice">تدريب</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-16" aria-pressed="false" onclick="toggleSlideDone('slide-16', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">محاكي الـ Disk Scheduling: حُل على ورق وبعدين قارن</h2>
+<section class="lab-panel" id="sched-lab" aria-label="Disk scheduling simulator"><div class="controls-grid"><div class="field-group"><label for="s-algo">Algorithm</label><select id="s-algo" onchange="defaultDir();sched(false)"><option>FCFS</option><option>SCAN</option><option>C-SCAN</option><option>SSTF</option><option>LOOK</option><option>C-LOOK</option></select></div><div class="field-group"><label for="s-head">Head (0–199)</label><input id="s-head" type="number" min="0" max="199" value="53" oninput="sched(false)"></div><div class="field-group"><label for="s-dir">Direction</label><select id="s-dir" onchange="sched(false)"><option value="down">toward 0</option><option value="up">toward 199</option></select></div><div class="field-group"><label for="s-q">Queue</label><input id="s-q" dir="ltr" value="98, 183, 37, 122, 14, 124, 65, 67" oninput="sched(false)"></div></div>
+ <div class="action-row"><button type="button" class="btn btn-secondary" onclick="newQueue()">مسألة جديدة</button><button type="button" class="btn btn-primary" onclick="sched(true)">اظهر الحل</button></div><p id="s-err" class="inline-status" role="status"></p>
+ <div id="s-out" hidden><div class="given calc" dir="ltr" id="s-path"></div><div class="svg-scroll"><svg id="s-svg" role="img" aria-label="Head movement"></svg></div></div></section>
+    </article>
+
+    <article id="slide-17" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 17</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 5: Slide 27</bdi></span><span class="tag tag-memorize">مهم للمقالي</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-17" aria-pressed="false" onclick="toggleSlideDone('slide-17', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Selecting a Disk-Scheduling Algorithm: نختار أنهي؟</h2>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 27</span></div><div class="exam-sentence mem-en"><ol><li><strong>SSTF</strong> is <strong>common</strong> and has a <strong>natural appeal</strong>.</li><li><strong>SCAN and C-SCAN</strong> perform better for systems that place a <strong>heavy load</strong> on the disk. <strong>Less starvation, but still possible</strong>.</li><li>To avoid starvation Linux implements <strong>deadline scheduler</strong>.</li><li>In <strong>RHEL 7</strong> also <strong>NOOP</strong> and <strong>completely fair queueing scheduler (CFQ)</strong> also available, defaults vary by storage device.</li></ol></div></div>
+<div class="sub-panel"><h3 class="sub-panel-title"><bdi>Deadline scheduler</bdi> ببساطة</h3><p>بيرتب الطلبات بالمكان عشان السرعة، بس عنده كمان صف بالدور. لو طلب استنى أكتر من ⁦500ms⁩ بيروحله، فمحدش يتنسي.</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Deadline scheduler</span></div><div class="exam-sentence mem-en"><ol><li>Maintains <strong>separate read and write queues</strong>, gives <strong>read priority</strong>, because processes more likely to <strong>block on read than write</strong>.</li><li>Implements <strong>four queues: 2 x read and 2 x write</strong>.</li><li>1 read and 1 write queue sorted in <strong>LBA order</strong>, essentially implementing <strong>C-SCAN</strong>.</li><li>1 read and 1 write queue sorted in <strong>FCFS order</strong>.</li><li>All I/O requests sent in <strong>batch</strong> sorted in that queue’s order.</li><li>After each batch, checks if any requests in FCFS <strong>older than configured age (default ⁦500ms⁩)</strong>. If so, LBA queue containing that request is selected for next batch of I/O.</li></ol></div></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> Heavy load → <strong>SCAN / C-SCAN</strong>. No starvation → <strong>deadline</strong>: <strong>2 LBA + 2 FCFS</strong>, ⁦500ms⁩.</div>
+    </article>
+
+    <article id="slide-18" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 18</span><span class="tag tag-sheet"><bdi dir="ltr">Slide 28</bdi></span><span class="tag tag-memorize">حفظ</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-18" aria-pressed="false" onclick="toggleSlideDone('slide-18', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">NVM Scheduling: من غير راس تتحرك</h2>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 28</span></div><div class="exam-sentence mem-en"><ol><li><strong>No disk heads or rotational latency</strong> but still room for optimization.</li><li>In RHEL 7 <strong>NOOP (no scheduling)</strong> is used but <strong>adjacent LBA requests are combined</strong>.</li><li><strong>NVM best at random I/O, HDD at sequential.</strong> Throughput can be similar.</li><li><strong>Input/Output operations per second (IOPS)</strong> much higher with NVM (<strong>hundreds of thousands vs hundreds</strong>).</li><li><strong>Write amplification</strong> (one write, causing garbage collection and many read/writes) can <strong>decrease the performance advantage</strong>.</li></ol></div></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>N</strong>VM = <strong>N</strong>OOP = ra<strong>n</strong>dom. HDD = sequential.</div>
+    </article>
+
+    <section class="review-box" aria-label="مراجعة Topic 3"><div class="review-header"><h3 class="review-title">مراجعة Topic 3</h3><span class="tag tag-practice">تدريب</span></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Queue = 40, 150, 20, 90 and head = 60 (0–199). Find the total head movement using FCFS, SCAN (toward 0) and C-SCAN (toward 199).</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n5', this)">اعرض الإجابة النموذجية</button><div id="ans-n5" class="answer-panel"><div class="ltr-block mem-en"><strong>FCFS:</strong> 60→40→150→20→⁦90 = 20 + 110 + 130 + 70⁩ = <strong>330</strong><br><strong>SCAN:</strong> 60→40→20→0→90→⁦150 = 60 + 150⁩ = <strong>210</strong><br><strong>C-SCAN:</strong> 60→90→150→199→0→20→⁦40 = 139 + 199 + 40⁩ = <strong>378</strong> (179 without the return trip)</div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Define disk bandwidth.</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n6', this)">اعرض الإجابة النموذجية</button><div id="ans-n6" class="answer-panel"><div class="ltr-block mem-en">The <strong>total number of bytes transferred, divided by the total time</strong> between the first request for service and the completion of the last transfer.</div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">How does the Linux deadline scheduler avoid starvation?</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n7', this)">اعرض الإجابة النموذجية</button><div id="ans-n7" class="answer-panel"><div class="ltr-block mem-en">It keeps <strong>four queues (2 read, 2 write)</strong>: one pair sorted in <strong>LBA order</strong> and one pair in <strong>FCFS order</strong>. After each batch it checks for FCFS requests <strong>older than the configured age (default ⁦500ms⁩)</strong>, and serves the LBA queue containing that request next.</div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Which algorithm is called the elevator algorithm?</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_8', 'l9_8_0')"><bdi dir="ltr">A) FCFS</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_8', 'l9_8_1')"><bdi dir="ltr">B) SSTF</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_8', 'l9_8_2')"><bdi dir="ltr">C) SCAN</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_8', 'l9_8_3')"><bdi dir="ltr">D) C-SCAN</bdi></button></div><div id="fb-l9_8" class="mcq-feedback"></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Which algorithm gives a more uniform wait time than SCAN?</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_9', 'l9_9_0')"><bdi dir="ltr">A) FCFS</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_9', 'l9_9_1')"><bdi dir="ltr">B) C-SCAN</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_9', 'l9_9_2')"><bdi dir="ltr">C) SSTF</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_9', 'l9_9_3')"><bdi dir="ltr">D) NOOP</bdi></button></div><div id="fb-l9_9" class="mcq-feedback"></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">FCFS on the lecture example gives a total head movement of:</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_10', 'l9_10_0')"><bdi dir="ltr">A) 208</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_10', 'l9_10_1')"><bdi dir="ltr">B) 236</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_10', 'l9_10_2')"><bdi dir="ltr">C) 382</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_10', 'l9_10_3')"><bdi dir="ltr">D) 640</bdi></button></div><div id="fb-l9_10" class="mcq-feedback"></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">In RHEL 7, the scheduler used for NVM is:</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_11', 'l9_11_0')"><bdi dir="ltr">A) NOOP</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_11', 'l9_11_1')"><bdi dir="ltr">B) deadline</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_11', 'l9_11_2')"><bdi dir="ltr">C) SCAN</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_11', 'l9_11_3')"><bdi dir="ltr">D) CFQ</bdi></button></div><div id="fb-l9_11" class="mcq-feedback"></div></div></section>
+
+    <div class="topic-banner"><h2 class="topic-title">Topic 4: إدارة التخزين</h2><span class="tag tag-sheet" dir="ltr">Sheet 5: Slides 29–33</span></div>
+
+    <article id="slide-19" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 19</span><span class="tag tag-sheet"><bdi dir="ltr">Slide 29</bdi></span><span class="tag tag-memorize">حفظ</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-19" aria-pressed="false" onclick="toggleSlideDone('slide-19', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Error Detection and Correction: نكتشف الغلط ونصلّحه</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p><bdi>Detection</bdi> يعني نعرف إن فيه بت اتقلب. <bdi>Correction</bdi> يعني نعرف نرجّعه كمان.</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 29</span></div><div class="exam-sentence mem-en"><ol><li><strong>Error detection</strong> determines if a problem has occurred (for example a <strong>bit flipping</strong>). If detected, can <strong>halt the operation</strong>. Detection frequently done via <strong>parity bit</strong>.</li><li><strong>Parity</strong> one form of <strong>checksum</strong> – uses <strong>modular arithmetic</strong> to compute, store, compare values of fixed-length words.</li><li><strong>Cyclic redundancy check (CRC)</strong>, common in networking, uses <strong>hash function</strong> to detect <strong>multiple-bit errors</strong>.</li><li><strong>Error-correction code (ECC)</strong> not only detects, but <strong>can correct some errors</strong>. <strong>Soft errors correctable, hard errors detected but not corrected</strong>.</li></ol></div></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>Parity</strong> = detect. <strong>CRC</strong> = detect multiple-bit. <strong>ECC</strong> = detect + <strong>C</strong>orrect. <strong>S</strong>oft = <strong>s</strong>olved, hard = not.</div>
+    </article>
+
+    <article id="slide-20" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 20</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 5: Slides 30–32</bdi></span><span class="tag tag-memorize">مهم للمقالي</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-20" aria-pressed="false" onclick="toggleSlideDone('slide-20', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Storage Device Management: من هارد فاضي لجهاز بيقوم</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الترتيب</h3><p>نقسمه <bdi>sectors</bdi> ← نقسمه <bdi>partitions</bdi> ← نعمل عليه <bdi>file system</bdi> ← نحط كود الإقلاع في الـ <bdi>boot block</bdi>.</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 30</span></div><div class="exam-sentence mem-en"><ol><li><strong>Low-level formatting, or physical formatting</strong> — dividing a disk into <strong>sectors that the disk controller can read and write</strong>. Each sector can hold <strong>header information, plus data, plus error correction code (ECC)</strong>. Usually <strong>512 bytes</strong> of data but can be selectable.</li><li><strong>Partition</strong> the disk into <strong>one or more groups of cylinders</strong>, each treated as a <strong>logical disk</strong>.</li><li><strong>Logical formatting</strong> or <strong>“making a file system”</strong>.</li><li>To increase efficiency most file systems group <strong>blocks into clusters</strong>: <strong>disk I/O done in blocks, file I/O done in clusters</strong>.</li></ol></div></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 31</span></div><div class="exam-sentence mem-en"><ol><li><strong>Root partition</strong> contains the <strong>OS</strong>, other partitions can hold other OSes, other file systems, or be <strong>raw</strong>. <strong>Mounted at boot time</strong>. Other partitions can mount <strong>automatically or manually</strong>.</li><li>At mount time, <strong>file system consistency checked</strong>: is all metadata correct? <strong>If not, fix it, try again. If yes, add to mount table, allow access.</strong></li><li><strong>Boot block</strong> can point to <strong>boot volume</strong> or <strong>boot loader</strong> set of blocks that contain enough code to know how to <strong>load the kernel from the file system</strong>, or a <strong>boot management program for multi-os booting</strong>.</li></ol></div></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 32</span></div><div class="exam-sentence mem-en"><ol><li><strong>Raw disk</strong> access for apps that want to do their <strong>own block management</strong>, keep OS out of the way (<strong>databases</strong> for example).</li><li><strong>Boot block initializes system.</strong> The <strong>bootstrap</strong> is stored in <strong>ROM, firmware</strong>. <strong>Bootstrap loader</strong> program stored in <strong>boot blocks of boot partition</strong>.</li><li>Methods such as <strong>sector sparing</strong> used to handle <strong>bad blocks</strong>.</li></ol></div></div>
+<div class="diagram-frame dr-fig" data-fig="boot9"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Booting from secondary storage in Windows</bdi> (سلايد 32)</p><div class="fig-show"><div class="dr-pic"><img src="img/boot9.png" alt="Booting from secondary storage in Windows" width="266" height="200" loading="lazy"></div><button type="button" class="btn btn-secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/boot9.png" alt="Same diagram with hidden labels" width="266" height="200" loading="lazy"><span class="mask" data-k="0" style="left:34.59%;top:10.54%;width:13.51%;height:9.46%">a</span><span class="mask" data-k="1" style="left:76.22%;top:2.70%;width:13.51%;height:18.38%">b</span><span class="mask" data-k="2" style="left:72.97%;top:23.78%;width:20.00%;height:17.84%">c</span><span class="mask" data-k="3" style="left:62.70%;top:55.95%;width:28.65%;height:9.46%">d</span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="MBR" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="boot code" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="partition table" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(d)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="3" data-ans="boot partition" aria-label="Blank d"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="btn btn-secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="btn btn-secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="btn btn-secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>P-P-L-B</strong>: <strong>P</strong>hysical format → <strong>P</strong>artition → <strong>L</strong>ogical format → <strong>B</strong>oot block.</div>
+<div class="alert-box alert-trap"><span class="alert-title">⚠️ فخ:</span> <strong>Low-level = physical</strong> formatting بيعمل sectors. <strong>Logical</strong> formatting بيعمل file system. متبدلهمش.</div>
+    </article>
+
+    <article id="slide-21" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 21</span><span class="tag tag-sheet"><bdi dir="ltr">Slide 33</bdi></span><span class="tag tag-memorize">حفظ</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-21" aria-pressed="false" onclick="toggleSlideDone('slide-21', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Swap-Space Management: لما الـ DRAM ما تكفّيش</h2>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 33</span></div><div class="exam-sentence mem-en"><ol><li>Used for moving <strong>entire processes (swapping)</strong>, or <strong>pages (paging)</strong>, from <strong>DRAM to secondary storage</strong> when DRAM not large enough for all processes.</li><li>Operating system provides <strong>swap space management</strong>. Secondary storage slower than DRAM, so important to <strong>optimize performance</strong>.</li><li>Usually <strong>multiple swap spaces</strong> possible – <strong>decreasing I/O load on any given device</strong>.</li><li>Best to have <strong>dedicated devices</strong>.</li><li>Can be in <strong>raw partition</strong> or a <strong>file within a file system</strong> (for convenience of adding).</li></ol></div></div>
+<div class="diagram-frame dr-fig" data-fig="swap9"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Data structures for swapping on Linux systems</bdi> (سلايد 33) · ⭐ الرقم في الـ swap map = كام process بتستعمل الصفحة، و0 يعني المكان فاضي</p><div class="dr-pic"><img src="img/swap9.png" alt="Data structures for swapping on Linux systems" width="324" height="116" loading="lazy"></div></div>
+<p class="star-note">⭐ = شرح إضافي مش مكتوب في السلايد.</p>
+    </article>
+
+    <section class="review-box" aria-label="مراجعة Topic 4"><div class="review-header"><h3 class="review-title">مراجعة Topic 4</h3><span class="tag tag-practice">تدريب</span></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Compare low-level formatting and logical formatting.</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n8', this)">اعرض الإجابة النموذجية</button><div id="ans-n8" class="answer-panel"><div class="ltr-block mem-en"><strong>Low-level (physical) formatting:</strong> dividing a disk into <strong>sectors that the disk controller can read and write</strong>.<br><strong>Logical formatting:</strong> <strong>“making a file system”</strong>, recording the OS’s own data structures on the disk.</div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">What does each sector hold?</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n9', this)">اعرض الإجابة النموذجية</button><div id="ans-n9" class="answer-panel"><div class="ltr-block mem-en"><strong>Header information, plus data, plus error correction code (ECC).</strong> Usually 512 bytes of data.</div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">A method used to handle bad blocks is:</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_12', 'l9_12_0')"><bdi dir="ltr">A) sector sparing</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_12', 'l9_12_1')"><bdi dir="ltr">B) striping</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_12', 'l9_12_2')"><bdi dir="ltr">C) swapping</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_12', 'l9_12_3')"><bdi dir="ltr">D) mounting</bdi></button></div><div id="fb-l9_12" class="mcq-feedback"></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">File I/O is done in:</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_13', 'l9_13_0')"><bdi dir="ltr">A) sectors</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_13', 'l9_13_1')"><bdi dir="ltr">B) blocks</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_13', 'l9_13_2')"><bdi dir="ltr">C) clusters</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_13', 'l9_13_3')"><bdi dir="ltr">D) cylinders</bdi></button></div><div id="fb-l9_13" class="mcq-feedback"></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Which one can correct some errors?</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_14', 'l9_14_0')"><bdi dir="ltr">A) Parity bit</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_14', 'l9_14_1')"><bdi dir="ltr">B) CRC</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_14', 'l9_14_2')"><bdi dir="ltr">C) ECC</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_14', 'l9_14_3')"><bdi dir="ltr">D) Checksum</bdi></button></div><div id="fb-l9_14" class="mcq-feedback"></div></div></section>
+
+    <div class="topic-banner"><h2 class="topic-title">Topic 5: توصيل التخزين</h2><span class="tag tag-sheet" dir="ltr">Sheet 5: Slides 34–39</span></div>
+
+    <article id="slide-22" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 22</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 5: Slide 34</bdi></span><span class="tag tag-memorize">احفظ التلاتة</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-22" aria-pressed="false" onclick="toggleSlideDone('slide-22', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Storage Attachment: تلات طرق توصل للتخزين</h2>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Computers access storage in three ways — Slide 34</span></div><div class="exam-sentence mem-en"><ol><li><strong>host-attached</strong></li><li><strong>network-attached</strong></li><li><strong>cloud</strong></li></ol></div></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 34</span></div><div class="exam-sentence mem-en"><ol><li>Host attached access through <strong>local I/O ports</strong>, using one of several technologies.</li><li>To attach many devices, use <strong>storage busses</strong> such as <strong>USB, firewire, thunderbolt</strong>.</li><li>High-end systems use <strong>fibre channel (FC)</strong>: <strong>high-speed serial architecture</strong> using <strong>fibre or copper cables</strong>. <strong>Multiple hosts and storage devices</strong> can connect to the FC fabric.</li></ol></div></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>H-N-C</strong>: <strong>H</strong>ost, <strong>N</strong>etwork, <strong>C</strong>loud.</div>
+    </article>
+
+    <article id="slide-23" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 23</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 5: Slides 35–36</bdi></span><span class="tag tag-memorize">مقارنة</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-23" aria-pressed="false" onclick="toggleSlideDone('slide-23', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Network-Attached Storage (NAS) و Cloud Storage</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفرق</h3><p>الـ <bdi>NAS</bdi> بيبان عندك كأنه فولدر عادي على الشبكة. الـ <bdi>cloud</bdi> بعيد على الإنترنت والبرامج بتكلمه بـ <bdi>API</bdi>.</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 35</span></div><div class="exam-sentence mem-en"><ol><li><strong>NAS</strong> is storage made available <strong>over a network</strong> rather than over a <strong>local connection (such as a bus)</strong>. <strong>Remotely attaching to file systems</strong>.</li><li><strong>NFS and CIFS</strong> are common protocols.</li><li>Implemented via <strong>remote procedure calls (RPCs)</strong> between host and storage over typically <strong>TCP or UDP on IP network</strong>.</li><li><strong>iSCSI</strong> protocol uses <strong>IP network to carry the SCSI protocol</strong>. Remotely attaching to <strong>devices (blocks)</strong>.</li></ol></div></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 36</span></div><div class="exam-sentence mem-en"><ol><li><strong>Cloud storage:</strong> similar to NAS, provides access to storage across a network. <strong>Unlike NAS</strong>, accessed over the <strong>Internet or a WAN</strong> to <strong>remote data center</strong>.</li><li>NAS presented as <strong>just another file system</strong>, while cloud storage is <strong>API based</strong>.</li><li>Examples: <strong>Dropbox, Amazon S3, Microsoft OneDrive, Apple iCloud</strong>.</li><li>Use APIs because of <strong>latency and failure scenarios</strong> (NAS protocols wouldn’t work well).</li></ol></div></div>
+<div class="alert-box alert-trap"><span class="alert-title">⚠️ فخ:</span> <strong>NFS / CIFS</strong> = ملفات (file systems). <strong>iSCSI</strong> = بلوكات (blocks).</div>
+    </article>
+
+    <article id="slide-24" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 24</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 5: Slides 37–39</bdi></span><span class="tag tag-memorize">مقارنة + رسمة</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-24" aria-pressed="false" onclick="toggleSlideDone('slide-24', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Storage Array و Storage Area Network (SAN)</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p><bdi>Storage array</bdi> = علبة فيها هاردات كتير بـ controller. <bdi>SAN</bdi> = شبكة لوحدها للتخزين بس، بتوصّل سيرفرات كتير بعلب كتير.</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 37</span></div><div class="exam-sentence mem-en"><ol><li>Can just attach disks, or <strong>arrays of disks</strong>. <strong>Avoids the NAS drawback of using network bandwidth</strong>.</li><li>Storage array has <strong>controller(s)</strong>, provides features to attached host(s): <strong>ports</strong> to connect hosts to array; <strong>memory, controlling software</strong>; a <strong>few to thousands of disks</strong>; <strong>RAID, hot spares, hot swap</strong>; <strong>shared storage → more efficiency</strong>.</li><li>Features found in some file systems: <strong>snapshots, clones, thin provisioning, replication, deduplication</strong>.</li></ol></div></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slides 38–39</span></div><div class="exam-sentence mem-en"><ol><li><strong>SAN</strong> is common in <strong>large storage environments</strong>. <strong>Multiple hosts attached to multiple storage arrays – flexible</strong>.</li><li>SAN is <strong>one or more storage arrays</strong>, connected to one or more <strong>Fibre Channel switches</strong> or <strong>InfiniBand (IB) network</strong>.</li><li><strong>Hosts also attach to the switches</strong>.</li><li>Storage made available via <strong>LUN Masking</strong> from specific arrays to specific servers.</li><li><strong>Easy to add or remove storage</strong>, add new host and allocate it storage.</li></ol></div></div>
+<div class="diagram-frame dr-fig" data-fig="san9"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Storage Area Network</bdi> (سلايد 38)</p><div class="fig-show"><div class="dr-pic"><img src="img/san9.png" alt="Storage Area Network" width="490" height="243" loading="lazy"></div><button type="button" class="btn btn-secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/san9.png" alt="Same diagram with hidden labels" width="490" height="243" loading="lazy"><span class="mask" data-k="0" style="left:27.65%;top:51.56%;width:7.21%;height:8.89%">a</span><span class="mask" data-k="1" style="left:62.94%;top:24.89%;width:13.24%;height:8.44%">b</span><span class="mask" data-k="2" style="left:2.79%;top:24.89%;width:10.74%;height:15.11%">c</span><span class="mask" data-k="2" style="left:2.79%;top:52.22%;width:10.74%;height:14.89%">c</span><span class="mask" data-k="3" style="left:3.53%;top:81.33%;width:9.26%;height:14.67%">d</span><span class="mask" data-k="4" style="left:46.18%;top:10.00%;width:8.82%;height:8.44%">e</span><span class="mask" data-k="4" style="left:46.18%;top:32.00%;width:8.82%;height:8.44%">e</span><span class="mask" data-k="5" style="left:83.97%;top:4.00%;width:7.21%;height:8.22%">f</span><span class="mask" data-k="5" style="left:83.97%;top:20.22%;width:7.21%;height:8.22%">f</span><span class="mask" data-k="5" style="left:83.97%;top:36.44%;width:7.21%;height:8.00%">f</span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="SAN" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="LAN/WAN" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="storage array" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(d)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="3" data-ans="tape library" aria-label="Blank d"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(e)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="4" data-ans="server" aria-label="Blank e"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(f)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="5" data-ans="client" aria-label="Blank f"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="btn btn-secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="btn btn-secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="btn btn-secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+<div class="table-scroll"><table class="en-table "><thead><tr><th></th><th>NAS</th><th>SAN</th></tr></thead><tbody><tr><td>Access</td><td><strong>file systems</strong> (NFS, CIFS)</td><td><strong>blocks</strong> ⭐, storage arrays</td></tr><tr><td>Network</td><td>ordinary <strong>IP network</strong> (TCP or UDP)</td><td><strong>separate storage network</strong>: Fibre Channel, InfiniBand</td></tr><tr><td>Drawback / benefit</td><td><strong>uses network bandwidth</strong></td><td>avoids that; <strong>flexible</strong>, easy to add storage</td></tr><tr><td>Best for</td><td>sharing files on a LAN ⭐</td><td><strong>large storage environments</strong></td></tr></tbody></table></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>NAS</strong> = <strong>f</strong>iles on the normal network. <strong>SAN</strong> = <strong>S</strong>eparate <strong>A</strong>rea for storage.</div>
+<p class="star-note">⭐ = شرح إضافي مش مكتوب في السلايد.</p>
+    </article>
+
+    <section class="review-box" aria-label="مراجعة Topic 5"><div class="review-header"><h3 class="review-title">مراجعة Topic 5</h3><span class="tag tag-practice">تدريب</span></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">In what three ways do computers access storage?</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n10', this)">اعرض الإجابة النموذجية</button><div id="ans-n10" class="answer-panel"><div class="ltr-block mem-en"><strong>host-attached, network-attached, cloud</strong></div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Compare NAS and cloud storage.</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n11', this)">اعرض الإجابة النموذجية</button><div id="ans-n11" class="answer-panel"><div class="ltr-block mem-en"><strong>NAS:</strong> presented as just another <strong>file system</strong>, over a network, using NFS or CIFS.<br><strong>Cloud:</strong> accessed over the <strong>Internet or a WAN</strong> to a remote data center, and is <strong>API based</strong>.</div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">NFS and CIFS are common protocols for:</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_15', 'l9_15_0')"><bdi dir="ltr">A) SAN</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_15', 'l9_15_1')"><bdi dir="ltr">B) NAS</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_15', 'l9_15_2')"><bdi dir="ltr">C) RAID</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_15', 'l9_15_3')"><bdi dir="ltr">D) NVMe</bdi></button></div><div id="fb-l9_15" class="mcq-feedback"></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Storage in a SAN is made available to specific servers via:</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_16', 'l9_16_0')"><bdi dir="ltr">A) LUN Masking</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_16', 'l9_16_1')"><bdi dir="ltr">B) wear leveling</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_16', 'l9_16_2')"><bdi dir="ltr">C) sector sparing</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_16', 'l9_16_3')"><bdi dir="ltr">D) parity</bdi></button></div><div id="fb-l9_16" class="mcq-feedback"></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Which protocol carries SCSI over an IP network?</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_17', 'l9_17_0')"><bdi dir="ltr">A) NFS</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_17', 'l9_17_1')"><bdi dir="ltr">B) CIFS</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_17', 'l9_17_2')"><bdi dir="ltr">C) iSCSI</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_17', 'l9_17_3')"><bdi dir="ltr">D) SATA</bdi></button></div><div id="fb-l9_17" class="mcq-feedback"></div></div></section>
+
+    <div class="topic-banner"><h2 class="topic-title">Topic 6: RAID و ZFS و HDFS</h2><span class="tag tag-sheet" dir="ltr">Sheet 5: Slides 40–48</span></div>
+
+    <article id="slide-25" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 25</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 5: Slide 40</bdi></span><span class="tag tag-memorize">حفظ</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-25" aria-pressed="false" onclick="toggleSlideDone('slide-25', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">RAID Structure: هاردات كتير بدل واحد</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>لو هارد مات، الداتا موجودة على هارد تاني. الخطر الوحيد إن هارد تاني يموت <strong>قبل</strong> ما نصلّح الأول.</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 40</span></div><div class="exam-sentence mem-en"><ol><li><strong>RAID – redundant array of inexpensive disks</strong>. Multiple disk drives provides <strong>reliability via redundancy</strong>.</li><li>Increases the <strong>mean time to failure</strong>.</li><li><strong>Mean time to repair</strong> – <strong>exposure time when another failure could cause data loss</strong>.</li><li><strong>Mean time to data loss</strong> based on above factors.</li><li>Frequently combined with <strong>NVRAM</strong> to improve <strong>write performance</strong>.</li></ol></div></div>
+<div class="formula-box"><div class="formula-label">Mean time to data loss (mirrored disks)</div><div class="formula-eq">MTTDL = (mean time to failure)² / (2 × mean time to repair)</div></div>
+<div class="given calc" dir="ltr">MTTF = 100,000 hours, MTTR = 10 hours<br>100,000² / (⁦2 × 10⁩) = <strong>⁦500 × 10⁩⁶ hours</strong> ≈ <strong>57,000 years</strong></div>
+<div class="alert-box alert-trap"><span class="alert-title">⚠️ فخ:</span> في نص السلايد الرقم مكتوب <bdi dir="ltr">1300,000</bdi>، بس الحساب نفسه بـ <strong>100,000</strong>.</div>
+    </article>
+
+    <article id="slide-26" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 26</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 5: Slides 41–43</bdi></span><span class="tag tag-memorize">مهم جدًا + رسمة</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-26" aria-pressed="false" onclick="toggleSlideDone('slide-26', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">RAID Levels: كل رقم بيعمل إيه</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">3 كلمات</h3><p><strong>Striping:</strong> نقسم الملف على كذا هارد فيبقى أسرع. <strong>Mirroring:</strong> نسخة تانية كاملة. <strong>Parity:</strong> معلومة صغيرة نرجّع بيها اللي ضاع من غير نسخة كاملة.</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 41</span></div><div class="exam-sentence mem-en"><ol><li>Disk <strong>striping</strong> uses a <strong>group of disks as one storage unit</strong>.</li><li>RAID is arranged into <strong>six different levels</strong>. RAID schemes improve <strong>performance</strong> and improve the <strong>reliability</strong> by storing <strong>redundant data</strong>.</li><li><strong>Mirroring or shadowing (RAID 1)</strong> keeps <strong>duplicate of each disk</strong>.</li><li><strong>Striped mirrors (RAID ⁦1+0⁩)</strong> or <strong>mirrored stripes (RAID ⁦0+1⁩)</strong> provides <strong>high performance and high reliability</strong>.</li><li><strong>Block interleaved parity (RAID 4, 5, 6)</strong> uses <strong>much less redundancy</strong>.</li><li>RAID within a storage array can <strong>still fail if the array fails</strong>, so automatic <strong>replication</strong> of the data between arrays is common.</li><li>A small number of <strong>hot-spare</strong> disks are left <strong>unallocated</strong>, automatically <strong>replacing a failed disk</strong> and having data rebuilt onto them.</li></ol></div></div>
+<div class="diagram-frame dr-fig" data-fig="raid9"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">RAID Levels</bdi> (سلايد 42)</p><div class="fig-show"><div class="dr-pic"><img src="img/raid9.png" alt="RAID Levels" width="259" height="405" loading="lazy"></div><button type="button" class="btn btn-secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/raid9.png" alt="Same diagram with hidden labels" width="259" height="405" loading="lazy"><span class="mask" data-k="0" style="left:21.67%;top:6.80%;width:55.00%;height:4.00%">a</span><span class="mask" data-k="1" style="left:27.78%;top:18.53%;width:41.67%;height:4.00%">b</span><span class="mask" data-k="2" style="left:22.22%;top:30.13%;width:55.00%;height:4.00%">c</span><span class="mask" data-k="3" style="left:12.78%;top:41.07%;width:72.78%;height:4.00%">d</span><span class="mask" data-k="4" style="left:26.11%;top:52.93%;width:51.11%;height:4.00%">e</span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="RAID 0: non-redundant striping" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="RAID 1: mirrored disks" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="RAID 4: block-interleaved parity" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(d)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="3" data-ans="RAID 5: block-interleaved distributed parity" aria-label="Blank d"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(e)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="4" data-ans="RAID 6: P + Q redundancy" aria-label="Blank e"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="btn btn-secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="btn btn-secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="btn btn-secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+<div class="table-scroll"><table class="en-table "><thead><tr><th>Level</th><th>Slide name</th><th>Disks that can fail ⭐</th></tr></thead><tbody><tr><td><strong>RAID 0</strong></td><td>non-redundant striping</td><td>0</td></tr><tr><td><strong>RAID 1</strong></td><td>mirrored disks</td><td>1 of each pair</td></tr><tr><td><strong>RAID 4</strong></td><td>block-interleaved parity (one parity disk)</td><td>1</td></tr><tr><td><strong>RAID 5</strong></td><td>block-interleaved <strong>distributed</strong> parity</td><td>1</td></tr><tr><td><strong>RAID 6</strong></td><td><strong>P + Q</strong> redundancy</td><td>2</td></tr></tbody></table></div>
+<div class="diagram-frame dr-fig" data-fig="raid01"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">RAID (⁦0 + 1⁩) and (⁦1 + 0⁩)</bdi> (سلايد 43)</p><div class="fig-show"><div class="dr-pic"><img src="img/raid01.png" alt="RAID (0 + 1) and (1 + 0)" width="313" height="343" loading="lazy"></div><button type="button" class="btn btn-secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/raid01.png" alt="Same diagram with hidden labels" width="313" height="343" loading="lazy"><span class="mask" data-k="0" style="left:2.99%;top:7.72%;width:10.34%;height:5.51%">a</span><span class="mask" data-k="0" style="left:2.99%;top:30.71%;width:10.34%;height:5.51%">a</span><span class="mask" data-k="0" style="left:2.99%;top:68.66%;width:10.34%;height:5.51%">a</span><span class="mask" data-k="1" style="left:54.02%;top:17.95%;width:10.80%;height:5.35%">b</span><span class="mask" data-k="1" style="left:20.46%;top:71.81%;width:10.11%;height:5.04%">b</span><span class="mask" data-k="1" style="left:40.46%;top:71.81%;width:10.57%;height:5.04%">b</span><span class="mask" data-k="1" style="left:65.52%;top:71.81%;width:10.80%;height:5.04%">b</span><span class="mask" data-k="1" style="left:85.98%;top:71.81%;width:10.80%;height:5.04%">b</span><span class="mask" data-k="2" style="left:23.45%;top:40.94%;width:58.62%;height:5.35%">c</span><span class="mask" data-k="3" style="left:23.45%;top:93.54%;width:58.62%;height:5.20%">d</span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="stripe" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="mirror" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="RAID 0 + 1" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(d)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="3" data-ans="RAID 1 + 0" aria-label="Blank d"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="btn btn-secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="btn btn-secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="btn btn-secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+<div class="sub-panel"><h3 class="sub-panel-title"><bdi>⁦0+1⁩</bdi> ولا <bdi>⁦1+0⁩</bdi>؟</h3><p>في <bdi>⁦0+1⁩</bdi> لو هارد واحد مات، الـ stripe كله وقع ⭐. في <bdi>⁦1+0⁩</bdi> بيقع هارد واحد بس وأخوه المراية شغال ⭐، فـ <bdi>⁦1+0⁩</bdi> أأمن.</p></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>0</strong> = zero safety. <strong>1</strong> = one copy. <strong>4</strong> = one parity disk. <strong>5</strong> = parity spread. <strong>6</strong> = P + Q. Read left to right: <strong>⁦1+0⁩</strong> = mirror first, then stripe.</div>
+<div class="alert-box alert-trap"><span class="alert-title">⚠️ فخ:</span> <strong>RAID 0</strong> مفيهوش أي حماية.</div>
+<p class="star-note">⭐ = شرح إضافي مش مكتوب في السلايد.</p>
+    </article>
+
+    <article id="slide-27" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 27</span><span class="tag tag-sheet"><bdi dir="ltr">Slide 44</bdi></span><span class="tag tag-memorize">حفظ</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-27" aria-pressed="false" onclick="toggleSlideDone('slide-27', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Other Features: Snapshot و Replication و Hot Spare</h2>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 44</span></div><div class="exam-sentence mem-en"><ol><li><strong>Snapshot</strong> is a <strong>view of file system before a set of changes take place</strong> (i.e. at a point in time).</li><li><strong>Replication</strong> is <strong>automatic duplication of writes between separate sites</strong>, for <strong>redundancy and disaster recovery</strong>. Can be <strong>synchronous or asynchronous</strong>.</li><li><strong>Hot spare</strong> disk is <strong>unused</strong>, automatically used by RAID production if a disk fails to <strong>replace the failed disk and rebuild the RAID set</strong> if possible. <strong>Decreases mean time to repair</strong>.</li></ol></div></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>Snapshot</strong> = point in time. <strong>Replication</strong> = another site. <strong>Hot spare</strong> = waiting disk.</div>
+    </article>
+
+    <article id="slide-28" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 28</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 5: Define ZFS (Slides 45–46)</bdi></span><span class="tag tag-memorize">تعريف مطلوب</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-28" aria-pressed="false" onclick="toggleSlideDone('slide-28', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">ZFS: بيكتشف التلف ويصلّحه</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>الـ RAID بيحميك لو هارد مات، بس لو الداتا نفسها اتلخبطت مش هيعرف. الـ <bdi>ZFS</bdi> بيحط <bdi>checksum</bdi> لكل حاجة فيعرف إنها اتغيرت.</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 45</span></div><div class="exam-sentence mem-en"><ol><li><strong>RAID alone does not prevent or detect data corruption</strong> or other errors, <strong>just disk failures</strong>.</li><li><strong>Solaris ZFS</strong> adds <strong>checksums of all data and metadata</strong>.</li><li>Checksums <strong>kept with pointer to object</strong>, to detect if object is the <strong>right one</strong> and whether it <strong>changed</strong>.</li><li><strong>Can detect and correct data and metadata corruption</strong>.</li><li>ZFS also <strong>removes volumes, partitions</strong>: disks allocated in <strong>pools</strong>. Filesystems with a pool <strong>share that pool</strong>, use and release space like <strong>malloc() and free()</strong>.</li></ol></div></div>
+<div class="diagram-frame dr-fig" data-fig="zfs9"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">ZFS checksums all metadata and data</bdi> (سلايد 45)</p><div class="dr-pic"><img src="img/zfs9.png" alt="ZFS checksums all metadata and data" width="234" height="211" loading="lazy"></div></div>
+<div class="diagram-frame dr-fig" data-fig="pool9"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Traditional and Pooled Storage</bdi> (سلايد 46)</p><div class="fig-show"><div class="dr-pic"><img src="img/pool9.png" alt="Traditional and Pooled Storage" width="256" height="381" loading="lazy"></div><button type="button" class="btn btn-secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/pool9.png" alt="Same diagram with hidden labels" width="256" height="381" loading="lazy"><span class="mask" data-k="0" style="left:16.90%;top:3.12%;width:9.30%;height:5.39%">a</span><span class="mask" data-k="0" style="left:45.63%;top:3.12%;width:9.30%;height:5.39%">a</span><span class="mask" data-k="0" style="left:74.08%;top:3.12%;width:9.01%;height:5.39%">a</span><span class="mask" data-k="1" style="left:11.55%;top:16.45%;width:20.00%;height:5.39%">b</span><span class="mask" data-k="1" style="left:40.28%;top:16.45%;width:20.00%;height:5.39%">b</span><span class="mask" data-k="1" style="left:68.45%;top:16.45%;width:19.72%;height:5.39%">b</span><span class="mask" data-k="2" style="left:14.08%;top:54.75%;width:14.37%;height:5.39%">c</span><span class="mask" data-k="2" style="left:42.82%;top:54.75%;width:14.37%;height:5.39%">c</span><span class="mask" data-k="2" style="left:71.55%;top:54.75%;width:14.08%;height:5.39%">c</span><span class="mask" data-k="3" style="left:32.39%;top:68.23%;width:31.83%;height:5.53%">d</span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="FS" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="volume" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="ZFS" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(d)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="3" data-ans="storage pool" aria-label="Blank d"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="btn btn-secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="btn btn-secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="btn btn-secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Define ZFS (one-line answer built from the slide)</span></div><div class="exam-sentence mem-en"><ul><li><strong>ZFS</strong> is a file system that adds <strong>checksums of all data and metadata</strong>, can <strong>detect and correct corruption</strong>, and allocates disks in <strong>pools</strong> instead of volumes and partitions.</li></ul></div></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>ZFS</strong> = <strong>checksums + pools</strong>.</div>
+    </article>
+
+    <article id="slide-29" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 29</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 5: Define HDFS (Slides 47–48)</bdi></span><span class="tag tag-memorize">تعريف مطلوب</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-29" aria-pressed="false" onclick="toggleSlideDone('slide-29', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Object Storage و HDFS: تخزين ضخم على أجهزة كتير</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>مفيش فولدرات. بترمي الـ <bdi>object</bdi> في الـ <bdi>pool</bdi> وتاخد رقم (<bdi>ID</bdi>)، وترجع بالرقم بس. زي أمانات الجيم.</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 47</span></div><div class="exam-sentence mem-en"><ol><li>General-purpose computing, file systems <strong>not sufficient for very large scale</strong>. Another approach – start with a <strong>storage pool</strong> and place <strong>objects</strong> in it.</li><li>Object just a <strong>container of data</strong>. <strong>No way to navigate the pool</strong> to find objects (no directory structures, few services). <strong>Computer-oriented, not user-oriented</strong>.</li><li>Typical sequence: <strong>create</strong> an object within the pool, <strong>receive an object ID</strong> → <strong>access</strong> object via that ID → <strong>delete</strong> object via that ID.</li></ol></div></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 48: Define HDFS</span></div><div class="exam-sentence mem-en"><ol><li>Object storage management software like <strong>Hadoop file system (HDFS)</strong> and <strong>Ceph</strong> <strong>determine where to store objects, manages protection</strong>.</li><li>Typically by storing <strong>N copies, across N systems</strong>, in the <strong>object storage cluster</strong>.</li><li><strong>Horizontally scalable</strong>.</li><li><strong>Content addressable, unstructured</strong>.</li></ol></div></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>HDFS</strong> = where to store + protection = <strong>N copies on N systems</strong>. Lifecycle: <strong>C</strong>reate → <strong>ID</strong> → <strong>A</strong>ccess → <strong>D</strong>elete.</div>
+<p>⭐ من برّه السلايد: الـ <bdi>HDFS</bdi> فيه <bdi>NameNode</bdi> شايل أماكن الداتا، و<bdi>DataNodes</bdi> شايلة الداتا نفسها، والافتراضي 3 نسخ.</p>
+    </article>
+
+    <section class="review-box" aria-label="مراجعة Topic 6"><div class="review-header"><h3 class="review-title">مراجعة Topic 6</h3><span class="tag tag-practice">تدريب</span></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Define HDFS and ZFS.</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n12', this)">اعرض الإجابة النموذجية</button><div id="ans-n12" class="answer-panel"><div class="ltr-block mem-en"><strong>HDFS:</strong> Hadoop file system, object storage management software that <strong>determines where to store objects and manages protection</strong>, typically by storing <strong>N copies across N systems</strong>.<br><strong>ZFS:</strong> a file system that adds <strong>checksums of all data and metadata</strong>, can <strong>detect and correct corruption</strong>, and allocates disks in <strong>pools</strong>.</div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Two mirrored disks: MTTF = 200,000 hours, MTTR = 20 hours. Find the mean time to data loss.</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n13', this)">اعرض الإجابة النموذجية</button><div id="ans-n13" class="answer-panel"><div class="ltr-block mem-en">200,000² / (⁦2 × 20⁩) = ⁦4 × 10⁩¹⁰ / 40 = <strong>⁦1 × 10⁩⁹ hours</strong> (about 114,000 years)</div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">What is the difference between RAID 4 and RAID 5?</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n14', this)">اعرض الإجابة النموذجية</button><div id="ans-n14" class="answer-panel"><div class="ltr-block mem-en"><strong>RAID 4:</strong> block-interleaved parity, on <strong>one</strong> parity disk.<br><strong>RAID 5:</strong> block-interleaved <strong>distributed</strong> parity, spread over <strong>all</strong> disks.</div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Which RAID level has no redundancy?</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_18', 'l9_18_0')"><bdi dir="ltr">A) RAID 0</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_18', 'l9_18_1')"><bdi dir="ltr">B) RAID 1</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_18', 'l9_18_2')"><bdi dir="ltr">C) RAID 5</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_18', 'l9_18_3')"><bdi dir="ltr">D) RAID 6</bdi></button></div><div id="fb-l9_18" class="mcq-feedback"></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Mirroring or shadowing is:</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_19', 'l9_19_0')"><bdi dir="ltr">A) RAID 0</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_19', 'l9_19_1')"><bdi dir="ltr">B) RAID 1</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_19', 'l9_19_2')"><bdi dir="ltr">C) RAID 4</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_19', 'l9_19_3')"><bdi dir="ltr">D) RAID 6</bdi></button></div><div id="fb-l9_19" class="mcq-feedback"></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">P + Q redundancy is:</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_20', 'l9_20_0')"><bdi dir="ltr">A) RAID 1</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_20', 'l9_20_1')"><bdi dir="ltr">B) RAID 4</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_20', 'l9_20_2')"><bdi dir="ltr">C) RAID 5</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_20', 'l9_20_3')"><bdi dir="ltr">D) RAID 6</bdi></button></div><div id="fb-l9_20" class="mcq-feedback"></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">An unused disk that automatically replaces a failed disk is a:</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_21', 'l9_21_0')"><bdi dir="ltr">A) snapshot</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_21', 'l9_21_1')"><bdi dir="ltr">B) hot spare</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_21', 'l9_21_2')"><bdi dir="ltr">C) stripe</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_21', 'l9_21_3')"><bdi dir="ltr">D) LUN</bdi></button></div><div id="fb-l9_21" class="mcq-feedback"></div></div></section>
+
+    <article id="slide-30" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 30</span><span class="tag tag-memorize">مدرب الحفظ</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-30" aria-pressed="false" onclick="toggleSlideDone('slide-30', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Flashcards + كل أسئلة Sheet 5 وموجودة فين هنا</h2>
+<section class="flashcard-stage no-print" aria-label="بطاقات حفظ المصطلحات">
+        <div class="flash-controls">
+          <span id="flash-counter" class="dossier-meta mono-ltr">Card ⁦1 / 24⁩</span>
+          <span class="tag tag-memorize">اضغط "اقلب الكارت" للتسميع</span>
+        </div>
+        <div class="flashcard-face">
+          <div id="flash-term" class="flash-term">Seek Time</div>
+          <div id="flash-hint" class="exam-translation">قول الجملة بالإنجليزي من دماغك قبل ما تقلب الكارت...</div>
+          <div id="flash-back" style="display:none; text-align:right; border-top:1px solid var(--outline-variant); padding-top:var(--space-sm);">
+            <p id="flash-en" class="exam-sentence" style="margin-bottom:var(--space-xs);"></p>
+            <p id="flash-ar" style="margin:0; font-weight:700;"></p>
+            <p id="flash-trick" dir="ltr" style="text-align:left; margin:var(--space-xs) 0 0; color:var(--tertiary); font-size:0.9rem;"></p>
+          </div>
+        </div>
+        <div class="flash-controls">
+          <div class="action-row">
+            <button type="button" class="btn btn-secondary" onclick="moveFlashcard(-1)">الكارت السابق</button>
+            <button type="button" class="btn btn-primary" onclick="flipFlashcard()">اقلب الكارت (اعرض الإجابة)</button>
+            <button type="button" class="btn btn-secondary" onclick="moveFlashcard(1)">الكارت التالي</button>
+          </div>
+        </div>
+      </section>
+<div class="table-scroll"><table class="en-table "><thead><tr><th>Sheet 5 topic</th><th>Doctor’s slide</th><th>Here</th></tr></thead><tbody><tr><td>Mass Storage Structure</td><td>4, video (5), 7</td><td><a href="#slide-02">SLIDE 2</a>, <a href="#slide-04">SLIDE 4</a></td></tr><tr><td>Hard Disk Performance</td><td>8</td><td><a href="#slide-05">SLIDE 5</a></td></tr><tr><td>NAND Flash Controller Algorithms</td><td>12</td><td><a href="#slide-07">SLIDE 7</a></td></tr><tr><td>Disk structure</td><td>15 (missing in the PDF), 17</td><td><a href="#slide-10">SLIDE 10</a></td></tr><tr><td>Disk attachment</td><td>16</td><td><a href="#slide-09">SLIDE 9</a></td></tr><tr><td>HDD Scheduling</td><td>18–20</td><td><a href="#slide-11">SLIDE 11</a></td></tr><tr><td>Seek | Rotational | Access | Read | Transmission time</td><td>21 (video)</td><td><a href="#slide-05">SLIDE 5</a></td></tr><tr><td>Selecting a Disk-Scheduling Algorithm (FCFS, SCAN…)</td><td>22–27</td><td><a href="#slide-12">SLIDE 12</a>, <a href="#slide-13">SLIDE 13</a>, <a href="#slide-14">SLIDE 14</a>, <a href="#slide-17">SLIDE 17</a></td></tr><tr><td>Storage Device Management</td><td>30–32</td><td><a href="#slide-20">SLIDE 20</a></td></tr><tr><td>Storage Attachment</td><td>34</td><td><a href="#slide-22">SLIDE 22</a></td></tr><tr><td>NAS and SAN</td><td>35–39</td><td><a href="#slide-23">SLIDE 23</a>, <a href="#slide-24">SLIDE 24</a></td></tr><tr><td>RAID</td><td>40–41</td><td><a href="#slide-25">SLIDE 25</a>, <a href="#slide-26">SLIDE 26</a></td></tr><tr><td>Define HDFS</td><td>48</td><td><a href="#slide-29">SLIDE 29</a></td></tr><tr><td>Define ZFS</td><td>45</td><td><a href="#slide-28">SLIDE 28</a></td></tr></tbody></table></div>
+    </article>
+
+    <div class="topic-banner"><h2 class="topic-title">امتحان تجريبي على المحاضرة</h2><span class="tag tag-sheet" dir="ltr">30 دقيقة</span></div>
+
+    <article id="slide-31" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 31</span><span class="tag tag-practice">تدريب</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-31" aria-pressed="false" onclick="toggleSlideDone('slide-31', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">امتحان تجريبي: على نمط الدكتور</h2>
+<p>المحاضرة دي ما جاتش في أي امتحان عندنا، فالأسئلة دي من عندي على نمط أسئلته ومواضيع <bdi>Sheet 5</bdi>. مش أسئلة امتحان حقيقي.</p>
+<div class="review-box"><div class="qa-item"><p class="qa-question"><bdi dir="ltr">1) Queue = 98, 183, 37, 122, 14, 124, 65, 67, head = 53 (0–199). Draw and calculate the total head movement using FCFS and C-SCAN.</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n15', this)">اعرض الإجابة النموذجية</button><div id="ans-n15" class="answer-panel"><div class="ltr-block mem-en"><strong>FCFS = 640</strong> cylinders.<br><strong>C-SCAN</strong> (toward 199) = ⁦146 + 199 + 37⁩ = <strong>382</strong> cylinders (183 without the return trip).</div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">2) Transfer a ⁦4KB⁩ block on a 7200 RPM disk, ⁦5ms⁩ average seek, 1Gb/sec, .1ms overhead. Find the average I/O time.</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n16', this)">اعرض الإجابة النموذجية</button><div id="ans-n16" class="answer-panel"><div class="ltr-block mem-en">⁦5 + 4.17 + 0.031 + 0.1⁩ = <strong>⁦9.301 ms⁩</strong></div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">3) List the NAND flash controller algorithms.</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n17', this)">اعرض الإجابة النموذجية</button><div id="ans-n17" class="answer-panel"><div class="ltr-block mem-en"><strong>FTL table, garbage collection, overprovisioning, wear leveling</strong></div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">4) Complete: Computers access storage in three ways: ______, ______, ______.</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n18', this)">اعرض الإجابة النموذجية</button><div id="ans-n18" class="answer-panel"><div class="ltr-block mem-en"><strong>host-attached, network-attached, cloud</strong></div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">5) Define: RAID, hot spare, snapshot.</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n19', this)">اعرض الإجابة النموذجية</button><div id="ans-n19" class="answer-panel"><div class="ltr-block mem-en"><strong>RAID:</strong> redundant array of inexpensive disks; reliability via redundancy.<br><strong>Hot spare:</strong> unused disk, automatically used to replace the failed disk and rebuild the RAID set.<br><strong>Snapshot:</strong> a view of file system before a set of changes take place.</div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">6) Write the steps to prepare a disk to hold files.</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n20', this)">اعرض الإجابة النموذجية</button><div id="ans-n20" class="answer-panel"><div class="ltr-block mem-en">1. <strong>Low-level (physical) formatting</strong> into sectors<br>2. <strong>Partition</strong> into groups of cylinders<br>3. <strong>Logical formatting</strong> (making a file system)</div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">7) Which formatting creates sectors the controller can read and write?</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_22', 'l9_22_0')"><bdi dir="ltr">A) Logical</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_22', 'l9_22_1')"><bdi dir="ltr">B) Low-level</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_22', 'l9_22_2')"><bdi dir="ltr">C) File system</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_22', 'l9_22_3')"><bdi dir="ltr">D) Cluster</bdi></button></div><div id="fb-l9_22" class="mcq-feedback"></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">8) “Striped mirrors” is:</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_23', 'l9_23_0')"><bdi dir="ltr">A) RAID ⁦0+1⁩</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_23', 'l9_23_1')"><bdi dir="ltr">B) RAID ⁦1+0⁩</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_23', 'l9_23_2')"><bdi dir="ltr">C) RAID 5</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_23', 'l9_23_3')"><bdi dir="ltr">D) RAID 6</bdi></button></div><div id="fb-l9_23" class="mcq-feedback"></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">9) ZFS detects corruption using:</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_24', 'l9_24_0')"><bdi dir="ltr">A) parity disks</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_24', 'l9_24_1')"><bdi dir="ltr">B) checksums</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_24', 'l9_24_2')"><bdi dir="ltr">C) hot spares</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_24', 'l9_24_3')"><bdi dir="ltr">D) LUNs</bdi></button></div><div id="fb-l9_24" class="mcq-feedback"></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">10) NVM is best at:</bdi></p><div class="mcq-options"><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_25', 'l9_25_0')"><bdi dir="ltr">A) sequential I/O</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-l9_25', 'l9_25_1')"><bdi dir="ltr">B) random I/O</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_25', 'l9_25_2')"><bdi dir="ltr">C) tape backup</bdi></button><button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-l9_25', 'l9_25_3')"><bdi dir="ltr">D) rotation</bdi></button></div><div id="fb-l9_25" class="mcq-feedback"></div></div></div>
+    </article>
+
+    <article id="slide-32" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 32</span><span class="tag tag-sheet">ورقة ليلة الامتحان</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-32" aria-pressed="false" onclick="toggleSlideDone('slide-32', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">CHEAT SHEET: محاضرة 9 كلها في جدول واحد</h2>
+<div class="table-scroll"><table class="en-table cheat-table"><thead><tr><th>Topic</th><th>Memorize exactly</th><th>Memory key</th><th>Trap ⚠️</th></tr></thead><tbody><tr><td><strong>Positioning time</strong></td><td><strong>Seek time + rotational latency</strong> (random-access time)</td><td>arm + rotation</td><td>Transfer time is not included</td></tr><tr><td><strong>Average latency</strong></td><td><strong>½ × 60 / RPM</strong> = 30,000 / RPM ms</td><td>half a rotation</td><td>60,000 / RPM is a full rotation</td></tr><tr><td><strong>Average I/O time</strong></td><td>access time + (amount / rate) + controller overhead</td><td>S + L + T + O</td><td>KB × 8: the rate is in <strong>bits</strong></td></tr><tr><td><strong>Slide 8 answer</strong></td><td>⁦5 + 4.17 + 0.031 + 0.1⁩ = <strong>⁦9.301 ms⁩</strong></td><td>—</td><td>Write the units</td></tr><tr><td><strong>NVM</strong></td><td>Read/write in <strong>pages</strong>, erase in <strong>blocks</strong>, ~100,000 erases, <strong>DWPD</strong></td><td>Page = put, Block = blank</td><td>Cannot overwrite in place</td></tr><tr><td><strong>NAND controller</strong></td><td><strong>FTL, garbage collection, overprovisioning, wear leveling</strong></td><td>F-G-O-W</td><td>Overprovisioning is space for GC</td></tr><tr><td><strong>Attachment</strong></td><td>Host controller → device controller → <strong>DMA</strong> to DRAM</td><td>SATA most common; NVMe on PCI</td><td>HBA = host-bus adapter</td></tr><tr><td><strong>Address mapping</strong></td><td>1-dimensional array of <strong>logical blocks</strong>; sector 0 on the <strong>outermost</strong> cylinder</td><td>outermost → innermost</td><td>Not from the inside</td></tr><tr><td><strong>FCFS</strong></td><td>Order of arrival = <strong>640</strong></td><td>copy the queue</td><td>—</td></tr><tr><td><strong>SCAN</strong></td><td>To the end, reverse, continue = <strong>236</strong> (the slide text says 208)</td><td>elevator</td><td>208 turns at 14, not at 0</td></tr><tr><td><strong>C-SCAN</strong></td><td>One direction, return without servicing = <strong>382</strong></td><td>circular list</td><td>183 without the return trip</td></tr><tr><td><strong>Selecting</strong></td><td>SSTF common; <strong>SCAN, C-SCAN for heavy load</strong>; <strong>deadline</strong> avoids starvation</td><td>4 queues, ⁦500ms⁩</td><td>Starvation is less, but still possible</td></tr><tr><td><strong>NVM scheduling</strong></td><td><strong>NOOP</strong>, adjacent LBA requests combined</td><td>NVM random, HDD sequential</td><td>Write amplification lowers the advantage</td></tr><tr><td><strong>Errors</strong></td><td>Parity and CRC detect; <strong>ECC corrects some</strong></td><td>soft yes, hard no</td><td>—</td></tr><tr><td><strong>Device management</strong></td><td>Low-level format → partition → logical format → boot block</td><td>P-P-L-B</td><td>Low-level = physical</td></tr><tr><td><strong>Swap space</strong></td><td>DRAM → secondary storage; raw partition or file</td><td>swapping = processes, paging = pages</td><td>—</td></tr><tr><td><strong>Storage access</strong></td><td><strong>host-attached, network-attached, cloud</strong></td><td>H-N-C</td><td>Cloud is <strong>API based</strong></td></tr><tr><td><strong>NAS vs SAN</strong></td><td>NAS: file systems, NFS/CIFS. SAN: storage arrays, Fibre Channel, <strong>LUN Masking</strong></td><td>NAS = files</td><td>iSCSI attaches <strong>blocks</strong></td></tr><tr><td><strong>MTTDL</strong></td><td>MTTF² / (2 × MTTR) = ⁦500 × 10⁩⁶ hours</td><td>57,000 years</td><td>Square the MTTF</td></tr><tr><td><strong>RAID</strong></td><td>0 striping · 1 mirroring · 4 parity · 5 distributed parity · 6 P + Q</td><td>0 = zero safety</td><td>⁦1+0⁩ striped mirrors, ⁦0+1⁩ mirrored stripes</td></tr><tr><td><strong>ZFS</strong></td><td><strong>Checksums</strong> of all data and metadata; <strong>pools</strong></td><td>detect and correct</td><td>RAID alone does not detect corruption</td></tr><tr><td><strong>HDFS</strong></td><td>Where to store objects, protection: <strong>N copies across N systems</strong></td><td>object + ID</td><td>No directory structures</td></tr></tbody></table></div>
+    </article>
+
+    <footer class="dossier-meta" style="text-align:center; padding-top:var(--space-md); border-top:1px solid var(--outline-variant);">
+      المصدر العلمي: سلايدات د. أشرف محروس (Operating System Concepts – 10th Edition, Silberschatz, Galvin &amp; Gagne) وملف SHEET5.
+    </footer>
+  </div>
+
+  <script>
+    // Keep progress between visits (outside NotebookLM there is no notebookAppApi).
+    if (!window.notebookAppApi) {
+      const KEY = 'os-lecture-9';
+      window.notebookAppApi = {
+        setAppState: async function (s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} },
+        getAppState: async function () { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+      };
+    }
+
+    // While a drawing is being solved, blur the answers written elsewhere in the same card.
+    function figHush(f, on) {
+      const card = f.closest('article, section');
+      card.querySelectorAll('.exam-english-box, .exam-en-box, .table-scroll, .table-wrap, .memory-trick, .inset, .sub-panel, .alert-box, .sim-box, .given, .calc-steps, .dr-fig').forEach(function (e) {
+        if (!e.contains(f)) e.classList.toggle('fig-hush', on);
+      });
+      f.classList.remove('fig-hush');
+    }
+    function figQuiz(btn, on) {
+      figHush(btn.closest('.dr-fig'), on);
+      const f = btn.closest('.dr-fig');
+      f.querySelector('.fig-show').hidden = on;
+      f.querySelector('.fig-quiz').hidden = !on;
+      if (on) {
+        f.querySelectorAll('.mask').forEach(function (m) { m.classList.remove('open'); });
+        f.querySelectorAll('input').forEach(function (i) { i.value = ''; i.className = ''; });
+        f.querySelectorAll('.fig-ans, .fig-score').forEach(function (a) { a.textContent = ''; });
+      }
+      f.scrollIntoView({ block: 'nearest' });
+    }
+    function figCheck(btn, reveal) {
+      const f = btn.closest('.dr-fig');
+      const norm = function (s) { return s.toLowerCase().replace(/[^a-z0-9]/g, ''); };
+      let ok = 0;
+      const inputs = f.querySelectorAll('.fig-inputs input');
+      inputs.forEach(function (i) {
+        const right = norm(i.value) === norm(i.dataset.ans);
+        if (right) ok++;
+        i.className = right ? 'ok' : (i.value || reveal ? 'no' : '');
+        i.closest('li').querySelector('.fig-ans').textContent = reveal && !right ? i.dataset.ans : '';
+        f.querySelectorAll('.mask[data-k="' + i.dataset.k + '"]').forEach(function (m) { m.classList.toggle('open', right || reveal); });
+      });
+      if (reveal || ok === inputs.length) figHush(f, false);
+      if (reveal) f.querySelectorAll('.mask.cover').forEach(function (m) { m.classList.add('open'); });
+      f.querySelector('.fig-score').textContent = ok + ' / ' + inputs.length + (ok === inputs.length ? ' — كله صح' : '');
+    }
+    const TOTAL_SLIDES = 32;
+
+    const flashcardsData = [{"term": "Seek Time", "en": "Time to move disk arm to desired cylinder.", "ar": "للفهم: الدراع يتحرك.", "trick": "Memory key: arm moves"}, {"term": "Rotational Latency", "en": "Time for desired sector to rotate under the disk head.", "ar": "للفهم: القرص يلف.", "trick": "Memory key: average = 30,000 / RPM ms"}, {"term": "Average I/O time", "en": "Average access time + (amount to transfer / transfer rate) + controller overhead.", "ar": "للفهم: اجمع كل الأوقات.", "trick": "Memory key: S + L + T + O"}, {"term": "Head Crash", "en": "Results from disk head making contact with the disk surface.", "ar": "للفهم: الراس لمست القرص.", "trick": "Memory key: contact"}, {"term": "FTL", "en": "Flash translation layer table: tracks which logical blocks are valid.", "ar": "للفهم: خريطة الصالح.", "trick": "Memory key: track valid"}, {"term": "Garbage Collection", "en": "Frees invalid page space.", "ar": "للفهم: تنضيف القديم.", "trick": "Memory key: free invalid"}, {"term": "Overprovisioning", "en": "Provides working space for GC.", "ar": "للفهم: مساحة للتنضيف.", "trick": "Memory key: space for GC"}, {"term": "Wear Leveling", "en": "Writes equally to all cells, because each cell has a lifespan.", "ar": "للفهم: توزيع الكتابة.", "trick": "Memory key: write equally"}, {"term": "Host controller / Device controller", "en": "Host controller is on the computer end of the bus; device controller is on the device end.", "ar": "للفهم: واحد في الجهاز وواحد في الهارد.", "trick": "Memory key: host = computer end"}, {"term": "Logical block", "en": "The smallest unit of transfer.", "ar": "للفهم: أصغر حتة بتتنقل.", "trick": "Memory key: 1-dimensional array"}, {"term": "Disk Bandwidth", "en": "Total number of bytes transferred, divided by the total time between the first request for service and the completion of the last transfer.", "ar": "للفهم: البايتات على الوقت.", "trick": "Memory key: bytes / total time"}, {"term": "SCAN", "en": "The arm moves toward one end servicing requests, then reverses and servicing continues.", "ar": "للفهم: أسانسير.", "trick": "Memory key: elevator algorithm"}, {"term": "C-SCAN", "en": "Services in one direction, then immediately returns to the beginning without servicing any requests on the return trip.", "ar": "للفهم: اتجاه واحد.", "trick": "Memory key: circular list, uniform wait"}, {"term": "Deadline Scheduler", "en": "Four queues: 2 x read and 2 x write; LBA order and FCFS order; default age 500ms.", "ar": "للفهم: محدش يتنسي.", "trick": "Memory key: avoids starvation"}, {"term": "ECC", "en": "Error-correction code: not only detects, but can correct some errors.", "ar": "للفهم: يكتشف ويصلّح.", "trick": "Memory key: soft correctable, hard not"}, {"term": "Low-level formatting", "en": "Dividing a disk into sectors that the disk controller can read and write.", "ar": "للفهم: تقسيم sectors.", "trick": "Memory key: physical formatting"}, {"term": "Logical formatting", "en": "Making a file system.", "ar": "للفهم: نعمل file system.", "trick": "Memory key: file system"}, {"term": "3 ways to access storage", "en": "host-attached, network-attached, cloud.", "ar": "للفهم: تلات طرق.", "trick": "Memory key: H-N-C"}, {"term": "NAS", "en": "Storage made available over a network rather than over a local connection. NFS and CIFS.", "ar": "للفهم: ملفات على الشبكة.", "trick": "Memory key: file systems"}, {"term": "SAN", "en": "One or more storage arrays, connected to Fibre Channel switches or InfiniBand network.", "ar": "للفهم: شبكة للتخزين بس.", "trick": "Memory key: LUN Masking"}, {"term": "RAID", "en": "Redundant array of inexpensive disks: reliability via redundancy.", "ar": "للفهم: هاردات كتير للأمان.", "trick": "Memory key: redundancy"}, {"term": "RAID 0 / 1 / 4 / 5 / 6", "en": "Non-redundant striping / mirrored disks / block-interleaved parity / distributed parity / P + Q redundancy.", "ar": "للفهم: كل رقم وشغلته.", "trick": "Memory key: 0 = no safety"}, {"term": "ZFS", "en": "Adds checksums of all data and metadata; can detect and correct corruption; disks allocated in pools.", "ar": "للفهم: يكشف التلف.", "trick": "Memory key: checksums + pools"}, {"term": "HDFS", "en": "Object storage management software: determines where to store objects, manages protection by storing N copies across N systems.", "ar": "للفهم: نسخ على أجهزة كتير.", "trick": "Memory key: N copies, N systems"}];
+
+    let currentFlashIdx = 0;
+    let completedSlides = [];
+
+    function timing() {
+      const v = function (id) { return Math.max(0, parseFloat(document.getElementById(id).value) || 0); };
+      const lat = v('c-rpm') ? 30000 / v('c-rpm') : 0, acc = v('c-seek') + lat;
+      const tr = v('c-rate') ? v('c-size') * 8 / (v('c-rate') * 1048576) * 1000 : 0;
+      [['o-lat', lat, 2], ['o-acc', acc, 2], ['o-tr', tr, 3], ['o-io', acc + tr + v('c-over'), 3]].forEach(function (x) { document.getElementById(x[0]).textContent = x[1].toFixed(x[2]) + ' ms'; });
+    }
+
+    function schedPath(algo, head, dir, q) {
+      const up = function (a, b) { return a - b; }, down = function (a, b) { return b - a; };
+      if (algo === 'FCFS') return q.slice();
+      if (algo === 'SSTF') {
+        const left = q.slice(), out = []; let cur = head;
+        while (left.length) {
+          let k = 0;
+          left.forEach(function (x, i) { if (Math.abs(x - cur) < Math.abs(left[k] - cur)) k = i; });
+          cur = left.splice(k, 1)[0]; out.push(cur);
+        }
+        return out;
+      }
+      const goUp = dir === 'up', far = goUp ? 199 : 0, near = goUp ? 0 : 199;
+      const first = q.filter(function (x) { return goUp ? x >= head : x <= head; }).sort(goUp ? up : down);
+      const rest = q.filter(function (x) { return goUp ? x < head : x > head; });
+      if (!rest.length) return first;
+      const circular = algo[0] === 'C', ends = algo.indexOf('SCAN') !== -1;
+      rest.sort(circular === goUp ? up : down);
+      const at = function (a, x) { return a.length && a[a.length - 1] === x ? [] : [x]; };
+      return first.concat(ends ? at(first, far) : [], ends && circular && rest[0] !== near ? [near] : [], rest);
+    }
+
+    function defaultDir() { document.getElementById('s-dir').value = document.getElementById('s-algo').value[0] === 'C' ? 'up' : 'down'; }
+
+    function newQueue() {
+      const s = new Set(); while (s.size < 7) s.add(Math.floor(Math.random() * 198) + 1);
+      document.getElementById('s-q').value = Array.from(s).join(', ');
+      document.getElementById('s-head').value = Math.floor(Math.random() * 140) + 30;
+      sched(false);
+    }
+
+    function sched(show) {
+      const el = function (id) { return document.getElementById(id); };
+      const algo = el('s-algo').value, head = Number(el('s-head').value), q = el('s-q').value.split(/[\s,،]+/).filter(Boolean).map(Number);
+      const ok = function (x) { return Number.isInteger(x) && x >= 0 && x <= 199; };
+      el('s-dir').disabled = algo === 'FCFS' || algo === 'SSTF';
+      const bad = el('s-head').value === '' || !ok(head) || !q.length || !q.every(ok);
+      el('s-err').textContent = bad ? 'اكتب أرقام صحيحة من 0 لـ 199، وبينهم فاصلة.' : '';
+      el('s-out').hidden = bad || !show;
+      if (bad || !show) return;
+      const p = [head].concat(schedPath(algo, head, el('s-dir').value, q)), d = p.slice(1).map(function (x, i) { return Math.abs(x - p[i]); });
+      const total = d.reduce(function (a, b) { return a + b; }, 0);
+      el('s-path').innerHTML = p.join(' → ') + '<br>' + d.join(' + ') + ' = <strong>' + total + ' cylinders</strong>';
+      const X = function (c) { return 30 + c / 199 * 640; }, Y = function (i) { return 50 + i * 24; }, H = Y(p.length);
+      let g = '<line x1="30" y1="30" x2="670" y2="30" stroke="#17181a" stroke-width="2"/>';
+      [0, 50, 100, 150, 199].forEach(function (t) { g += '<text x="' + X(t) + '" y="20" text-anchor="middle" font-size="12" fill="#56585c">' + t + '</text><line x1="' + X(t) + '" y1="26" x2="' + X(t) + '" y2="34" stroke="#17181a"/>'; });
+      g += '<polyline fill="none" stroke="#1f4e5f" stroke-width="2" points="' + p.map(function (c, i) { return X(c) + ',' + Y(i); }).join(' ') + '"/>';
+      p.forEach(function (c, i) { const r = c > 175; g += '<circle cx="' + X(c) + '" cy="' + Y(i) + '" r="4.5" fill="' + (i ? '#1f4e5f' : '#f2b705') + '" stroke="#17181a"/><text x="' + (X(c) + (r ? -9 : 9)) + '" y="' + (Y(i) + 4) + '" text-anchor="' + (r ? 'end' : 'start') + '" font-size="12" font-weight="700" fill="#17181a">' + c + '</text>'; });
+      el('s-svg').setAttribute('viewBox', '0 0 700 ' + H); el('s-svg').innerHTML = g;
+    }
+
+    function toggleAnswer(panelId, btn) {
+      const panel = document.getElementById(panelId);
+      if (!panel) return;
+      const willShow = !panel.classList.contains('visible');
+      panel.classList.toggle('visible', willShow);
+      if (btn) {
+        btn.textContent = willShow ? `إخفاء الإجابة` : `اعرض الإجابة النموذجية`;
+      }
+    }
+
+    function toggleAllAnswers(show) {
+      const panels = document.querySelectorAll('.answer-panel');
+      panels.forEach(function (panel) {
+        panel.classList.toggle('visible', show);
+      });
+      const btns = document.querySelectorAll('.qa-item .btn-secondary');
+      btns.forEach(function (b) {
+        if (b.textContent.indexOf('الإجابة') !== -1) {
+          b.textContent = show ? `إخفاء الإجابة` : `اعرض الإجابة النموذجية`;
+        }
+      });
+    }
+
+    const mcqMessages = {"l9_1_0": "غلط. Head crash = الراس لمست سطح القرص.", "l9_1_1": "صح! Head crash = الراس لمست سطح القرص.", "l9_1_2": "غلط. Head crash = الراس لمست سطح القرص.", "l9_1_3": "غلط. Head crash = الراس لمست سطح القرص.", "l9_2_0": "غلط. ⁦30,000 / 6000 = 5 ms⁩. الـ ⁦10 ms⁩ دي لفة كاملة.", "l9_2_1": "صح! ⁦30,000 / 6000 = 5 ms⁩. الـ ⁦10 ms⁩ دي لفة كاملة.", "l9_2_2": "غلط. ⁦30,000 / 6000 = 5 ms⁩. الـ ⁦10 ms⁩ دي لفة كاملة.", "l9_2_3": "غلط. ⁦30,000 / 6000 = 5 ms⁩. الـ ⁦10 ms⁩ دي لفة كاملة.", "l9_3_0": "صح! Positioning (random-access) time = seek time + rotational latency.", "l9_3_1": "غلط. Positioning (random-access) time = seek time + rotational latency.", "l9_3_2": "غلط. Positioning (random-access) time = seek time + rotational latency.", "l9_3_3": "غلط. Positioning (random-access) time = seek time + rotational latency.", "l9_4_0": "غلط. القراءة والكتابة بالـ page، والمسح بالـ block.", "l9_4_1": "صح! القراءة والكتابة بالـ page، والمسح بالـ block.", "l9_4_2": "غلط. القراءة والكتابة بالـ page، والمسح بالـ block.", "l9_4_3": "غلط. القراءة والكتابة بالـ page، والمسح بالـ block.", "l9_5_0": "غلط. Overprovisioning = مساحة زيادة للـ GC.", "l9_5_1": "غلط. Overprovisioning = مساحة زيادة للـ GC.", "l9_5_2": "صح! Overprovisioning = مساحة زيادة للـ GC.", "l9_5_3": "غلط. Overprovisioning = مساحة زيادة للـ GC.", "l9_6_0": "غلط. NVMe بيتوصل على الـ PCI bus على طول.", "l9_6_1": "غلط. NVMe بيتوصل على الـ PCI bus على طول.", "l9_6_2": "صح! NVMe بيتوصل على الـ PCI bus على طول.", "l9_6_3": "غلط. NVMe بيتوصل على الـ PCI bus على طول.", "l9_7_0": "غلط. الـ DRAM volatile.", "l9_7_1": "صح! الـ DRAM volatile.", "l9_7_2": "غلط. الـ DRAM volatile.", "l9_7_3": "غلط. الـ DRAM volatile.", "l9_8_0": "غلط. SCAN = elevator algorithm.", "l9_8_1": "غلط. SCAN = elevator algorithm.", "l9_8_2": "صح! SCAN = elevator algorithm.", "l9_8_3": "غلط. SCAN = elevator algorithm.", "l9_9_0": "غلط. C-SCAN بيخدم في اتجاه واحد، فالانتظار متساوي أكتر.", "l9_9_1": "صح! C-SCAN بيخدم في اتجاه واحد، فالانتظار متساوي أكتر.", "l9_9_2": "غلط. C-SCAN بيخدم في اتجاه واحد، فالانتظار متساوي أكتر.", "l9_9_3": "غلط. C-SCAN بيخدم في اتجاه واحد، فالانتظار متساوي أكتر.", "l9_10_0": "غلط. FCFS = 640 cylinders.", "l9_10_1": "غلط. FCFS = 640 cylinders.", "l9_10_2": "غلط. FCFS = 640 cylinders.", "l9_10_3": "صح! FCFS = 640 cylinders.", "l9_11_0": "صح! NVM بيستعمل NOOP مع دمج الطلبات المتجاورة.", "l9_11_1": "غلط. NVM بيستعمل NOOP مع دمج الطلبات المتجاورة.", "l9_11_2": "غلط. NVM بيستعمل NOOP مع دمج الطلبات المتجاورة.", "l9_11_3": "غلط. NVM بيستعمل NOOP مع دمج الطلبات المتجاورة.", "l9_12_0": "صح! Sector sparing = نستبدل الـ sector البايظ بواحد احتياطي.", "l9_12_1": "غلط. Sector sparing = نستبدل الـ sector البايظ بواحد احتياطي.", "l9_12_2": "غلط. Sector sparing = نستبدل الـ sector البايظ بواحد احتياطي.", "l9_12_3": "غلط. Sector sparing = نستبدل الـ sector البايظ بواحد احتياطي.", "l9_13_0": "غلط. Disk I/O بالـ blocks، وFile I/O بالـ clusters.", "l9_13_1": "غلط. Disk I/O بالـ blocks، وFile I/O بالـ clusters.", "l9_13_2": "صح! Disk I/O بالـ blocks، وFile I/O بالـ clusters.", "l9_13_3": "غلط. Disk I/O بالـ blocks، وFile I/O بالـ clusters.", "l9_14_0": "غلط. ECC = error-correction code.", "l9_14_1": "غلط. ECC = error-correction code.", "l9_14_2": "صح! ECC = error-correction code.", "l9_14_3": "غلط. ECC = error-correction code.", "l9_15_0": "غلط. NFS وCIFS بتوع الـ NAS.", "l9_15_1": "صح! NFS وCIFS بتوع الـ NAS.", "l9_15_2": "غلط. NFS وCIFS بتوع الـ NAS.", "l9_15_3": "غلط. NFS وCIFS بتوع الـ NAS.", "l9_16_0": "صح! LUN Masking بيحدد أنهي سيرفر يشوف أنهي تخزين.", "l9_16_1": "غلط. LUN Masking بيحدد أنهي سيرفر يشوف أنهي تخزين.", "l9_16_2": "غلط. LUN Masking بيحدد أنهي سيرفر يشوف أنهي تخزين.", "l9_16_3": "غلط. LUN Masking بيحدد أنهي سيرفر يشوف أنهي تخزين.", "l9_17_0": "غلط. iSCSI = SCSI فوق شبكة IP.", "l9_17_1": "غلط. iSCSI = SCSI فوق شبكة IP.", "l9_17_2": "صح! iSCSI = SCSI فوق شبكة IP.", "l9_17_3": "غلط. iSCSI = SCSI فوق شبكة IP.", "l9_18_0": "صح! RAID 0 = non-redundant striping.", "l9_18_1": "غلط. RAID 0 = non-redundant striping.", "l9_18_2": "غلط. RAID 0 = non-redundant striping.", "l9_18_3": "غلط. RAID 0 = non-redundant striping.", "l9_19_0": "غلط. RAID 1 = نسخة من كل هارد.", "l9_19_1": "صح! RAID 1 = نسخة من كل هارد.", "l9_19_2": "غلط. RAID 1 = نسخة من كل هارد.", "l9_19_3": "غلط. RAID 1 = نسخة من كل هارد.", "l9_20_0": "غلط. RAID 6 = P + Q.", "l9_20_1": "غلط. RAID 6 = P + Q.", "l9_20_2": "غلط. RAID 6 = P + Q.", "l9_20_3": "صح! RAID 6 = P + Q.", "l9_21_0": "غلط. Hot spare، وبيقلل الـ mean time to repair.", "l9_21_1": "صح! Hot spare، وبيقلل الـ mean time to repair.", "l9_21_2": "غلط. Hot spare، وبيقلل الـ mean time to repair.", "l9_21_3": "غلط. Hot spare، وبيقلل الـ mean time to repair.", "l9_22_0": "غلط. Low-level = physical formatting.", "l9_22_1": "صح! Low-level = physical formatting.", "l9_22_2": "غلط. Low-level = physical formatting.", "l9_22_3": "غلط. Low-level = physical formatting.", "l9_23_0": "غلط. Striped mirrors = ⁦1+0.⁩ Mirrored stripes = ⁦0+1.⁩", "l9_23_1": "صح! Striped mirrors = ⁦1+0.⁩ Mirrored stripes = ⁦0+1.⁩", "l9_23_2": "غلط. Striped mirrors = ⁦1+0.⁩ Mirrored stripes = ⁦0+1.⁩", "l9_23_3": "غلط. Striped mirrors = ⁦1+0.⁩ Mirrored stripes = ⁦0+1.⁩", "l9_24_0": "غلط. ZFS بيحط checksums لكل الداتا والـ metadata.", "l9_24_1": "صح! ZFS بيحط checksums لكل الداتا والـ metadata.", "l9_24_2": "غلط. ZFS بيحط checksums لكل الداتا والـ metadata.", "l9_24_3": "غلط. ZFS بيحط checksums لكل الداتا والـ metadata.", "l9_25_0": "غلط. NVM best at random I/O, HDD at sequential.", "l9_25_1": "صح! NVM best at random I/O, HDD at sequential.", "l9_25_2": "غلط. NVM best at random I/O, HDD at sequential.", "l9_25_3": "غلط. NVM best at random I/O, HDD at sequential."};
+
+    function checkMcq(btn, isCorrect, feedbackId, msgKey) {
+      if (!btn) return;
+      const parent = btn.parentElement;
+      if (parent) {
+        const siblings = parent.querySelectorAll('.mcq-btn');
+        siblings.forEach(function (s) {
+          s.classList.remove('selected-correct', 'selected-wrong');
+        });
+      }
+      btn.classList.add(isCorrect ? 'selected-correct' : 'selected-wrong');
+      const fb = document.getElementById(feedbackId);
+      if (fb) {
+        fb.textContent = mcqMessages[msgKey] || '';
+        fb.style.color = isCorrect ? 'var(--positive)' : 'var(--error)';
+      }
+    }
+
+    function renderFlashcard() {
+      const card = flashcardsData[currentFlashIdx];
+      if (!card) return;
+      const counterEl = document.getElementById('flash-counter');
+      const termEl = document.getElementById('flash-term');
+      const enEl = document.getElementById('flash-en');
+      const arEl = document.getElementById('flash-ar');
+      const trickEl = document.getElementById('flash-trick');
+      const backEl = document.getElementById('flash-back');
+      const hintEl = document.getElementById('flash-hint');
+
+      if (counterEl) counterEl.textContent = `Card ${currentFlashIdx + 1} / ${flashcardsData.length}`;
+      if (termEl) termEl.textContent = card.term;
+      if (enEl) enEl.textContent = card.en;
+      if (arEl) arEl.textContent = card.ar;
+      if (trickEl) trickEl.textContent = card.trick;
+      if (backEl) backEl.style.display = 'none';
+      if (hintEl) hintEl.style.display = 'block';
+    }
+
+    function flipFlashcard() {
+      const backEl = document.getElementById('flash-back');
+      const hintEl = document.getElementById('flash-hint');
+      if (!backEl) return;
+      const isHidden = backEl.style.display === 'none';
+      backEl.style.display = isHidden ? 'block' : 'none';
+      if (hintEl) hintEl.style.display = isHidden ? 'none' : 'block';
+    }
+
+    function moveFlashcard(delta) {
+      currentFlashIdx = (currentFlashIdx + delta + flashcardsData.length) % flashcardsData.length;
+      renderFlashcard();
+    }
+
+    function updateProgressUI() {
+      const count = completedSlides.length;
+      const pct = Math.round((count / TOTAL_SLIDES) * 100);
+      const textEl = document.getElementById('progress-text');
+      const fillEl = document.getElementById('progress-fill');
+      if (textEl) textEl.textContent = `${count} / ${TOTAL_SLIDES} Slides (${pct}%)`;
+      if (fillEl) fillEl.style.width = `${pct}%`;
+
+      const toggles = document.querySelectorAll('.done-toggle');
+      toggles.forEach(function (btn) {
+        const sid = btn.getAttribute('data-slide');
+        const isDone = completedSlides.indexOf(sid) !== -1;
+        btn.setAttribute('aria-pressed', isDone ? 'true' : 'false');
+        btn.textContent = isDone ? `✓ تمت المذاكرة` : `علّمها: تمت المذاكرة`;
+        const card = document.getElementById(sid);
+        if (card) card.classList.toggle('is-done', isDone);
+      });
+    }
+
+    async function saveStudyState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState({
+            completedSlides: completedSlides,
+            currentFlashIdx: currentFlashIdx
+          });
+        } catch (err) {
+          // Ignore persistence errors silently in standalone mode
+        }
+      }
+    }
+
+    function toggleSlideDone(slideId, btn) {
+      const idx = completedSlides.indexOf(slideId);
+      if (idx === -1) {
+        completedSlides.push(slideId);
+      } else {
+        completedSlides.splice(idx, 1);
+      }
+      updateProgressUI();
+      saveStudyState();
+    }
+
+    function resetStudyProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `اضغط تاني للتأكيد`;
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `تصفير التقدم`;
+      completedSlides = [];
+      updateProgressUI();
+      saveStudyState();
+    }
+
+    function printStudySheet() {
+      window.print();
+    }
+
+    async function initApp() {
+      timing();
+      defaultDir();
+      sched(false);
+      renderFlashcard();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && Array.isArray(saved.completedSlides)) {
+            completedSlides = saved.completedSlides;
+          }
+          if (saved && typeof saved.currentFlashIdx === 'number') {
+            currentFlashIdx = saved.currentFlashIdx % flashcardsData.length;
+            renderFlashcard();
+          }
+        } catch (err) {
+          // Fallback to clean state
+        }
+      }
+
+      updateProgressUI();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+
+    (function () {
+      const toc = document.querySelector('.site-toc');
+      document.addEventListener('click', function (e) { if (toc.open && (!toc.contains(e.target) || e.target.closest('a'))) toc.open = false; });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && toc.open) { toc.open = false; toc.querySelector('summary').focus(); } });
+      const cur = document.querySelector('.site-tabs [aria-current]'), tabs = cur.parentElement;
+      tabs.scrollLeft = cur.offsetLeft - tabs.offsetLeft - 20;
+    })();
+  </script>
+</body>
+</html>
