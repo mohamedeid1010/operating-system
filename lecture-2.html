@@ -397,6 +397,7 @@
       cursor: pointer;
       color: var(--on-surface);
     }
+    .slide-sheet > .mastery-checks { justify-content: center; border-top: 1px solid var(--on-surface); padding-top: var(--space-sm); }
     .check-label input[type="checkbox"] {
       width: 20px;
       height: 20px;
@@ -892,10 +893,6 @@
           <span class="status-tag status-tag--understand">افهم الفكرة أولاً</span>
           <span class="ltr-tag">PREREQUISITES</span>
         </div>
-        <div class="mastery-checks no-print">
-          <label class="check-label"><input type="checkbox" data-slide="00" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
-          <label class="check-label"><input type="checkbox" data-slide="00" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
-        </div>
       </div>
 
       <h2 class="slide-heading">تحتاج تعرف الأول: 5 أساسيات من الصفر قبل ما تبدأ Lecture 2</h2>
@@ -947,6 +944,10 @@
       </div>
 
       
+      <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="00" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="00" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
     </section>
 
     <!-- ============================================================ -->
@@ -960,10 +961,6 @@
           <span class="step-badge">01</span>
           <span class="status-tag status-tag--memorize">احفظ الكلمات المفتاحية + افهم</span>
           <span class="ltr-tag">TOPIC 1 · OS OPERATIONS (SLIDE 2)</span>
-        </div>
-        <div class="mastery-checks no-print">
-          <label class="check-label"><input type="checkbox" data-slide="01" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
-          <label class="check-label"><input type="checkbox" data-slide="01" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
         </div>
       </div>
 
@@ -1055,6 +1052,10 @@
           </div>
         </div>
       </div>
+      <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="01" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="01" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
     </section>
 
     <!-- SLIDE 02 -->
@@ -1064,10 +1065,6 @@
           <span class="step-badge">02</span>
           <span class="status-tag status-tag--memorize">احفظ + افهم</span>
           <span class="ltr-tag">TOPIC 1 · MULTIPROGRAMMING (SLIDES 3, 5 · SHEET2 Q1)</span>
-        </div>
-        <div class="mastery-checks no-print">
-          <label class="check-label"><input type="checkbox" data-slide="02" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
-          <label class="check-label"><input type="checkbox" data-slide="02" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
         </div>
       </div>
 
@@ -1093,6 +1090,10 @@
       </div>
 
       <div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>Subset in memory → job scheduling → wait for I/O → switch.</strong></p></div>
+      <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="02" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="02" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
     </section>
 
     <!-- SLIDE 03 -->
@@ -1102,10 +1103,6 @@
           <span class="step-badge">03</span>
           <span class="status-tag status-tag--practice">احفظ الشروط + اتدرب</span>
           <span class="ltr-tag">TOPIC 1 · MULTITASKING / TIMESHARING (SLIDE 4 &amp; SHEET2 Q2)</span>
-        </div>
-        <div class="mastery-checks no-print">
-          <label class="check-label"><input type="checkbox" data-slide="03" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
-          <label class="check-label"><input type="checkbox" data-slide="03" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
         </div>
       </div>
 
@@ -1220,6 +1217,10 @@
           </div>
         </div>
       </div>
+      <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="03" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="03" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
     </section>
 
     <!-- TOPIC 1 REVIEW & QUIZ -->
@@ -1303,10 +1304,6 @@
           <span class="status-tag status-tag--memorize">فهم عميق + حفظ حرفي</span>
           <span class="ltr-tag">TOPIC 2 · DUAL-MODE OPERATION (SLIDES 6–7 · SHEET2 Q3, Q4)</span>
         </div>
-        <div class="mastery-checks no-print">
-          <label class="check-label"><input type="checkbox" data-slide="04" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
-          <label class="check-label"><input type="checkbox" data-slide="04" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
-        </div>
       </div>
 
       <h2 class="slide-heading">الـ Dual-Mode Operation يحمي النظام بفصل User Mode عن Kernel Mode</h2>
@@ -1369,6 +1366,10 @@
 
         <div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>System call → kernel (0). Return → user (1).</strong> Hardware provides the mode bit.</p></div>
       </div>
+      <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="04" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="04" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
     </section>
 
     <!-- SLIDE 05 -->
@@ -1378,10 +1379,6 @@
           <span class="step-badge">05</span>
           <span class="status-tag status-tag--memorize">احفظ تعريفات Sheet 2</span>
           <span class="ltr-tag">TOPIC 2 · PROTECTION AND SECURITY (SLIDES 20–21 · SHEET2 Q12)</span>
-        </div>
-        <div class="mastery-checks no-print">
-          <label class="check-label"><input type="checkbox" data-slide="05" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
-          <label class="check-label"><input type="checkbox" data-slide="05" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
         </div>
       </div>
 
@@ -1428,11 +1425,14 @@
       </div>
 
       <div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 20</span></div><ul><li><strong>Protection</strong> – any mechanism for <strong>controlling access of processes or users to resources</strong> defined by the OS.</li><li><strong>Security</strong> – <strong>defense of the system against internal and external attacks</strong>: denial-of-service, worms, viruses, identity theft, theft of service.</li><li>User ID then associated with all files, processes of that user to <strong>determine access control</strong>.</li></ul></div>
+      <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="05" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="05" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
     </section>
 
     <section class="slide-sheet" id="slide-06">
-      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">06</span><span class="status-tag status-tag--memorize">مهم جدًا — احفظ وارسم</span><span class="ltr-tag">TOPIC 2 · KERNEL DATA STRUCTURES (SLIDES 8–10 · SHEET2 Q5)</span></div>
-        <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="06" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="06" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div></div>
+      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">06</span><span class="status-tag status-tag--memorize">مهم جدًا — احفظ وارسم</span><span class="ltr-tag">TOPIC 2 · KERNEL DATA STRUCTURES (SLIDES 8–10 · SHEET2 Q5)</span></div></div>
       <h2 class="slide-heading">Kernel Data Structures: الـ kernel بيرتب بياناته إزاي</h2>
       <p class="slide-sub-en">Linked lists, binary search tree, hash map, bitmap</p>
       <div style="display:grid; gap:var(--space-md);">
@@ -1446,6 +1446,7 @@
 <div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 10</span></div><ul><li>Linux data structures defined in <strong>include</strong> files <strong>&lt;linux/list.h&gt;</strong>, <strong>&lt;linux/kfifo.h&gt;</strong>, <strong>&lt;linux/rbtree.h&gt;</strong></li></ul></div>
 <div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>3 lists + tree + hash + bitmap.</strong> hash_function(key) → hash map → value.</p></div>
       </div>
+      <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="06" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="06" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div>
     </section>
 
 
@@ -1527,10 +1528,6 @@
           <span class="status-tag status-tag--memorize">احفظ المقارنة + أكمل</span>
           <span class="ltr-tag">TOPIC 3 · PROCESS CONCEPT (SLIDE 11 · SHEET2 Q6)</span>
         </div>
-        <div class="mastery-checks no-print">
-          <label class="check-label"><input type="checkbox" data-slide="07" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
-          <label class="check-label"><input type="checkbox" data-slide="07" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
-        </div>
       </div>
 
       <h2 class="slide-heading">الـ Process كيان نشط له Program Counter، عكس الـ Program الساكن</h2>
@@ -1607,6 +1604,10 @@
           </div>
         </div>
       </div>
+      <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="07" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="07" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
     </section>
 
     <!-- SLIDE 07 -->
@@ -1616,10 +1617,6 @@
           <span class="step-badge">08</span>
           <span class="status-tag status-tag--memorize">مقالي مهم (5 نقاط)</span>
           <span class="ltr-tag">TOPIC 3 · PROCESS MANAGEMENT ACTIVITIES (SLIDE 12 &amp; SHEET2 Q7)</span>
-        </div>
-        <div class="mastery-checks no-print">
-          <label class="check-label"><input type="checkbox" data-slide="08" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
-          <label class="check-label"><input type="checkbox" data-slide="08" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
         </div>
       </div>
 
@@ -1672,6 +1669,10 @@
       </div>
 
       <div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>C-S-S-C-D</strong>: <strong>C</strong>reate/delete → <strong>S</strong>uspend/resume → <strong>S</strong>ynchronization → <strong>C</strong>ommunication → <strong>D</strong>eadlock handling.</p></div>
+      <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="08" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="08" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
     </section>
 
     <!-- SLIDE 08 -->
@@ -1681,10 +1682,6 @@
           <span class="step-badge">09</span>
           <span class="status-tag status-tag--memorize">افهم + احفظ شروط التنفيذ</span>
           <span class="ltr-tag">TOPIC 3 · MEMORY MANAGEMENT (SLIDE 13 · SHEET2 Q8)</span>
-        </div>
-        <div class="mastery-checks no-print">
-          <label class="check-label"><input type="checkbox" data-slide="09" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
-          <label class="check-label"><input type="checkbox" data-slide="09" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
         </div>
       </div>
 
@@ -1709,11 +1706,14 @@
           <div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>Track → Decide → Allocate</strong> (used by whom → move in and out → allocate/deallocate).</p></div>
         </div>
       </div>
+      <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="09" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="09" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
     </section>
 
     <section class="slide-sheet" id="slide-10">
-      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">10</span><span class="status-tag status-tag--memorize">احفظ القايمتين</span><span class="ltr-tag">TOPIC 3 · FILE &amp; MASS-STORAGE MANAGEMENT (SLIDES 14–15 · SHEET2 Q9, Q10)</span></div>
-        <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="10" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="10" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div></div>
+      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">10</span><span class="status-tag status-tag--memorize">احفظ القايمتين</span><span class="ltr-tag">TOPIC 3 · FILE &amp; MASS-STORAGE MANAGEMENT (SLIDES 14–15 · SHEET2 Q9, Q10)</span></div></div>
       <h2 class="slide-heading">File-System Management والـ Mass-Storage Management</h2>
       <p class="slide-sub-en">OS activities for files and for mass storage</p>
       <div style="display:grid; gap:var(--space-md);">
@@ -1723,6 +1723,7 @@
 <div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>OS activities: mass storage — SLIDE 15</span></div><ol><li><strong>Mounting and unmounting</strong></li><li><strong>Free-space management</strong></li><li><strong>Storage allocation</strong></li><li><strong>Disk scheduling</strong></li><li><strong>Partitioning</strong></li><li><strong>Protection</strong></li></ol></div>
 <div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;">Files = <strong>C-P-M-B</strong>: <strong>C</strong>reate/delete, <strong>P</strong>rimitives, <strong>M</strong>apping, <strong>B</strong>ackup.<br>Mass storage = <strong>M-F-S-D-P-P</strong>: <strong>M</strong>ounting, <strong>F</strong>ree-space, <strong>S</strong>torage allocation, <strong>D</strong>isk scheduling, <strong>P</strong>artitioning, <strong>P</strong>rotection.</p></div>
       </div>
+      <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="10" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="10" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div>
     </section>
 
 
@@ -1804,10 +1805,6 @@
           <span class="status-tag status-tag--memorize">احفظ الفروق الثلاثة!</span>
           <span class="ltr-tag">TOPIC 4 · I/O SUBSYSTEM (SLIDE 19)</span>
         </div>
-        <div class="mastery-checks no-print">
-          <label class="check-label"><input type="checkbox" data-slide="11" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
-          <label class="check-label"><input type="checkbox" data-slide="11" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
-        </div>
       </div>
 
       <h2 class="slide-heading">الـ I/O Subsystem يخفي تعقيد الأجهزة ويسرّع النقل بـ Buffering و Caching و Spooling</h2>
@@ -1859,11 +1856,14 @@
           الـ <strong>Buffering</strong> بيخزن البيانات <strong>مؤقتاً أثناء النقل</strong> (<bdi dir="ltr">temporarily while transferred</bdi>)؛ أما الـ <strong>Caching</strong> بيحتفظ بنسخة من البيانات المهمة في <strong>مكان أسرع (<bdi dir="ltr">faster storage</bdi>)</strong> عشان الأداء والسرعة!
         </p>
       </div>
+      <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="11" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="11" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
     </section>
 
     <section class="slide-sheet" id="slide-12">
-      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">12</span><span class="status-tag status-tag--memorize">احفظ الجدول</span><span class="ltr-tag">TOPIC 4 · CACHING &amp; STORAGE TYPES (SLIDES 16–18 · SHEET2 Q11)</span></div>
-        <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="12" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="12" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div></div>
+      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">12</span><span class="status-tag status-tag--memorize">احفظ الجدول</span><span class="ltr-tag">TOPIC 4 · CACHING &amp; STORAGE TYPES (SLIDES 16–18 · SHEET2 Q11)</span></div></div>
       <h2 class="slide-heading">Caching وخصائص أنواع التخزين</h2>
       <p class="slide-sub-en">Characteristics of Various Types of Storage</p>
       <div style="display:grid; gap:var(--space-md);">
@@ -1875,11 +1875,11 @@
 <div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;">Managed by: registers → <strong>compiler</strong>, cache → <strong>hardware</strong>, the rest → <strong>operating system</strong>. Migration of A: <strong>disk → main memory → cache → register</strong>.</p></div>
 <p>ملاحظة: الجدول كاتب إن الـ main memory نوعها <bdi dir="ltr">CMOS SRAM</bdi>، ومحاضرة 1 بتقول <bdi dir="ltr">DRAM</bdi>. لو السؤال على الجدول، جاوب زي الجدول.</p>
       </div>
+      <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="12" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="12" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div>
     </section>
 
     <section class="slide-sheet" id="slide-13">
-      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">13</span><span class="status-tag status-tag--memorize">احفظ + رسمة</span><span class="ltr-tag">TOPIC 4 · VIRTUALIZATION (SLIDES 21–23 · SHEET2 Q12d, Q13)</span></div>
-        <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="13" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="13" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div></div>
+      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">13</span><span class="status-tag status-tag--memorize">احفظ + رسمة</span><span class="ltr-tag">TOPIC 4 · VIRTUALIZATION (SLIDES 21–23 · SHEET2 Q12d, Q13)</span></div></div>
       <h2 class="slide-heading">Virtualization: تشغّل OS جوه OS</h2>
       <p class="slide-sub-en">Virtualization vs Emulation, and the virtual machine manager</p>
       <div style="display:grid; gap:var(--space-md);">
@@ -1890,16 +1890,17 @@
 <div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>Use cases — SLIDE 22</span></div><ol><li>Laptops and desktops running multiple OSes for <strong>exploration or compatibility</strong></li><li><strong>Developing apps</strong> for multiple OSes without having multiple systems</li><li><strong>Quality assurance testing</strong> applications without having multiple systems</li><li><strong>Executing and managing</strong> compute environments within data centers</li></ol></div>
 <div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>E</strong>mulation = diff<strong>e</strong>rent CPU, slowest. <strong>V</strong>irtualization = same CPU, <strong>V</strong>MM. From the bottom: hardware → virtual machine manager → VMs → kernels → processes.</p></div>
       </div>
+      <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="13" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="13" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div>
     </section>
 
     <section class="slide-sheet" id="slide-14">
-      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">14</span><span class="status-tag status-tag--memorize">احفظ الاختصارات</span><span class="ltr-tag">TOPIC 4 · DISTRIBUTED SYSTEMS (SLIDE 24)</span></div>
-        <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="14" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="14" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div></div>
+      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">14</span><span class="status-tag status-tag--memorize">احفظ الاختصارات</span><span class="ltr-tag">TOPIC 4 · DISTRIBUTED SYSTEMS (SLIDE 24)</span></div></div>
       <h2 class="slide-heading">Distributed Systems: أجهزة منفصلة متوصلة بشبكة</h2>
       <p class="slide-sub-en">LAN, WAN, MAN, PAN and the network operating system</p>
       <div style="display:grid; gap:var(--space-md);">
 <div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 24</span></div><ol><li><strong>Distributed system:</strong> collection of separate, possibly <strong>heterogeneous</strong>, systems <strong>networked together</strong>.</li><li><strong>Network</strong> is a communications path, <strong>TCP/IP</strong> most common.</li><li><strong>LAN</strong> Local Area Network · <strong>WAN</strong> Wide Area Network · <strong>MAN</strong> Metropolitan Area Network · <strong>PAN</strong> Personal Area Network.</li><li><strong>Network Operating System</strong> provides features between systems across network: communication scheme allows systems to <strong>exchange messages</strong>, <strong>illusion of a single system</strong>.</li></ol></div>
       </div>
+      <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="14" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="14" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div>
     </section>
 
 
@@ -1959,8 +1960,7 @@
     <div class="slide-grid" style="margin-top:var(--space-md);"><div style="display:grid; gap:var(--space-xs); align-content:start;"><details class="model-answer"><summary dir="ltr" style="text-align:left;">In virtualization, what does the VMM do?</summary><div class="answer-body ltr-cell"><strong>VMM (virtual machine Manager)</strong> provides virtualization services.</div></details><details class="model-answer"><summary dir="ltr" style="text-align:left;">Which level of storage is managed by the compiler, the hardware and the operating system?</summary><div class="answer-body ltr-cell">Registers: <strong>compiler</strong>. Cache: <strong>hardware</strong>. Main memory, solid-state disk and magnetic disk: <strong>operating system</strong>.</div></details></div><div class="no-print" style="display:flex; flex-direction:column; gap:var(--space-sm);"><div class="quiz-card" data-q="q19"><p class="quiz-q" dir="ltr">19. Which storage level is managed by hardware?</p><div class="quiz-options"><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q19', 0, 1)">Registers</button><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q19', 1, 1)">Cache</button><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q19', 2, 1)">Main memory</button></div><div class="quiz-feedback" id="fb-q19"></div></div><div class="quiz-card" data-q="q20"><p class="quiz-q" dir="ltr">20. Keeping the most recent value in all CPU caches is called:</p><div class="quiz-options"><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q20', 0, 0)">Cache coherency</button><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q20', 1, 0)">Spooling</button><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q20', 2, 0)">Swapping</button></div><div class="quiz-feedback" id="fb-q20"></div></div></div></div></section>
 
     <section class="slide-sheet" id="slide-15">
-      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">15</span><span class="status-tag status-tag--memorize">احفظ</span><span class="ltr-tag">TOPIC 5 · MULTIPROCESSORS (SLIDES 26–27 · SHEET2 Q14)</span></div>
-        <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="15" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="15" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div></div>
+      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">15</span><span class="status-tag status-tag--memorize">احفظ</span><span class="ltr-tag">TOPIC 5 · MULTIPROCESSORS (SLIDES 26–27 · SHEET2 Q14)</span></div></div>
       <h2 class="slide-heading">Multiprocessor Systems: مميزاتها ونوعيها</h2>
       <p class="slide-sub-en">Asymmetric vs symmetric multiprocessing</p>
       <div style="display:grid; gap:var(--space-md);">
@@ -1971,11 +1971,11 @@
 <div class="diagram-frame dr-fig" data-fig="smp27"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Symmetric Multiprocessing Architecture</bdi> (سلايد 27)</p><div class="dr-pic"><img src="img/smp27.png" alt="Symmetric Multiprocessing Architecture" width="403" height="297" loading="lazy"></div></div>
 <div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>T-E-R</strong>: <strong>T</strong>hroughput, <strong>E</strong>conomy of scale, <strong>R</strong>eliability.</p></div>
       </div>
+      <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="15" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="15" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div>
     </section>
 
     <section class="slide-sheet" id="slide-16">
-      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">16</span><span class="status-tag status-tag--memorize">مهم جدًا للمقالي</span><span class="ltr-tag">TOPIC 5 · SMP (SLIDES 28–30 · SHEET2 Q14)</span></div>
-        <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="16" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="16" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div></div>
+      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">16</span><span class="status-tag status-tag--memorize">مهم جدًا للمقالي</span><span class="ltr-tag">TOPIC 5 · SMP (SLIDES 28–30 · SHEET2 Q14)</span></div></div>
       <h2 class="slide-heading">SMP Advantages: الأربعة بنفس الكلمات</h2>
       <p class="slide-sub-en">Symmetric Multiprocessors (SMP): advantages, characteristics, organization</p>
       <div style="display:grid; gap:var(--space-md);">
@@ -1986,11 +1986,11 @@
 <div class="diagram-frame dr-fig" data-fig="smp30"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">SMP Organization</bdi> (سلايد 30)</p><div class="fig-show"><div class="dr-pic"><img src="img/smp30.png" alt="SMP Organization" width="403" height="302" loading="lazy"></div><button type="button" class="button button--secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
 <div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/smp30.png" alt="Same diagram with hidden labels" width="403" height="302" loading="lazy"><span class="mask" data-k="0" style="left:11.96%;top:12.86%;width:9.46%;height:5.00%">a</span><span class="mask" data-k="0" style="left:40.89%;top:12.86%;width:9.11%;height:5.00%">a</span><span class="mask" data-k="0" style="left:84.11%;top:12.86%;width:9.46%;height:5.00%">a</span><span class="mask" data-k="1" style="left:10.00%;top:26.43%;width:10.54%;height:6.43%">b</span><span class="mask" data-k="1" style="left:38.57%;top:26.43%;width:10.71%;height:6.43%">b</span><span class="mask" data-k="1" style="left:81.96%;top:26.43%;width:10.89%;height:6.43%">b</span><span class="mask" data-k="2" style="left:60.00%;top:34.64%;width:13.39%;height:5.00%">c</span><span class="mask" data-k="3" style="left:23.57%;top:55.89%;width:10.54%;height:10.36%">d</span><span class="mask" data-k="4" style="left:77.86%;top:55.00%;width:9.64%;height:10.00%">e</span><span class="mask" data-k="4" style="left:77.86%;top:71.07%;width:9.64%;height:10.00%">e</span><span class="mask" data-k="4" style="left:77.86%;top:87.32%;width:9.64%;height:9.82%">e</span><span class="mask" data-k="5" style="left:52.68%;top:59.29%;width:12.86%;height:10.00%">f</span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="L1 Cache" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="L2 Cache" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="System Bus" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(d)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="3" data-ans="Main Memory" aria-label="Blank d"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(e)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="4" data-ans="I/O Adapter" aria-label="Blank e"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(f)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="5" data-ans="I/O Subsystem" aria-label="Blank f"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="button button--secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="button button--secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="button button--secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
       </div>
+      <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="16" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="16" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div>
     </section>
 
     <section class="slide-sheet" id="slide-17">
-      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">17</span><span class="status-tag status-tag--memorize">احفظ + رسمة</span><span class="ltr-tag">TOPIC 5 · MULTICORE (SLIDES 31–33 · SHEET2 Q15)</span></div>
-        <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="17" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="17" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div></div>
+      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">17</span><span class="status-tag status-tag--memorize">احفظ + رسمة</span><span class="ltr-tag">TOPIC 5 · MULTICORE (SLIDES 31–33 · SHEET2 Q15)</span></div></div>
       <h2 class="slide-heading">Multicore: كذا core على نفس الشريحة</h2>
       <p class="slide-sub-en">Dual-core design, multicore computer, Intel Core i7</p>
       <div style="display:grid; gap:var(--space-md);">
@@ -2000,11 +2000,11 @@
 <div class="diagram-frame dr-fig" data-fig="i7"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Intel Core i7</bdi> (سلايد 33)</p><div class="dr-pic"><img src="img/i7.png" alt="Intel Core i7" width="360" height="302" loading="lazy"></div></div>
 <div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;">Dual-core: own <strong>registers + L1</strong>, shared <strong>L2</strong>. Core i7: 4 cores, <strong>32 kB L1</strong> and <strong>256 kB L2</strong> per core, shared <strong>⁦8 MB⁩ L3</strong>.</p></div>
       </div>
+      <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="17" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="17" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div>
     </section>
 
     <section class="slide-sheet" id="slide-18">
-      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">18</span><span class="status-tag status-tag--memorize">احفظ + رسمة</span><span class="ltr-tag">TOPIC 5 · NUMA &amp; PC MOTHERBOARD (SLIDES 34, 37 · SHEET2 Q16)</span></div>
-        <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="18" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="18" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div></div>
+      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">18</span><span class="status-tag status-tag--memorize">احفظ + رسمة</span><span class="ltr-tag">TOPIC 5 · NUMA &amp; PC MOTHERBOARD (SLIDES 34, 37 · SHEET2 Q16)</span></div></div>
       <h2 class="slide-heading">NUMA: كل CPU ليه ميموري قريبة منه</h2>
       <p class="slide-sub-en">Non-Uniform Memory Access System</p>
       <div style="display:grid; gap:var(--space-md);">
@@ -2014,6 +2014,7 @@
 <div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 37</span></div><ul><li>PC motherboard consists of a <strong>processor socket</strong> containing a CPU, <strong>DRAM sockets</strong>, <strong>PCIe bus slots</strong>, and <strong>I/O connectors</strong> of various types.</li><li>Even the lowest-cost general-purpose CPU contains <strong>multiple cores</strong>.</li><li>More advanced computers allow <strong>more than one system board, creating NUMA systems</strong>.</li></ul></div>
 <p>⭐ = شرح إضافي مش مكتوب في السلايد.</p>
       </div>
+      <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="18" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="18" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div>
     </section>
 
     <section class="slide-sheet" id="slide-19">
@@ -2022,10 +2023,6 @@
           <span class="step-badge">19</span>
           <span class="status-tag status-tag--understand">افهم + احفظ الاختصارات</span>
           <span class="ltr-tag">TOPIC 5 · CLUSTERED SYSTEMS (SLIDES 35–36)</span>
-        </div>
-        <div class="mastery-checks no-print">
-          <label class="check-label"><input type="checkbox" data-slide="19" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
-          <label class="check-label"><input type="checkbox" data-slide="19" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
         </div>
       </div>
 
@@ -2043,6 +2040,10 @@
           
         </div>
       </div>
+      <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="19" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="19" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
     </section>
 
     <section class="review-block" id="quiz-topic-5b"><div class="review-header"><h3 class="review-title">مراجعة وأسئلة متوقعة — Multiprocessors, Multicore, Clusters</h3><span class="status-tag status-tag--practice">اتدرب وحل بنفسك</span></div>
@@ -2060,10 +2061,6 @@
           <span class="step-badge">20</span>
           <span class="status-tag status-tag--memorize">احفظ الـ 6 أنواع + شرط Real-time</span>
           <span class="ltr-tag">TOPIC 6 · COMPUTING ENVIRONMENTS (SLIDES 39, 47 · SHEET2 Q17)</span>
-        </div>
-        <div class="mastery-checks no-print">
-          <label class="check-label"><input type="checkbox" data-slide="20" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
-          <label class="check-label"><input type="checkbox" data-slide="20" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
         </div>
       </div>
 
@@ -2126,11 +2123,14 @@
 
         <div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>T-M-C-P-C-R</strong>: <strong>T</strong>raditional, <strong>M</strong>obile, <strong>C</strong>lient Server, <strong>P</strong>eer-to-Peer, <strong>C</strong>loud, <strong>R</strong>eal-time Embedded.</p></div>
       </div>
+      <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="20" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="20" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
     </section>
 
     <section class="slide-sheet" id="slide-21">
-      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">21</span><span class="status-tag status-tag--memorize">احفظ</span><span class="ltr-tag">TOPIC 6 · ENVIRONMENTS IN DETAIL (SLIDES 40–46 · SHEET2 Q17)</span></div>
-        <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="21" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="21" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div></div>
+      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">21</span><span class="status-tag status-tag--memorize">احفظ</span><span class="ltr-tag">TOPIC 6 · ENVIRONMENTS IN DETAIL (SLIDES 40–46 · SHEET2 Q17)</span></div></div>
       <h2 class="slide-heading">تفاصيل البيئات: Traditional, Mobile, Client Server, P2P, Cloud</h2>
       <p class="slide-sub-en">What the slides say about each environment</p>
       <div style="display:grid; gap:var(--space-md);">
@@ -2140,6 +2140,7 @@
 <div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 47</span></div><ul><li><strong>Real-time embedded systems</strong> most prevalent form of computers.</li><li>Some have OSes, some perform tasks <strong>without an OS</strong>.</li><li>Real-time OS has <strong>well-defined fixed time constraints</strong>.</li><li>Processing <strong>must be done within constraint</strong>. <strong>Correct operation only if constraints met</strong>.</li></ul></div>
 <div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>S</strong>aaS = <strong>s</strong>oftware (apps). <strong>P</strong>aaS = <strong>p</strong>latform (software stack). <strong>I</strong>aaS = <strong>i</strong>nfrastructure (servers, storage).</p></div>
       </div>
+      <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="21" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="21" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div>
     </section>
 
 
@@ -2150,10 +2151,6 @@
           <span class="step-badge">22</span>
           <span class="status-tag status-tag--memorize">احفظ الأسماء والرخص!</span>
           <span class="ltr-tag">TOPIC 6 · FREE &amp; OPEN-SOURCE OS (SLIDE 48 · SHEET2 Q18)</span>
-        </div>
-        <div class="mastery-checks no-print">
-          <label class="check-label"><input type="checkbox" data-slide="22" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
-          <label class="check-label"><input type="checkbox" data-slide="22" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
         </div>
       </div>
 
@@ -2186,6 +2183,10 @@
           </div>
         </div>
       </div>
+      <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="22" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="22" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
     </section>
 
     <!-- TOPIC 5 REVIEW & QUIZ -->
@@ -2269,17 +2270,17 @@
           <span class="status-tag status-tag--memorize">ليلة الامتحان — ورقة واحدة</span>
           <span class="ltr-tag">CHEAT SHEET · COMPLETE LECTURE 2 SUMMARY</span>
         </div>
-        <div class="mastery-checks no-print">
-          <label class="check-label"><input type="checkbox" data-slide="23" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
-          <label class="check-label"><input type="checkbox" data-slide="23" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
-        </div>
       </div>
 
       <h2 class="slide-heading">CHEAT SHEET: محاضرة 2 كلها في جدول واحد</h2>
       <p class="slide-sub-en">One-page exam reference: Concepts, Mechanisms/Algorithms, Rules/Units, Easy English, Memory Tricks &amp; Common Traps</p>
 
       <div class="table-wrap"><table class="en-table "><thead><tr><th>Topic</th><th>Memorize exactly</th><th>Memory key</th><th>Trap ⚠️</th></tr></thead><tbody><tr><td><strong>Bootstrap program</strong></td><td>Simple code to <strong>initialize the system, load the kernel</strong></td><td>B-D-I</td><td>Daemons are <strong>outside</strong> of the kernel</td></tr><tr><td><strong>Software interrupt</strong></td><td><strong>Software error</strong> or <strong>request for OS service (system call)</strong></td><td>Trap = software</td><td>A system call is not a hardware interrupt</td></tr><tr><td><strong>Multiprogramming</strong></td><td>Organizes jobs so <strong>CPU always has one to execute</strong></td><td>Job scheduling</td><td>Switches when the job has to <strong>wait</strong></td></tr><tr><td><strong>Multitasking</strong></td><td>CPU <strong>switches jobs so frequently</strong> that users can interact</td><td>Response time &lt; 1 second</td><td>CPU scheduling, not job scheduling</td></tr><tr><td><strong>Dual mode</strong></td><td><strong>User mode (1)</strong> and <strong>kernel mode (0)</strong>; mode bit provided by <strong>hardware</strong></td><td>System call → 0, return → 1</td><td>The user cannot set the mode bit</td></tr><tr><td><strong>Kernel data structures</strong></td><td><strong>Singly, doubly, circular linked list; binary search tree; hash map; bitmap</strong></td><td>3 lists + tree + hash + bitmap</td><td>BST is O(n); balanced is O(lg n)</td></tr><tr><td><strong>Process</strong></td><td><strong>Program in execution</strong>; active entity</td><td>Program = passive</td><td>Multi-threaded: one PC <strong>per thread</strong></td></tr><tr><td><strong>Process management (5)</strong></td><td>Create/delete, suspend/resume, synchronization, communication, deadlock handling</td><td>C-S-S-C-D</td><td>—</td></tr><tr><td><strong>Memory management (3)</strong></td><td><strong>Keeping track</strong> (by whom); <strong>deciding</strong> what to move in and out; <strong>allocating and deallocating</strong></td><td>Track, Decide, Allocate</td><td>—</td></tr><tr><td><strong>File management (4)</strong></td><td>Create/delete, primitives to manipulate, mapping, backup</td><td>C-P-M-B</td><td>File = <strong>logical storage unit</strong></td></tr><tr><td><strong>Mass storage (6)</strong></td><td>Mounting, free-space, storage allocation, disk scheduling, partitioning, protection</td><td>M-F-S-D-P-P</td><td>Disk scheduling belongs here, not to files</td></tr><tr><td><strong>I/O subsystem</strong></td><td><strong>Buffering</strong> while transferred; <strong>caching</strong> for performance; <strong>spooling</strong> overlaps output with input</td><td>B-C-S</td><td>Buffering is not caching</td></tr><tr><td><strong>Storage managed by</strong></td><td>Registers: <strong>compiler</strong>; cache: <strong>hardware</strong>; the rest: <strong>operating system</strong></td><td>—</td><td>—</td></tr><tr><td><strong>Protection vs security</strong></td><td><strong>Controlling access</strong> vs <strong>defense against attacks</strong></td><td>—</td><td>—</td></tr><tr><td><strong>Virtualization</strong></td><td>OS natively compiled for CPU, running guest OSes; <strong>VMM</strong> provides the services</td><td>Same CPU type</td><td><strong>Emulation</strong> = different CPU type, slowest</td></tr><tr><td><strong>Multiprocessor advantages (3)</strong></td><td><strong>Increased throughput, economy of scale, increased reliability</strong></td><td>T-E-R</td><td>Not the SMP list</td></tr><tr><td><strong>SMP advantages (4)</strong></td><td><strong>Performance, Availability, Incremental growth, Scaling</strong></td><td>P-A-I-S</td><td>Not the multiprocessor list</td></tr><tr><td><strong>Multicore</strong></td><td>Two or more cores on a <strong>single piece of silicon (die)</strong></td><td>Own L1, shared L2</td><td>—</td></tr><tr><td><strong>Clustered systems</strong></td><td>Multiple systems sharing storage via <strong>SAN</strong>; <strong>HPC</strong> needs parallelization; <strong>DLM</strong> avoids conflicting operations</td><td>DLM = lock</td><td>Asymmetric = hot-standby</td></tr><tr><td><strong>Environments (6)</strong></td><td>Traditional, Mobile, Client Server, Peer-to-Peer, Cloud computing, Real-time Embedded</td><td>T-M-C-P-C-R</td><td>Some embedded systems have no OS</td></tr><tr><td><strong>Cloud services</strong></td><td><strong>SaaS</strong> applications; <strong>PaaS</strong> software stack; <strong>IaaS</strong> servers or storage</td><td>S-P-I</td><td>—</td></tr><tr><td><strong>Free and open source</strong></td><td>Source-code format; <strong>FSF</strong>; <strong>copyleft GPL</strong>; GNU/Linux, BSD UNIX</td><td>—</td><td><strong>Two different ideas</strong></td></tr></tbody></table></div>
-    <p style="font-weight:800;">كل أسئلة Sheet 2 وموجودة فين هنا</p><div class="table-wrap"><table class="en-table "><thead><tr><th>Sheet 2</th><th>Doctor’s slide</th><th>Here</th></tr></thead><tbody><tr><td>1 Job scheduling</td><td>3</td><td>02</td></tr><tr><td>2 Interactive computing needs</td><td>4</td><td>03</td></tr><tr><td>3 Privileged instructions</td><td>6</td><td>04</td></tr><tr><td>4 User to kernel mode</td><td>7</td><td>04</td></tr><tr><td>5 Kernel structure</td><td>8–10</td><td>6</td></tr><tr><td>6 Process</td><td>11</td><td>7</td></tr><tr><td>7 Process management</td><td>12</td><td>8</td></tr><tr><td>8 Memory management</td><td>13</td><td>9</td></tr><tr><td>9 File management</td><td>14</td><td>10</td></tr><tr><td>10 Mass storage</td><td>15</td><td>10</td></tr><tr><td>11 Types of storage</td><td>17</td><td>12</td></tr><tr><td>12 IDs, escalation, emulation</td><td>20, 21</td><td>05</td></tr><tr><td>13 Virtualization</td><td>23</td><td>13</td></tr><tr><td>14 Multiprocessing</td><td>26–30</td><td>15, 16</td></tr><tr><td>15 Multicore</td><td>31–33</td><td>17</td></tr><tr><td>16 Memory access system</td><td>34–36</td><td>18, 19</td></tr><tr><td>17 Environments</td><td>39–47</td><td>20, 21</td></tr><tr><td>18 Open source</td><td>48</td><td>22</td></tr></tbody></table></div></section>
+    <p style="font-weight:800;">كل أسئلة Sheet 2 وموجودة فين هنا</p><div class="table-wrap"><table class="en-table "><thead><tr><th>Sheet 2</th><th>Doctor’s slide</th><th>Here</th></tr></thead><tbody><tr><td>1 Job scheduling</td><td>3</td><td>02</td></tr><tr><td>2 Interactive computing needs</td><td>4</td><td>03</td></tr><tr><td>3 Privileged instructions</td><td>6</td><td>04</td></tr><tr><td>4 User to kernel mode</td><td>7</td><td>04</td></tr><tr><td>5 Kernel structure</td><td>8–10</td><td>6</td></tr><tr><td>6 Process</td><td>11</td><td>7</td></tr><tr><td>7 Process management</td><td>12</td><td>8</td></tr><tr><td>8 Memory management</td><td>13</td><td>9</td></tr><tr><td>9 File management</td><td>14</td><td>10</td></tr><tr><td>10 Mass storage</td><td>15</td><td>10</td></tr><tr><td>11 Types of storage</td><td>17</td><td>12</td></tr><tr><td>12 IDs, escalation, emulation</td><td>20, 21</td><td>05</td></tr><tr><td>13 Virtualization</td><td>23</td><td>13</td></tr><tr><td>14 Multiprocessing</td><td>26–30</td><td>15, 16</td></tr><tr><td>15 Multicore</td><td>31–33</td><td>17</td></tr><tr><td>16 Memory access system</td><td>34–36</td><td>18, 19</td></tr><tr><td>17 Environments</td><td>39–47</td><td>20, 21</td></tr><tr><td>18 Open source</td><td>48</td><td>22</td></tr></tbody></table></div>      <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="23" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="23" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
+</section>
 
     <!-- FOOTER -->
     <footer class="source-footer"><p style="margin:0;"><strong>المصدر:</strong> سلايدات د. أشرف محروس (Operating System Concepts – 10th Edition, Silberschatz, Galvin &amp; Gagne) وملف SHEET2.</p></footer>
