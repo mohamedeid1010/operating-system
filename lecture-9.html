@@ -1005,6 +1005,17 @@
     .site-toc-list b { min-width: 1.6rem; color: #1f4e5f; }
     @media (max-width: 520px) { .site-tabs a, .site-toc > summary { padding: 0 0.6rem; font-size: 0.88rem; } }
     @media print { .site-nav { display: none; } }
+
+    /* ---- his handwritten notes, with an arrow to the circled word ---- */
+    @font-face { font-family: 'My Hand'; src: url(fonts/hand-1.woff2) format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+    @font-face { font-family: 'My Hand'; src: url(fonts/hand-2.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2190-2193; }
+    .pen-area { position: relative; }
+    .pen-area .ring { padding: 0.05em 0.5em; margin: 0 0.1em; border: 2.5px solid #c01235; border-radius: 52% 48% 55% 45% / 60% 48% 52% 40%; white-space: nowrap; }
+    .hand { display: block; width: fit-content; max-width: 100%; direction: rtl; text-align: right; color: #c01235; font-family: 'My Hand', 'Noto Sans Arabic', serif; font-weight: 400; font-size: 1.6rem; line-height: 1.4; transform: rotate(-1deg); }
+    .hand.below { margin: 1.8rem 6% 0.4rem auto; }
+    @media (max-width: 520px) { .hand { font-size: 1.3rem; } .hand.below { margin-right: 0; } }
+    .pen-arrows { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .pen-arrows path { fill: none; stroke: #c01235; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   </style>
 </head>
 <body>
@@ -1072,7 +1083,7 @@
         <button type="button" class="done-toggle" data-slide="slide-02" aria-pressed="false" onclick="toggleSlideDone('slide-02', this)">علّمها: تمت المذاكرة</button></div>
       <h2 class="slide-heading">Mass Storage Structure: التخزين الكبير الدايم</h2>
 <div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>عشان تقرا حاجة من الهارد: الدراع يتحرك للـ <bdi>cylinder</bdi> الصح (<bdi>seek</bdi>)، وبعدين تستنى القرص يلف لحد ما الـ <bdi>sector</bdi> ييجي تحت الراس (<bdi>rotational latency</bdi>).</p></div>
-<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 4</span></div><div class="exam-sentence mem-en"><ol><li>Bulk of secondary storage for modern computers is <strong>hard disk drives (HDDs)</strong> and <strong>nonvolatile memory (NVM) devices</strong>.</li><li>HDDs <strong>spin platters of magnetically-coated material</strong> under <strong>moving read-write heads</strong>.</li><li>Drives rotate at <strong>60 to 250 times per second</strong>.</li><li><strong>Transfer rate</strong> is rate at which <strong>data flow between drive and computer</strong>.</li><li><strong>Positioning time (random-access time)</strong> is time to move disk arm to desired cylinder (<strong>seek time</strong>) and time for desired sector to rotate under the disk head (<strong>rotational latency</strong>).</li><li><strong>Head crash</strong> results from disk head <strong>making contact with the disk surface</strong> – that’s bad.</li><li>Disks can be <strong>removable</strong>.</li></ol></div></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 4</span></div><div class="exam-sentence mem-en"><ol><li>Bulk of secondary storage for modern computers is <strong>hard disk drives (HDDs)</strong> and <strong>nonvolatile memory (NVM) devices</strong>.</li><li>HDDs <strong>spin platters of magnetically-coated material</strong> under <strong>moving read-write heads</strong>.</li><li>Drives rotate at <strong>60 to 250 times per second</strong>.</li><li><strong>Transfer rate</strong> is rate at which <strong>data flow between drive and computer</strong>.</li><li class="pen-area"><strong>Positioning time (random-access time)</strong> is time to move disk arm to desired cylinder (<strong class="ring" id="pen-seek">seek time</strong>)<span class="hand below" data-to="pen-seek">الدراع بيتحرك للـ <bdi>cylinder</bdi></span> and time for desired sector to rotate under the disk head (<strong class="ring" id="pen-rot">rotational latency</strong>).<span class="hand below" data-to="pen-rot">القرص بيلف، وأنا مستني الـ <bdi>sector</bdi> ييجي تحت الراس</span></li><li><strong>Head crash</strong> results from disk head <strong>making contact with the disk surface</strong> – that’s bad.</li><li>Disks can be <strong>removable</strong>.</li></ol></div></div>
 <div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>Positioning = Seek + Rotational.</strong> <strong>S</strong>eek = arm move<strong>s</strong>. <strong>R</strong>otational = platter <strong>r</strong>otates.</div>
 <div class="alert-box alert-trap"><span class="alert-title">⚠️ فخ:</span> الـ <strong>positioning time</strong> اسمه التاني <strong>random-access time</strong>. ومش بيشمل وقت نقل الداتا نفسها.</div>
     </article>
@@ -1737,6 +1748,27 @@
       const cur = document.querySelector('.site-tabs [aria-current]'), tabs = cur.parentElement;
       tabs.scrollLeft = cur.offsetLeft - tabs.offsetLeft - 20;
     })();
+
+    // Draw an arrow from every circled word to its handwritten note.
+    function drawPenArrows() {
+      document.querySelectorAll('.pen-area').forEach(function (area) {
+        const box = area.getBoundingClientRect();
+        let svg = area.querySelector('.pen-arrows');
+        if (!svg) {
+          svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('class', 'pen-arrows'); svg.setAttribute('aria-hidden', 'true'); area.appendChild(svg);
+        }
+        svg.innerHTML = Array.from(area.querySelectorAll('.hand[data-to]')).map(function (note) {
+          const w = document.getElementById(note.dataset.to).getBoundingClientRect(), n = note.getBoundingClientRect();
+          const up = n.top < w.top, s = up ? -1 : 1;
+          const x1 = w.left + w.width / 2 - box.left, y1 = (up ? w.top : w.bottom) - box.top + s * 2;
+          const x2 = Math.max(n.left + 24, Math.min(n.right - 24, w.left + w.width / 2)) - box.left, y2 = (up ? n.bottom : n.top) - box.top - s * 2;
+          return '<path d="M' + x1 + ' ' + y1 + ' Q' + (x1 + 12) + ' ' + (y1 + y2) / 2 + ' ' + x2 + ' ' + y2 + '"/><path d="M' + (x2 - 7) + ' ' + (y2 - s * 8) + ' L' + x2 + ' ' + y2 + ' L' + (x2 + 8) + ' ' + (y2 - s * 7) + '"/>';
+        }).join('');
+      });
+    }
+    new ResizeObserver(drawPenArrows).observe(document.body);
+    if (document.fonts) document.fonts.ready.then(drawPenArrows);
   </script>
 </body>
 </html>
