@@ -1,0 +1,2474 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>دليل مذاكرة Chapter 1 — أنظمة التشغيل (Operating Systems)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Briefing Palette */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --on-secondary: #ffffff;
+      --secondary-soft: #e6f0f3;
+      --tertiary: #785008;
+      --tertiary-soft: #f5e6c4;
+      --error: #b42318;
+      --error-soft: #fbeae8;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #2b6e52;
+      --positive-soft: #e6f2ec;
+      --warning: #9a5b00;
+      --warning-soft: #fdf3dc;
+      --focus: #1f4e5f;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Fonts (Arabic first + Briefing Latin voices) */
+      --font-headline: 'Noto Sans Arabic', 'Source Serif 4', serif;
+      --font-body: 'Noto Sans Arabic', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Noto Sans Arabic', 'Geist Mono', monospace;
+      --font-mono: 'Geist Mono', monospace;
+      --font-latin-serif: 'Source Serif 4', serif;
+      --font-latin-sans: 'Plus Jakarta Sans', sans-serif;
+
+      /* Shape & Effects */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(1.85rem, 1.35rem + 2vw, 2.75rem);
+      --headline-size: clamp(1.3rem, 1.1rem + 0.9vw, 1.75rem);
+      --subhead-size: clamp(1.05rem, 0.98rem + 0.35vw, 1.25rem);
+      --body-size: clamp(1rem, 0.96rem + 0.15vw, 1.0625rem);
+      --label-size: 0.8125rem;
+
+      /* Spacing */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.75;
+    }
+
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    /* Layout Container */
+    .page-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: var(--space-lg) var(--space-md) var(--space-2xl);
+      display: grid;
+      gap: var(--space-xl);
+    }
+    .page-shell * { min-width: 0; }
+
+    /* LTR Helpers inside RTL */
+    .en-inline {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: var(--font-latin-sans);
+      font-weight: 600;
+      color: var(--secondary);
+      padding: 0 var(--space-xs);
+    }
+    .ltr-block {
+      direction: ltr;
+      text-align: left;
+      font-family: var(--font-latin-sans);
+    }
+    .mono-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Dossier Header */
+    .dossier-header {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: 4px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+    }
+    .dossier-bar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 800;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-block;
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .main-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .standfirst {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--secondary);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    /* Study Control & Progress Strip */
+    .study-controls {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .progress-wrap {
+      flex: 1 1 260px;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .progress-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .progress-track {
+      height: 10px;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--secondary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      border: 1px solid var(--outline);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover { background: var(--secondary); border-color: var(--secondary); }
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-secondary:hover { background: var(--surface-container-high); }
+    .btn-gold {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--outline);
+    }
+    .btn-gold:hover { background: var(--tertiary-soft); }
+
+    /* Quick Slide Index */
+    .slide-index-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+      gap: var(--space-xs);
+    }
+    .index-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      text-decoration: none;
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      font-weight: 600;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .index-link:hover { background: var(--surface-container-high); }
+    .index-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .index-num {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.78rem;
+      color: var(--secondary);
+      background: var(--secondary-soft);
+      padding: 2px 6px;
+      border-radius: var(--badge-radius);
+      flex-shrink: 0;
+    }
+
+    /* Legend for Study Tags */
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      font-size: 0.9rem;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 2px var(--space-sm);
+      border-radius: var(--badge-radius);
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+    .tag-understand { background: var(--secondary-soft); color: var(--secondary); }
+    .tag-memorize { background: var(--tertiary-soft); color: var(--tertiary); }
+    .tag-practice { background: var(--positive-soft); color: var(--positive); }
+    .tag-sheet { background: var(--primary-container); color: var(--on-primary-container); }
+
+    /* Topic Divider */
+    .topic-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: 2px solid var(--outline);
+      padding-bottom: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .topic-title {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    /* Paper-Style Slide Card */
+    .slide-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      box-shadow: 0 1px 0 var(--outline-variant);
+    }
+    .slide-card.is-done {
+      border-right: 5px solid var(--positive);
+    }
+    .slide-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+    }
+    .slide-meta-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .slide-badge {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: var(--badge-radius);
+      direction: ltr;
+    }
+    .slide-heading {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.35;
+      color: var(--on-surface);
+    }
+
+    .done-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .done-toggle[aria-pressed="true"] {
+      background: var(--positive-soft);
+      color: var(--positive);
+      border-color: var(--positive);
+    }
+    .done-toggle:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+    /* Content Grids inside Slides */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Concept Sub-Panels */
+    .sub-panel {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .sub-panel-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--secondary);
+      margin: 0;
+    }
+
+    /* Easy English Exam Box */
+    .exam-english-box {
+      background: var(--secondary-soft);
+      border-right: 4px solid var(--secondary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .exam-box-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--secondary);
+    }
+    .exam-sentence {
+      direction: ltr;
+      text-align: left;
+      font-family: var(--font-latin-sans);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      margin: 0;
+    }
+    .exam-translation {
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Memory Trick Box */
+    .memory-trick {
+      background: var(--tertiary-soft);
+      border-right: 4px solid var(--tertiary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.95rem;
+    }
+    .memory-trick strong { color: var(--tertiary); }
+
+    /* Exam Alerts: Note, Pro Tip, Common Trap */
+    .alerts-stack {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .alert-box {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--card-border);
+      font-size: 0.94rem;
+    }
+    .alert-note {
+      background: var(--surface-container);
+      border-right: 4px solid var(--primary);
+    }
+    .alert-tip {
+      background: var(--warning-soft);
+      border-right: 4px solid var(--warning);
+    }
+    .alert-trap {
+      background: var(--error-soft);
+      border-right: 4px solid var(--error);
+    }
+    .alert-title { font-weight: 800; margin-left: var(--space-xs); }
+    .alert-trap .alert-title { color: var(--error); }
+    .alert-tip .alert-title { color: var(--warning); }
+
+    /* Law / Formula Box */
+    .law-box {
+      background: var(--surface-container);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .formula-line {
+      direction: ltr;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.35rem);
+      font-weight: 700;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      color: var(--on-surface);
+      overflow-x: auto;
+    }
+
+    /* Tables */
+    .table-scroll {
+      overflow-x: auto;
+      border: var(--card-border);
+      border-radius: var(--rounded);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface-container-low);
+      font-size: 0.94rem;
+    }
+    th, td {
+      padding: var(--space-sm) var(--space-md);
+      text-align: right;
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-container);
+      font-weight: 800;
+      border-bottom: 1.5px solid var(--outline);
+      color: var(--on-surface);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* SVG Diagram Containers */
+    .diagram-frame {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .diagram-caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      margin: 0;
+    }
+    svg.diagram-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 360px;
+    }
+
+    /* Interactive Step Simulator */
+    .sim-box {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-top: 3px solid var(--secondary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .sim-stage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .sim-node {
+      background: var(--surface-container-low);
+      border: 2px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      text-align: center;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+    .sim-node.active {
+      background: var(--primary-container);
+      border-color: var(--outline);
+    }
+    .sim-node-title {
+      font-weight: 800;
+      font-size: 0.85rem;
+      direction: ltr;
+    }
+    .sim-node-state {
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+    .sim-node.active .sim-node-state {
+      color: var(--on-primary-container);
+      font-weight: 700;
+    }
+    .sim-explain {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    /* Interactive Unit Converter */
+    .converter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .text-input, .select-input {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: 1.5px solid var(--outline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      width: 100%;
+    }
+    .text-input:focus-visible, .select-input:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Topic Review & Questions Box */
+    .review-box {
+      background: var(--surface-container);
+      border: 1.5px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .review-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+    }
+    .review-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0;
+    }
+    .qa-item {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .qa-question {
+      font-weight: 700;
+      margin: 0;
+    }
+    .answer-panel {
+      background: var(--positive-soft);
+      border-right: 4px solid var(--positive);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      display: none;
+    }
+    .answer-panel.visible { display: block; }
+
+    /* Interactive MCQ Options */
+    .mcq-options {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .mcq-btn {
+      text-align: right;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .mcq-btn:hover { background: var(--surface-container-high); }
+    .mcq-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .mcq-btn.selected-correct {
+      background: var(--positive-soft);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+    .mcq-btn.selected-wrong {
+      background: var(--error-soft);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .mcq-feedback {
+      font-size: 0.9rem;
+      font-weight: 700;
+      min-height: 1.4em;
+    }
+
+    /* Flashcard Trainer */
+    .flashcard-stage {
+      background: var(--background);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .flashcard-face {
+      min-height: 170px;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: grid;
+      align-content: center;
+      gap: var(--space-sm);
+      text-align: center;
+    }
+    .flash-term {
+      font-family: var(--font-latin-sans);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--secondary);
+      direction: ltr;
+    }
+    .flash-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Cheat Sheet Table */
+    .cheat-table th {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Mobile Adjustments */
+    @media (max-width: 640px) {
+      .page-shell { padding: var(--space-sm); gap: var(--space-lg); }
+      .slide-card, .dossier-header, .review-box { padding: var(--space-md); }
+      th, td { padding: var(--space-xs) var(--space-sm); font-size: 0.86rem; }
+    }
+
+    /* Print Friendly Paper Style */
+    @media print {
+      body { background: var(--surface-container-low); font-size: 11pt; }
+      .study-controls, .no-print, .flashcard-stage, .sim-box .action-row { display: none !important; }
+      .slide-card, .review-box {
+        box-shadow: none;
+        border: 1px solid var(--outline);
+        break-inside: avoid-page;
+      }
+      .answer-panel { display: block !important; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* ---- additions: English memorisation + fill-in diagrams ---- */
+    svg { direction: ltr; }
+    .mem-en { direction: ltr; text-align: left; }
+    .mem-en ol, .mem-en ul { margin: 0; padding-left: 1.35rem; padding-right: 0; }
+    .mem-en li + li { margin-top: 0.3rem; }
+    .en-table { direction: ltr; }
+    .en-table th, .en-table td { text-align: left; }
+    .home-link { font-weight: 700; color: inherit; }
+
+    .dr-fig { align-content: start; }
+    .dr-pic { position: relative; direction: ltr; width: 100%; max-width: 620px; margin: 0 auto; background: #fff; }
+    .dr-pic img { display: block; width: 100%; height: auto; }
+    .mask { position: absolute; display: flex; align-items: center; justify-content: center; background: #fff3c4; border: 1.5px solid #b42318; color: #b42318; font: 800 0.8rem/1 sans-serif; overflow: visible; }
+    .mask.open { display: none; }
+    .fig-show, .fig-quiz { display: grid; gap: 0.6rem; }
+    .fig-quiz[hidden], .fig-show[hidden] { display: none; }
+    .fig-show > button { justify-self: center; }
+    .fig-hush { filter: blur(7px); pointer-events: none; user-select: none; }
+    .fig-q { direction: ltr; text-align: left; margin: 0; }
+    .fig-inputs { list-style: none; direction: ltr; text-align: left; padding: 0; margin: 0; display: grid; gap: 0.4rem 1rem; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); }
+    .fig-inputs label { display: flex; align-items: center; gap: 0.4rem; }
+    .fig-l { font-weight: 800; color: #b42318; }
+    .fig-inputs input { flex: 1; min-width: 0; min-height: 40px; padding: 0.3rem 0.5rem; border: 1.5px solid var(--outline); border-radius: 4px; background: #fff; color: #17181a; font: inherit; }
+    .fig-inputs input.ok { border-color: #2b6e52; background: #e6f2ec; }
+    .fig-inputs input.no { border-color: #b42318; background: #fbeae8; }
+    .fig-ans { display: block; font-weight: 700; color: #2b6e52; padding-left: 1.8rem; font-size: 0.92rem; }
+    .fig-score { margin: 0; font-weight: 800; }
+    .fig-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+
+    <!-- HEADER / DOSSIER COVER -->
+    <header class="dossier-header">
+      <div class="dossier-bar">
+        <div class="dossier-bar-group">
+          <span class="dossier-pill">PAPER STUDY GUIDE</span>
+          <span class="dossier-meta">CHAPTER 1 — INTRODUCTION TO OPERATING SYSTEMS</span>
+        </div>
+        <span class="dossier-meta">ALL SLIDES + CHEAT SHEET</span>
+      </div>
+
+      <h1 class="main-title">شرح ومذاكرة الفصل الأول: أنظمة التشغيل (Operating Systems) من الصفر</h1>
+      <p class="standfirst">
+        مصمم خصيصاً لورقة الامتحان والمقالي و <bdi dir="ltr">Complete</bdi>: كل Slide بفكرة واحدة: الشرح بالعامية المصرية، والحفظ كله بالإنجليزي وبنفس كلمات سلايد الدكتور.
+      </p>
+
+      <div class="legend-bar" aria-label="دليل رموز المذاكرة">
+        <strong>خطة مذاكرتك:</strong>
+        <span class="tag tag-understand">للفهم: افهم الفكرة الأول</span>
+        <span class="tag tag-memorize">للحفظ: إنجليزي بكلمات السلايد</span>
+        <span class="tag tag-practice">للتدريب: أسئلة الشيت والامتحان</span>
+        <span class="tag tag-sheet">مطلوب نصاً في Sheet 1</span>
+      </div>
+
+      <!-- INTERACTIVE STUDY TOOLBAR -->
+      <section class="study-controls no-print" aria-label="أدوات المذاكرة والتنقل">
+        <div class="controls-top">
+          <div class="progress-wrap">
+            <div class="progress-label-row">
+              <span>تقدمك في المذاكرة (علّم كل Slide تخلصها)</span>
+              <span id="progress-text" class="mono-ltr">0 / 25 Slides (0%)</span>
+            </div>
+            <div class="progress-track">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-gold" onclick="toggleAllAnswers(true)">إظهار كل الإجابات</button>
+            <button type="button" class="btn btn-secondary" onclick="toggleAllAnswers(false)">إخفاء الإجابات للاختبار</button>
+            <button type="button" class="btn btn-primary" onclick="printStudySheet()">طباعة كملخص ورقي (Print)</button>
+            <button type="button" id="reset-progress-btn" class="btn btn-secondary" onclick="resetStudyProgress(this)">تصفير التقدم</button>
+          </div>
+        </div>
+
+        <nav class="slide-index-grid" aria-label="فهرس الـ Slides">
+          <a class="index-link" href="#slide-01"><span class="index-num">01</span>تحتاج تعرف الأول</a>
+          <a class="index-link" href="#slide-02"><span class="index-num">02</span>Operating System: التعريف والأهداف</a>
+          <a class="index-link" href="#slide-03"><span class="index-num">03</span>4 Components + Structure</a>
+          <a class="index-link" href="#slide-04"><span class="index-num">04</span>Kernel / System / Middleware</a>
+          <a class="index-link" href="#slide-05"><span class="index-num">05</span>System Software</a>
+          <a class="index-link" href="#slide-06"><span class="index-num">06</span>Common Bus</a>
+          <a class="index-link" href="#slide-07"><span class="index-num">07</span>Controller · Buffer · Driver</a>
+          <a class="index-link" href="#slide-08"><span class="index-num">08</span>Interrupt · Trap · Vector</a>
+          <a class="index-link" href="#slide-09"><span class="index-num">09</span>Interrupt-Driven I/O Cycle</a>
+          <a class="index-link" href="#slide-10"><span class="index-num">10</span>I/O Structure</a>
+          <a class="index-link" href="#slide-11"><span class="index-num">11</span>Bit / Byte / Word</a>
+          <a class="index-link" href="#slide-12"><span class="index-num">12</span>KB … PB والشبكات</a>
+          <a class="index-link" href="#slide-13"><span class="index-num">13</span>Storage Structure</a>
+          <a class="index-link" href="#slide-14"><span class="index-num">14</span>Storage Hierarchy</a>
+          <a class="index-link" href="#slide-15"><span class="index-num">15</span>Caching</a>
+          <a class="index-link" href="#slide-16"><span class="index-num">16</span>DMA</a>
+          <a class="index-link" href="#slide-17"><span class="index-num">17</span>I/O Techniques</a>
+          <a class="index-link" href="#slide-18"><span class="index-num">18</span>Interconnection Structure</a>
+          <a class="index-link" href="#slide-19"><span class="index-num">19</span>Top-Level View</a>
+          <a class="index-link" href="#slide-20"><span class="index-num">20</span>Instruction Cycle</a>
+          <a class="index-link" href="#slide-21"><span class="index-num">21</span>Memory Hierarchy</a>
+          <a class="index-link" href="#slide-22"><span class="index-num">22</span>L1 · L2 · L3 Cache</a>
+          <a class="index-link" href="#slide-23"><span class="index-num">23</span>Flashcards</a>
+          <a class="index-link" href="#slide-24"><span class="index-num">24</span>امتحان تجريبي</a>
+          <a class="index-link" href="#slide-25"><span class="index-num">25</span>CHEAT SHEET</a>
+        </nav>
+      </section>
+    </header>
+
+    <!-- SLIDE 01: PREREQUISITES -->
+    <article id="slide-01" class="slide-card">
+      <div class="slide-top">
+        <div class="slide-meta-left">
+          <span class="slide-badge">SLIDE 01</span>
+          <span class="tag tag-understand">للفهم أولاً</span>
+        </div>
+        <button type="button" class="done-toggle" data-slide="slide-01" aria-pressed="false" onclick="toggleSlideDone('slide-01', this)">علّمها: تمت المذاكرة</button>
+      </div>
+
+      <h2 class="slide-heading">تحتاج تعرف الأول: 6 مصطلحات أساسية قبل ما تبدأ المنهج</h2>
+      <p>لو أنت أبيض خالص في المادة أو الإنجليزي بتاعك بسيط، الكلمات دي هي الأساس اللي الدكتور بيبني عليه كل سلايد. احفظ شكل الكلمة ومعناها في سطر واحد.</p>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>الكلمة في الامتحان</th>
+              <th>النطق التقريبي</th>
+              <th>معناها بالبلدي</th>
+              <th>تشبيه بسيط في دماغك</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong class="en-inline">Hardware</strong></td>
+              <td>هارد-وير</td>
+              <td>الأجزاء الملموسة في الجهاز (بروسيسور، رامة، هارد، شاشة).</td>
+              <td>جسم الإنسان وعضلاته.</td>
+            </tr>
+            <tr>
+              <td><strong class="en-inline">Software / Program</strong></td>
+              <td>سوفت-وير / بروجرام</td>
+              <td>البرامج والأكواد اللي بتشغل الجهاز ومش بتتمسك بالإيد.</td>
+              <td>الأفكار والخطط جوه المخ.</td>
+            </tr>
+            <tr>
+              <td><strong class="en-inline">CPU (Processor)</strong></td>
+              <td>سي بي يو</td>
+              <td>وحدة المعالجة المركزية — العقل اللي بينفذ الحسابات والأوامر.</td>
+              <td>مخك اللي بيفكر ويحسب.</td>
+            </tr>
+            <tr>
+              <td><strong class="en-inline">Main Memory (RAM)</strong></td>
+              <td>مين ميموري / رام</td>
+              <td>الذاكرة السريعة المؤقتة — بتشيل البرامج الشغالة دلوقتي وتتمسح لما تفصل الكهرباء.</td>
+              <td>المكتب اللي فاتح عليه الكتب دلوقتي.</td>
+            </tr>
+            <tr>
+              <td><strong class="en-inline">Secondary Storage (Disk)</strong></td>
+              <td>سكندري ستوريدج</td>
+              <td>التخزين الدائم (هارد أو <bdi dir="ltr">SSD</bdi>) — ملفاتك بتفضل محفوظة فيه حتى لو قفلت الجهاز.</td>
+              <td>الدولاب اللي بتعين فيه الكتب.</td>
+            </tr>
+            <tr>
+              <td><strong class="en-inline">I/O Devices</strong></td>
+              <td>آي / أو ديفايسز</td>
+              <td>أجهزة الإدخال والإخراج (<bdi dir="ltr">Input/Output</bdi>) زي الكيبورد والماوس والشاشة والطابعة.</td>
+              <td>عينيك وإيديك وبوقك للتواصل.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="alert-box alert-tip">
+        <span class="alert-title">💛 Pro Tip:</span>
+        أي جملة إنجليزي في سلايدات الدكتور شكلها طويل، قسمها لـ <strong>3 أجزاء بس</strong>: (مين بيعمل إيه + فين + ليه). افهمها بالعربي، بس <strong>احفظها واكتبها بنفس كلمات السلايد الإنجليزي</strong>، وركّز على الـ <strong>Keywords</strong> اللي بالـ <strong>Bold</strong>.
+      </div>
+    </article>
+
+    <!-- TOPIC 1 BANNER -->
+    <div class="topic-banner">
+      <h2 class="topic-title">Topic 1: ما هو نظام التشغيل ومكونات الكمبيوتر؟</h2>
+      <span class="tag tag-sheet">Sheet 1: Computer Structure (Slides 6, 12, 14, 15)</span>
+    </div>
+
+    <!-- SLIDE 02 -->
+    <article id="slide-02" class="slide-card">
+      <div class="slide-top">
+        <div class="slide-meta-left">
+          <span class="slide-badge">SLIDE 02</span>
+          <span class="tag tag-understand">للفهم</span>
+          <span class="tag tag-memorize">مقالي مهم</span>
+        </div>
+        <button type="button" class="done-toggle" data-slide="slide-02" aria-pressed="false" onclick="toggleSlideDone('slide-02', this)">علّمها: تمت المذاكرة</button>
+      </div>
+
+      <h2 class="slide-heading">نظام التشغيل هو الوسيط بين المستخدم والهاردوير وله 3 أهداف أساسية</h2>
+
+      <div class="two-col">
+        <div class="sub-panel">
+          <h3 class="sub-panel-title">يعني إيه Operating System (OS)؟</h3>
+          <p><strong>معناه:</strong> برنامج كبير قاعد في النص بينك وبين الهاردوير (<bdi dir="ltr">Hardware</bdi>).</p>
+          <p><strong>أهميته:</strong> أنت كمستخدم عادي مش بتعرف تكلم البروسيسور والرامة بلغة الأصفار والوحايد (<bdi dir="ltr">0 &amp; 1</bdi>). فـ <bdi dir="ltr">OS</bdi> بيستلم طلبك (زي: افتح ملف)، ويترجمه للهاردوير وينظمه.</p>
+          <p><strong>مثال بسيط:</strong> زي <strong>المترجم أو مدير المطعم</strong>: أنت بتطلب الأكلة بالعربي، المدير بيبلغ الشيف (الهاردوير) ويرجعلك الأكل جاهز.</p>
+        </div>
+        <div class="sub-panel">
+          <h3 class="sub-panel-title">أهدافه الثلاثة (Operating System Goals)</h3>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>الهدف </th>
+                  <th>معناه بالعربي</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td><bdi dir="ltr"><strong>Execute</strong> user programs</bdi></td>
+                  <td>تشغيل برامج المستخدم وحل مشاكله بسهولة.</td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td><bdi dir="ltr">Make computer <strong>convenient</strong> to use</bdi></td>
+                  <td>جعل الكمبيوتر مريح وسهل الاستخدام.</td>
+                </tr>
+                <tr>
+                  <td>3</td>
+                  <td><bdi dir="ltr">Use hardware in an <strong>efficient</strong> manner</bdi></td>
+                  <td>استخدام الهاردوير بكفاءة (من غير تضييع وقت أو موارد).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slides 4, 8</span></div><div class="exam-sentence mem-en"><ol><li><strong>Operating system:</strong> A program that acts as an <strong>intermediary</strong> between a user of a computer and the computer hardware.</li><li><strong>Goal 1:</strong> <strong>Execute</strong> user programs and make solving user problems easier.</li><li><strong>Goal 2:</strong> Make the computer system <strong>convenient</strong> to use.</li><li><strong>Goal 3:</strong> Use the computer hardware in an <strong>efficient</strong> manner.</li><li>The operating system is a <strong>resource allocator</strong> and <strong>control program</strong>.</li></ol></div><p class="exam-translation mem-en"><strong>Keywords:</strong> intermediary · execute · convenient · efficient · resource allocator · control program</p></div>
+
+      <div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>E-C-E</strong> = <strong>E</strong>xecute user programs → <strong>C</strong>onvenient to use → <strong>E</strong>fficient manner. Definition word: <strong>intermediary</strong>.</div>
+    </article>
+
+    <!-- SLIDE 03 -->
+    <article id="slide-03" class="slide-card">
+      <div class="slide-top">
+        <div class="slide-meta-left">
+          <span class="slide-badge">SLIDE 03</span>
+          <span class="tag tag-understand">للفهم</span>
+          <span class="tag tag-sheet">Sheet 1: Computer Structure</span>
+        </div>
+        <button type="button" class="done-toggle" data-slide="slide-03" aria-pressed="false" onclick="toggleSlideDone('slide-03', this)">علّمها: تمت المذاكرة</button>
+      </div>
+
+      <h2 class="slide-heading">نظام الكمبيوتر يتكون من 4 مكونات (Four Components) بالترتيب</h2>
+
+      <div class="two-col">
+        <div class="diagram-frame dr-fig" data-fig="abstract"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Abstract View of Components of Computer</bdi> (سلايد 7)</p><div class="dr-pic"><img src="img/abstract.png" alt="Abstract View of Components of Computer" width="410" height="281" loading="lazy"></div></div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>المكون (Component)</th>
+                <th>وظيفته بالإنجليزي السهل</th>
+                <th>أمثلة من السلايد</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong class="en-inline">1. Hardware</strong></td>
+                <td><bdi dir="ltr">Provides <strong>basic computing resources</strong>.</bdi></td>
+                <td><bdi dir="ltr">CPU, Memory, I/O devices</bdi></td>
+              </tr>
+              <tr>
+                <td><strong class="en-inline">2. Operating System</strong></td>
+                <td><bdi dir="ltr"><strong>Controls and coordinates</strong> use of hardware among apps and users.</bdi></td>
+                <td><bdi dir="ltr">Windows, Linux, Android</bdi></td>
+              </tr>
+              <tr>
+                <td><strong class="en-inline">3. Application Programs</strong></td>
+                <td><bdi dir="ltr">Define how resources are used to <strong>solve user problems</strong>.</bdi></td>
+                <td>Word, compilers, browsers, databases, games</td>
+              </tr>
+              <tr>
+                <td><strong class="en-inline">4. Users</strong></td>
+                <td><bdi dir="ltr">People, machines, or other computers.</bdi></td>
+                <td>أنت أو جهاز تاني أو ماكينة</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> Top to bottom <strong>U-A-O-H</strong>: <strong>U</strong>sers → <strong>A</strong>pplication programs → <strong>O</strong>perating system → <strong>H</strong>ardware.</div>
+      <div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slides 5, 12</span></div><div class="exam-sentence mem-en"><ol><li><strong>Hardware</strong> – provides basic computing resources: CPU, memory, I/O devices.</li><li><strong>Operating system</strong> – controls and coordinates use of hardware among various applications and users.</li><li><strong>Application programs</strong> – define the ways in which the system resources are used to solve the computing problems of the users: word processors, compilers, web browsers, database systems, video games.</li><li><strong>Users</strong> – people, machines, other computers.</li></ol></div></div><div class="diagram-frame dr-fig" data-fig="layers15"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Computer System Structure</bdi> (سلايد 15) · الـ End User بيتعامل مع Application Programs، والـ Programmer مع Utilities والـ Operating System، والـ OS Designer مع Computer Hardware</p><div class="fig-show"><div class="dr-pic"><img src="img/layers15.png" alt="Computer System Structure" width="389" height="352" loading="lazy"></div><button type="button" class="btn btn-secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/layers15.png" alt="Same diagram with hidden labels" width="389" height="352" loading="lazy"><span class="mask" data-k="0" style="left:19.44%;top:3.99%;width:15.74%;height:9.98%">a</span><span class="mask" data-k="1" style="left:56.48%;top:13.21%;width:18.52%;height:6.91%">b</span><span class="mask" data-k="2" style="left:77.78%;top:33.49%;width:16.30%;height:11.21%">c</span><span class="mask" data-k="3" style="left:5.56%;top:31.34%;width:44.44%;height:7.22%">d</span><span class="mask" data-k="4" style="left:25.93%;top:48.54%;width:17.59%;height:6.91%">e</span><span class="mask" data-k="5" style="left:22.22%;top:65.90%;width:37.59%;height:6.91%">f</span><span class="mask" data-k="6" style="left:25.93%;top:83.10%;width:43.52%;height:6.91%">g</span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="End User" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="Programmer" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="Operating-System Designer" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(d)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="3" data-ans="Application Programs" aria-label="Blank d"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(e)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="4" data-ans="Utilities" aria-label="Blank e"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(f)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="5" data-ans="Operating System" aria-label="Blank f"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(g)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="6" data-ans="Computer Hardware" aria-label="Blank g"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="btn btn-secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="btn btn-secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="btn btn-secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div><div class="diagram-frame dr-fig" data-fig="system14"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Computer System Structure</bdi> (سلايد 14)</p><div class="dr-pic"><img src="img/system14.png" alt="Computer System Structure" width="504" height="292" loading="lazy"></div></div><div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 6</span></div><div class="exam-sentence mem-en"><ul><li><strong>Structure of computer:</strong> Central Processing Unit, Main Memory, Systems Interconnection, Input Output.</li><li>Outside the computer: <strong>peripherals</strong> and <strong>communication lines</strong>.</li></ul></div></div><div class="diagram-frame dr-fig" data-fig="structure"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Structure of computer</bdi> (سلايد 6)</p><div class="fig-show"><div class="dr-pic"><img src="img/structure.png" alt="Structure of computer" width="504" height="275" loading="lazy"></div><button type="button" class="btn btn-secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/structure.png" alt="Same diagram with hidden labels" width="504" height="275" loading="lazy"><span class="mask" data-k="0" style="left:53.57%;top:20.59%;width:15.00%;height:20.59%">a</span><span class="mask" data-k="1" style="left:75.71%;top:22.55%;width:12.14%;height:14.71%">b</span><span class="mask" data-k="2" style="left:62.14%;top:43.14%;width:20.71%;height:12.75%">c</span><span class="mask" data-k="3" style="left:65.43%;top:63.73%;width:10.29%;height:13.73%">d</span><span class="mask" data-k="4" style="left:5.71%;top:8.43%;width:15.71%;height:7.65%">e</span><span class="mask" data-k="5" style="left:4.29%;top:74.51%;width:20.43%;height:12.75%">f</span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="Central Processing Unit" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="Main Memory" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="Systems Interconnection" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(d)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="3" data-ans="Input Output" aria-label="Blank d"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(e)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="4" data-ans="Peripherals" aria-label="Blank e"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(f)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="5" data-ans="Communication lines" aria-label="Blank f"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="btn btn-secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="btn btn-secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="btn btn-secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+    </article>
+
+    <!-- SLIDE 04 -->
+    <article id="slide-04" class="slide-card">
+      <div class="slide-top">
+        <div class="slide-meta-left">
+          <span class="slide-badge">SLIDE 04</span>
+          <span class="tag tag-memorize">حفظ وتفريق مهم جداً</span>
+        </div>
+        <button type="button" class="done-toggle" data-slide="slide-04" aria-pressed="false" onclick="toggleSlideDone('slide-04', this)">علّمها: تمت المذاكرة</button>
+      </div>
+
+      <h2 class="slide-heading">لا يوجد تعريف واحد متفق عليه للـ OS، لكن الـ Kernel هو البرنامج الدائم الوحيد</h2>
+
+      <p><strong>ليه تعريفه صعب؟</strong> لأن الـ OS موجود في كل حتة دلوقتي: من التوستر (محمصة الخبز) والسفن والمركبات الفضائية لحد البلايستيشن والتليفزيونات وأنظمة المصانع! واتولد أصلاً لما كمبيوترات الجيش الثابتة اتحولت لأجهزة عامة محتاجة <strong>إدارة موارد (<bdi dir="ltr">resource management</bdi>)</strong> و<strong>تحكم في البرامج (<bdi dir="ltr">program control</bdi>)</strong>.</p>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>المصطلح</th>
+              <th>التعريف السهل للحفظ (Exam English)</th>
+              <th>معناه بالبلدي ومثال</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong class="en-inline">Vendor Approximation</strong></td>
+              <td><bdi dir="ltr">"Everything a <strong>vendor ships</strong> when you order an OS."</bdi></td>
+              <td>أي حاجة الشركة بتديهالك جوه باكدج الويندوز أو اللينكس (تعريف تقريبي).</td>
+            </tr>
+            <tr>
+              <td><strong class="en-inline">Kernel</strong></td>
+              <td><bdi dir="ltr">"The <strong>one program running at all times</strong> on the computer."</bdi></td>
+              <td>قلب نظام التشغيل اللي شغال 24 ساعة طول ما الجهاز مفتوح.</td>
+            </tr>
+            <tr>
+              <td><strong class="en-inline">System Program</strong></td>
+              <td><bdi dir="ltr"><strong>Ships with the OS</strong>, but is <strong>NOT part of the kernel</strong>.</bdi></td>
+              <td>برامج مساعدة بتيجي مع الويندوز (زي إدارة الملفات)، بس مش جوه الـ Kernel.</td>
+            </tr>
+            <tr>
+              <td><strong class="en-inline">Application Program</strong></td>
+              <td><bdi dir="ltr">All programs <strong>NOT associated</strong> with the OS.</bdi></td>
+              <td>برامجك أنت اللي بتنزلها ومالهاش علاقة بالنظام (زي جوجل كروم أو لعبة).</td>
+            </tr>
+            <tr>
+              <td><strong class="en-inline">Middleware</strong></td>
+              <td><bdi dir="ltr">Software frameworks providing <strong>additional services</strong> to app developers.</bdi></td>
+              <td>طبقة في أنظمة الموبايل والكمبيوتر الحديثة بتسهل للمبرمجين خدمات <strong>Databases, Multimedia, Graphics</strong>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 10</span></div><div class="exam-sentence mem-en"><ol><li><strong>No universally accepted definition</strong> of an operating system.</li><li>“Everything a <strong>vendor ships</strong> when you order an operating system” is a <strong>good approximation</strong>, but varies wildly.</li><li>“The <strong>one program running at all times</strong> on the computer” is the <strong>kernel</strong>.</li><li>Everything else is either a <strong>system program</strong> (ships with the operating system, but not part of the kernel), or an <strong>application program</strong> (all programs not associated with the operating system).</li><li><strong>Middleware</strong> – a set of software frameworks that provide additional services to application developers such as <strong>databases, multimedia, graphics</strong>.</li></ol></div></div>
+
+      <div class="alerts-stack">
+        <div class="alert-box alert-trap">
+          <span class="alert-title">⚠️ فخ شائع في الامتحان:</span>
+          الدكتور بيحب يجيب <bdi dir="ltr">Complete</bdi> أو <bdi dir="ltr">MCQ</bdi> ويخلط بين <strong>System Program</strong> و <strong>Kernel</strong>! افتكر: الـ <strong>System Program</strong> بييجي مع الـ OS أه، لكنه <strong>NOT part of the kernel</strong>! الوحيد اللي شغال دايماً هو الـ <strong>Kernel</strong>.
+        </div>
+        <div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>Kernel</strong> = running at all times. <strong>System program</strong> = ships with the OS, not part of the kernel. <strong>Application program</strong> = not associated with the OS. <strong>Middleware</strong> = databases, multimedia, graphics.</div>
+      </div>
+    </article>
+
+    <article id="slide-05" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 05</span><span class="tag tag-understand">للفهم</span><span class="tag tag-memorize">حفظ</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-05" aria-pressed="false" onclick="toggleSlideDone('slide-05', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">System Software: إيه هو وأنواعه، والفرق بينه وبين الـ Application</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>الـ <bdi>system software</bdi> بيشغّل الجهاز نفسه وبيبقى أرضية للبرامج، والـ <bdi>application software</bdi> بيخدم المستخدم مباشرة.</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slides 24–26</span></div><div class="exam-sentence mem-en"><ol><li><strong>System software</strong> is a computer software designed to <strong>operate the computer hardware</strong> and <strong>provide a platform for running application software</strong>.</li><li><strong>Basic types:</strong> (1) computer <strong>BIOS and device firmware</strong>, (2) <strong>operating system</strong>, (3) <strong>utility software</strong>, (4) <strong>software development tools</strong>.</li><li><strong>Application software</strong> allows users to do things like create text documents, play games, listen to music, or surf the web.</li></ol></div></div>
+<div class="table-scroll"><table class="en-table "><thead><tr><th></th><th>Application Programming</th><th>System Programming</th></tr></thead><tbody><tr><td>Aims to</td><td>Produce software which provides <strong>services to the user</strong></td><td>Produce software which provides <strong>services to the computer hardware</strong></td></tr><tr><td>Requires knowing</td><td><strong>any</strong> programming language</td><td><strong>specific</strong> programming language, and greater degree of <strong>hardware awareness</strong></td></tr><tr><td>Example</td><td>Word processor</td><td>Disk defragmenter</td></tr></tbody></table></div>
+    </article>
+
+
+    <!-- TOPIC 1 REVIEW BOX -->
+    <section class="review-box" aria-label="أسئلة متوقعة على Topic 1">
+      <div class="review-header">
+        <h3 class="review-title">مراجعة Topic 1: أسئلة متوقعة واختبار فهم</h3>
+        <span class="tag tag-practice">فهم + حفظ + تدريب</span>
+      </div>
+
+      <div class="qa-item">
+        <p class="qa-question">س1 (مقالي متوقع — حفظ): <bdi dir="ltr">What is an Operating System, and what are its three main goals?</bdi></p>
+        <button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-t1-q1', this)">اعرض الإجابة النموذجية</button>
+        <div id="ans-t1-q1" class="answer-panel">
+          <p class="ltr-block">
+            <strong>Definition:</strong> An OS is a program that acts as an <strong>intermediary</strong> between a user of a computer and the computer hardware.<br>
+            <strong>Goals:</strong> (1) <strong>Execute</strong> user programs and make solving user problems easier. (2) Make the computer system <strong>convenient</strong> to use. (3) Use the computer hardware in an <strong>efficient</strong> manner.
+          </p>
+        </div>
+      </div>
+
+      <div class="qa-item">
+        <p class="qa-question">س2 (تفاعلي — اختبر فهمك): <bdi dir="ltr">Which program is "the one program running at all times on the computer"?</bdi></p>
+        <div class="mcq-options">
+          <button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-t1-1', 't1_1_a')">A) System program</button>
+          <button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-t1-1', 't1_1_b')">B) The Kernel</button>
+          <button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-t1-1', 't1_1_c')">C) Middleware</button>
+          <button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-t1-1', 't1_1_d')">D) Application program</button>
+        </div>
+        <div id="fb-t1-1" class="mcq-feedback"></div>
+      </div>
+
+      <div class="qa-item">
+        <p class="qa-question">س3 (Complete — حفظ): <bdi dir="ltr">Today’s OSes include __________, which provides additional services to developers such as databases, multimedia, and graphics.</bdi></p>
+        <button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-t1-q3', this)">اعرض الإجابة النموذجية</button>
+        <div id="ans-t1-q3" class="answer-panel">
+          <p class="ltr-block"><strong>Answer:</strong> <strong>middleware</strong> (databases, multimedia, graphics).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOPIC 2 BANNER -->
+    <div class="topic-banner">
+      <h2 class="topic-title">Topic 2: تنظيم الكمبيوتر والـ Interrupts (القلب النابض للمادة)</h2>
+      <span class="tag tag-sheet">Sheet 1: Slide 17, 20, 21, 22</span>
+    </div>
+
+    <!-- SLIDE 05 -->
+    <article id="slide-06" class="slide-card">
+      <div class="slide-top">
+        <div class="slide-meta-left">
+          <span class="slide-badge">SLIDE 06</span>
+          <span class="tag tag-understand">للفهم</span>
+        </div>
+        <button type="button" class="done-toggle" data-slide="slide-06" aria-pressed="false" onclick="toggleSlideDone('slide-06', this)">علّمها: تمت المذاكرة</button>
+      </div>
+
+      <h2 class="slide-heading">الـ CPUs ووحدات التحكم تتصل عبر Bus مشترك وتتنافس على الذاكرة</h2>
+
+      <div class="two-col">
+        <div class="diagram-frame">
+          <svg class="diagram-svg" viewBox="0 0 480 260" role="img" aria-label="رسم توضيحي للناقل المشترك والذاكرة المشتركة" aria-hidden="false">
+            <rect x="24" y="20" width="76" height="44" rx="4" fill="var(--primary)" stroke="var(--outline)"/>
+            <text x="62" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="var(--on-primary)">CPU</text>
+
+            <rect x="114" y="20" width="94" height="44" rx="4" fill="var(--secondary-soft)" stroke="var(--secondary)"/>
+            <text x="161" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="var(--secondary)">Disk</text>
+            <text x="161" y="54" text-anchor="middle" font-size="10" fill="var(--on-surface)">Controller</text>
+
+            <rect x="222" y="20" width="94" height="44" rx="4" fill="var(--secondary-soft)" stroke="var(--secondary)"/>
+            <text x="269" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="var(--secondary)">USB</text>
+            <text x="269" y="54" text-anchor="middle" font-size="10" fill="var(--on-surface)">Controller</text>
+
+            <rect x="330" y="20" width="120" height="44" rx="4" fill="var(--secondary-soft)" stroke="var(--secondary)"/>
+            <text x="390" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="var(--secondary)">Graphics</text>
+            <text x="390" y="54" text-anchor="middle" font-size="10" fill="var(--on-surface)">Adapter</text>
+
+            <!-- Connectors to Bus -->
+            <line x1="62" y1="64" x2="62" y2="112" stroke="var(--outline)" stroke-width="2"/>
+            <line x1="161" y1="64" x2="161" y2="112" stroke="var(--outline)" stroke-width="2"/>
+            <line x1="269" y1="64" x2="269" y2="112" stroke="var(--outline)" stroke-width="2"/>
+            <line x1="390" y1="64" x2="390" y2="112" stroke="var(--outline)" stroke-width="2"/>
+
+            <!-- Common Bus -->
+            <rect x="20" y="112" width="440" height="24" rx="3" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="1.5"/>
+            <text x="240" y="128" text-anchor="middle" font-size="12" font-weight="800" fill="var(--on-primary-container)">COMMON BUS (الطريق السريع المشترك)</text>
+
+            <!-- Bus to Shared Memory -->
+            <line x1="240" y1="136" x2="240" y2="176" stroke="var(--outline)" stroke-width="2.5"/>
+            <rect x="130" y="176" width="220" height="58" rx="4" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="2"/>
+            <text x="240" y="202" text-anchor="middle" font-size="14" font-weight="800" fill="var(--on-surface)">Shared Memory</text>
+            <text x="240" y="220" text-anchor="middle" font-size="11" fill="var(--on-surface-variant)">كل الأجهزة بتتنافس على دوراتها (Memory Cycles)</text>
+          </svg>
+          <p class="diagram-caption">تنظيم نظام الكمبيوتر: الكل متوصل على Common Bus للوصول إلى Shared Memory.</p>
+        </div>
+
+        <div class="sub-panel">
+          <h3 class="sub-panel-title">إزاي بيشتغلوا مع بعض؟</h3>
+          <p><strong>1. الاتصال (<bdi dir="ltr">Common Bus</bdi>):</strong> في الكمبيوتر الحديث فيه بروسيسور واحد أو أكتر (<bdi dir="ltr">CPUs</bdi>) ومتحكمات أجهزة (<bdi dir="ltr">Device Controllers</bdi>) زي متحكم الهارد أو الـ USB. كلهم متوصلين بطريق رئيسي اسمه <strong><bdi dir="ltr">Common Bus</bdi></strong> يوصلهم بالذاكرة المشتركة <strong><bdi dir="ltr">Shared Memory</bdi></strong>.</p>
+          <p><strong>2. التزامن والتنافس:</strong> الـ CPU والأجهزة بيشتغلوا في نفس الوقت (<strong><bdi dir="ltr">Concurrent execution</bdi></strong>)، وعشان كده بيتنافسوا على دورهم في استخدام الذاكرة (<strong><bdi dir="ltr">Competing for memory cycles</bdi></strong>).</p>
+        </div>
+      </div>
+
+      <div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 13</span></div><div class="exam-sentence mem-en"><ol><li>One or more CPUs, device controllers connect through <strong>common bus</strong> providing access to <strong>shared memory</strong>.</li><li><strong>Concurrent execution</strong> of CPUs and devices <strong>competing for memory cycles</strong>.</li></ol></div><p class="exam-translation mem-en"><strong>Keywords:</strong> common bus · shared memory · concurrent · memory cycles</p></div>
+    </article>
+
+    <!-- SLIDE 06 -->
+    <article id="slide-07" class="slide-card">
+      <div class="slide-top">
+        <div class="slide-meta-left">
+          <span class="slide-badge">SLIDE 07</span>
+          <span class="tag tag-understand">للفهم</span>
+          <span class="tag tag-memorize">مقالي وتعاريف</span>
+        </div>
+        <button type="button" class="done-toggle" data-slide="slide-07" aria-pressed="false" onclick="toggleSlideDone('slide-07', this)">علّمها: تمت المذاكرة</button>
+      </div>
+
+      <h2 class="slide-heading">كل جهاز له Controller و Buffer خاص، ونظام التشغيل يديره عبر Device Driver</h2>
+      <p>الـ CPU سريع جداً، والهارد والطابعة أبطأ بكتير! عشان الـ CPU ما يقفش فاضي، بنقسم الشغل على 4 أبطال:</p>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>العنصر</th>
+              <th>وظيفته بالضبط (من السلايد)</th>
+              <th>تشبيه بسيط</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong class="en-inline">Device Controller</strong></td>
+              <td>مسؤول عن نوع جهاز معين، وجواه مخزن صغير خاص بيه (<bdi dir="ltr">local buffer</bdi>).</td>
+              <td><strong>السكرتير</strong> المسؤول عن قسم معين (قسم الطباعة أو الهارد).</td>
+            </tr>
+            <tr>
+              <td><strong class="en-inline">Local Buffer</strong></td>
+              <td>الذاكرة الصغيرة جوه الـ Controller. النقل بين الجهاز وبيتم جواه (<bdi dir="ltr">I/O is from device to local buffer</bdi>).</td>
+              <td><strong>صندوق الوارد</strong> اللي على مكتب السكرتير.</td>
+            </tr>
+            <tr>
+              <td><strong class="en-inline">Device Driver</strong></td>
+              <td>برنامج جوه الـ OS بيفهم لغة الـ Controller وبيديله واجهة موحدة للـ Kernel.</td>
+              <td><strong>الكتالوج / المترجم</strong> اللي بيفهم لغة السكرتير ده.</td>
+            </tr>
+            <tr>
+              <td><strong class="en-inline">CPU</strong></td>
+              <td>بينقل البيانات بين <strong>الذاكرة الرئيسية (<bdi dir="ltr">Main Memory</bdi>)</strong> وبين <strong>الـ <bdi dir="ltr">Local Buffer</bdi></strong>.</td>
+              <td><strong>المدير الكبير</strong> اللي بياخد الورق من الصندوق يحطه في الأرشيف الرئيسي.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 16</span></div><div class="exam-sentence mem-en"><ol><li>I/O devices and the CPU can execute <strong>concurrently</strong>.</li><li>Each device controller is in charge of a <strong>particular device type</strong>.</li><li>Each device controller has a <strong>local buffer</strong>.</li><li>Each device controller type has an operating system <strong>device driver</strong> to manage it.</li><li>CPU moves data from/to <strong>main memory</strong> to/from <strong>local buffers</strong>.</li><li>I/O is from the device to <strong>local buffer</strong> of controller.</li><li>Device controller informs CPU that it has finished its operation by causing an <strong>interrupt</strong>.</li></ol></div></div>
+
+      <div class="alerts-stack">
+        <div class="alert-box alert-trap">
+          <span class="alert-title">⚠️ فخ شائع في الامتحان (فرق مهم جداً!):</span>
+          اتجاه حركة البيانات في السلايد عليه أسئلة صح وغلط و <bdi dir="ltr">Complete</bdi>:
+          <br>1) <strong>I/O</strong> بيتنقل من: <strong>الجهاز (<bdi dir="ltr">device</bdi>) ↔ <bdi dir="ltr">local buffer</bdi></strong> (عن طريق الـ Controller).
+          <br>2) <strong>الـ CPU</strong> بينقل من: <strong><bdi dir="ltr">main memory</bdi> ↔ <bdi dir="ltr">local buffer</bdi></strong>.
+          <br>ولما الـ Controller يخلص شغل، بيبلغ الـ CPU إزاي؟ بيعمل <strong>Interrupt</strong>!
+        </div>
+        <div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>C-B-D</strong>: every device has a <strong>C</strong>ontroller, its local <strong>B</strong>uffer, and an OS device <strong>D</strong>river.</div>
+      </div>
+    </article>
+
+    <!-- SLIDE 07 -->
+    <article id="slide-08" class="slide-card">
+      <div class="slide-top">
+        <div class="slide-meta-left">
+          <span class="slide-badge">SLIDE 08</span>
+          <span class="tag tag-sheet">Sheet 1: Complete Slide 17</span>
+          <span class="tag tag-memorize">حفظ أساسي</span>
+        </div>
+        <button type="button" class="done-toggle" data-slide="slide-08" aria-pressed="false" onclick="toggleSlideDone('slide-08', this)">علّمها: تمت المذاكرة</button>
+      </div>
+
+      <h2 class="slide-heading">نظام التشغيل Interrupt-Driven: الـ Interrupt من الهاردوير والـ Trap من السوفتوير</h2>
+      <p>بدل ما الـ CPU يفضل يسأل الطابعة "خلصتي؟ خلصتي؟"، بيروح يشتغل في حاجات تانية، ولما الطابعة تخلص بتضرب جرس اسمه <strong>Interrupt</strong> (مقاطعة)!</p>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>المصطلح (Term)</th>
+              <th>النوع / المصدر</th>
+              <th>معناه البسيط للامتحان </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong class="en-inline">Interrupt</strong></td>
+              <td>إشارة من الهاردوير غالباً</td>
+              <td><bdi dir="ltr">Transfers control to the <strong>ISR</strong> through the <strong>interrupt vector</strong>.</bdi> (ينقل التحكم لروتين خدمة المقاطعة).</td>
+            </tr>
+            <tr>
+              <td><strong class="en-inline">Interrupt Vector</strong></td>
+              <td>جدول عناوين في الذاكرة</td>
+              <td><bdi dir="ltr">Contains the <strong>addresses of all service routines (ISRs)</strong>.</bdi> (زي دليل التليفون فيه عنوان كل خدمة).</td>
+            </tr>
+            <tr>
+              <td><strong class="en-inline">Interrupt Architecture</strong></td>
+              <td>قاعدة أمان</td>
+              <td><bdi dir="ltr">Must <strong>save the address of the interrupted instruction</strong>.</bdi> (لازم يحفظ مكان ما كان واقف عشان يرجع يكمل).</td>
+            </tr>
+            <tr>
+              <td><strong class="en-inline">Trap (or Exception)</strong></td>
+              <td><strong style="color:var(--error)">سوفتوير</strong> (Software-generated)</td>
+              <td><bdi dir="ltr">A <strong>software-generated interrupt</strong> caused either by an <strong>error</strong> or a <strong>user request</strong>.</bdi></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 17 — Sheet 1: Complete</span></div><div class="exam-sentence mem-en"><ol><li>Interrupt transfers control to the <strong>interrupt service routine</strong> generally, through the <strong>interrupt vector</strong>, which contains the <strong>addresses of all the service routines</strong>.</li><li>Interrupt architecture must <strong>save the address of the interrupted instruction</strong>.</li><li>A <strong>trap</strong> or <strong>exception</strong> is a <strong>software-generated interrupt</strong> caused either by an <strong>error</strong> or a <strong>user request</strong>.</li><li>An operating system is <strong>interrupt driven</strong>.</li></ol></div></div>
+
+      <div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>Trap = software</strong>: caused by an <strong>error</strong> or a <strong>user request</strong>. <strong>Interrupt vector</strong> = <strong>addresses</strong> of all the service routines.</div>
+    </article>
+
+    <!-- SLIDE 08: ALGORITHM & SIMULATOR -->
+    <article id="slide-09" class="slide-card">
+      <div class="slide-top">
+        <div class="slide-meta-left">
+          <span class="slide-badge">SLIDE 09</span>
+          <span class="tag tag-sheet">Sheet 1: Interrupt-driven I/O Cycle (Slides 19–20)</span>
+          <span class="tag tag-practice">خوارزمية + محاكاة</span>
+        </div>
+        <button type="button" class="done-toggle" data-slide="slide-09" aria-pressed="false" onclick="toggleSlideDone('slide-09', this)">علّمها: تمت المذاكرة</button>
+      </div>
+
+      <h2 class="slide-heading">خطوات دورة Interrupt-Driven I/O ومعالجة المقاطعة (Interrupt Handling) بالترتيب</h2>
+      <p>دي أهم خطوات في الشابتر كله. لما برنامج يطلب قراءة ملف من الهارد، إيه اللي بيحصل خطوة بخطوة؟</p>
+
+      <div class="diagram-frame dr-fig" data-fig="iocycle"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Interrupt-drive I/O Cycle</bdi> (سلايد 20)</p><div class="fig-show"><div class="dr-pic"><img src="img/iocycle.png" alt="Interrupt-drive I/O Cycle" width="418" height="405" loading="lazy"></div><button type="button" class="btn btn-secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/iocycle.png" alt="Same diagram with hidden labels" width="418" height="405" loading="lazy"><span class="mask" data-k="0" style="left:11.55%;top:11.47%;width:32.07%;height:12.53%">a</span><span class="mask" data-k="1" style="left:63.79%;top:17.73%;width:32.07%;height:12.27%">b</span><span class="mask" data-k="2" style="left:63.79%;top:43.47%;width:32.07%;height:12.53%">c</span><span class="mask" data-k="3" style="left:11.55%;top:43.47%;width:32.07%;height:12.53%">d</span><span class="mask" data-k="4" style="left:11.55%;top:64.40%;width:32.07%;height:12.40%">e</span><span class="mask" data-k="5" style="left:11.55%;top:85.33%;width:32.07%;height:12.40%">f</span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="device driver initiates I/O" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="initiates I/O" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="input ready, output complete, or error generates interrupt signal" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(d)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="3" data-ans="CPU receiving interrupt, transfers control to interrupt handler" aria-label="Blank d"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(e)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="4" data-ans="interrupt handler processes data, returns from interrupt" aria-label="Blank e"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(f)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="5" data-ans="CPU resumes processing of interrupted task" aria-label="Blank f"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="btn btn-secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="btn btn-secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="btn btn-secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div><div class="table-scroll"><table class=""><thead><tr><th>#</th><th>Slide wording (memorize)</th><th>للفهم</th></tr></thead><tbody><tr><td>1</td><td dir="ltr"><strong>device driver initiates I/O</strong></td><td>الـ OS بيطلب من الـ driver يبدأ العملية.</td></tr><tr><td>2</td><td>I/O controller <strong>initiates I/O</strong></td><td>الـ controller يبدأ النقل، والـ CPU مكمّل شغله.</td></tr><tr><td>3</td><td dir="ltr"><strong>input ready, output complete, or error generates interrupt signal</strong></td><td>خلص أو حصل خطأ، فيضرب الجرس.</td></tr><tr><td>4</td><td dir="ltr"><strong>CPU receiving interrupt, transfers control to interrupt handler</strong></td><td>الـ CPU يسيب اللي في إيده ويروح للـ handler.</td></tr><tr><td>5</td><td dir="ltr"><strong>interrupt handler processes data, returns from interrupt</strong></td><td>الـ handler يخلّص الداتا ويرجع.</td></tr><tr><td>6</td><td dir="ltr"><strong>CPU resumes processing of interrupted task</strong></td><td>يكمّل من نفس المكان.</td></tr><tr><td>7</td><td>back to step 1</td><td>الدورة بتتكرر مع كل I/O جديد.</td></tr></tbody></table></div>
+
+      <!-- INTERACTIVE STEP-THROUGH SIMULATOR -->
+      <section class="sim-box" aria-label="محاكاة تفاعلية لدورة Interrupt-Driven I/O">
+        <div class="controls-top">
+          <strong>🎮 محاكي تفاعلي: امشي مع الدورة خطوة بخطوة عشان تثبت في دماغك</strong>
+          <div class="action-row no-print">
+            <button type="button" class="btn btn-secondary" onclick="stepIoSim(-1)">الخطوة السابقة</button>
+            <button type="button" class="btn btn-primary" onclick="stepIoSim(1)">الخطوة التالية</button>
+            <button type="button" class="btn btn-gold" onclick="resetIoSim()">إعادة من البداية</button>
+          </div>
+        </div>
+        <div class="sim-stage-grid">
+          <div id="sim-cpu" class="sim-node active">
+            <div class="sim-node-title">CPU</div>
+            <div class="sim-node-state">جاهز للتنفيذ</div>
+          </div>
+          <div id="sim-driver" class="sim-node">
+            <div class="sim-node-title">Device Driver</div>
+            <div class="sim-node-state">في انتظار أمر</div>
+          </div>
+          <div id="sim-ctrl" class="sim-node">
+            <div class="sim-node-title">Controller &amp; Buffer</div>
+            <div class="sim-node-state">فارغ</div>
+          </div>
+          <div id="sim-vec" class="sim-node">
+            <div class="sim-node-title">Interrupt Vector / ISR</div>
+            <div class="sim-node-state">خامل</div>
+          </div>
+        </div>
+        <div id="sim-explain" class="sim-explain">
+          Step 1 / 7
+        </div>
+      </section>
+
+      <div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Interrupt Handling — Slide 19</span></div><div class="exam-sentence mem-en"><ol><li>The operating system <strong>preserves the state of the CPU</strong> by storing the <strong>registers</strong> and the <strong>program counter</strong>.</li><li>Determines <strong>which type of interrupt</strong> has occurred.</li><li><strong>Separate segments of code</strong> determine what action should be taken for each type of interrupt.</li></ol></div></div><div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>initiate → initiate → signal → receive → handle → resume</strong></div>
+    </article>
+
+    <article id="slide-10" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 10</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 1: I/O Structure (Slides 21, 22)</bdi></span><span class="tag tag-memorize">حفظ</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-10" aria-pressed="false" onclick="toggleSlideDone('slide-10', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">I/O Structure: طريقتين للتعامل مع الـ I/O</h2>
+<div class="two-col"><div class="sub-panel"><h3 class="sub-panel-title">الطريقة الأولى: استنى</h3><p>البرنامج بيقف لحد ما الـ I/O يخلص، فالـ CPU بيفضل فاضي وطلب واحد بس بيشتغل في المرة.</p></div><div class="sub-panel"><h3 class="sub-panel-title">الطريقة التانية: كمّل</h3><p>البرنامج بيكمّل على طول، والـ OS بيتابع الأجهزة من جدول اسمه <bdi>device-status table</bdi>.</p></div></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slides 21–22</span></div><div class="exam-sentence mem-en"><ol><li><strong>Method 1:</strong> After I/O starts, control returns to user program <strong>only upon I/O completion</strong>.<ul><li><strong>Wait instruction</strong> idles the CPU until the next interrupt.</li><li><strong>Wait loop</strong> (contention for memory access).</li><li><strong>At most one I/O request</strong> is outstanding at a time, <strong>no simultaneous I/O processing</strong>.</li></ul></li><li><strong>Method 2:</strong> After I/O starts, control returns to user program <strong>without waiting for I/O completion</strong>.<ul><li><strong>System call</strong> – request to the OS to allow user to wait for I/O completion.</li><li><strong>Device-status table</strong> contains entry for each I/O device indicating its <strong>type, address, and state</strong>.</li><li>OS indexes into I/O device table to determine device status and to modify table entry to include interrupt.</li></ul></li></ol></div></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> Method 1 = <strong>only upon</strong> completion (wait). Method 2 = <strong>without waiting</strong>. Table entry = <strong>T-A-S</strong>: <strong>t</strong>ype, <strong>a</strong>ddress, <strong>s</strong>tate.</div>
+    </article>
+
+
+    <!-- TOPIC 2 REVIEW BOX -->
+    <section class="review-box" aria-label="أسئلة متوقعة على Topic 2">
+      <div class="review-header">
+        <h3 class="review-title">مراجعة Topic 2: أسئلة Sheet 1 المتوقعة وإجاباتها</h3>
+        <span class="tag tag-sheet">Sheet 1 Focus</span>
+      </div>
+
+      <div class="qa-item">
+        <p class="qa-question">س1 (Complete — Sheet 1 Slide 17):<br>
+          <bdi dir="ltr">a) A _______ or _______ is a software-generated interrupt caused either by an _______ or a _______.</bdi><br>
+          <bdi dir="ltr">b) An operating system is _______________.</bdi>
+        </p>
+        <button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-t2-q1', this)">اعرض الإجابة النموذجية</button>
+        <div id="ans-t2-q1" class="answer-panel">
+          <p class="ltr-block">
+            a) A <strong>trap</strong> or <strong>exception</strong> is a software-generated interrupt caused either by an <strong>error</strong> or a <strong>user request</strong>.<br>
+            b) An operating system is <strong>interrupt driven</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="qa-item">
+        <p class="qa-question">س2 (تفاعلي — اختبر فهمك): <bdi dir="ltr">When an interrupt occurs, what does the OS store to preserve the state of the CPU?</bdi></p>
+        <div class="mcq-options">
+          <button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-t2-2', 't2_2_a')">A) Local buffer and device driver</button>
+          <button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-t2-2', 't2_2_b')">B) Registers and the Program Counter (PC)</button>
+          <button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-t2-2', 't2_2_c')">C) Only the interrupt vector</button>
+          <button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-t2-2', 't2_2_d')">D) Secondary disk and applications</button>
+        </div>
+        <div id="fb-t2-2" class="mcq-feedback"></div>
+      </div>
+
+      <div class="qa-item">
+        <p class="qa-question">س3 (مقالي — Sheet 1): <bdi dir="ltr">What is the role of the Interrupt Vector and Device Driver?</bdi></p>
+        <button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-t2-q3', this)">اعرض الإجابة النموذجية</button>
+        <div id="ans-t2-q3" class="answer-panel">
+          <p class="ltr-block">
+            - <strong>Interrupt Vector:</strong> An array/table that contains the <strong>addresses of all interrupt service routines (ISRs)</strong>.<br>
+            - <strong>Device Driver:</strong> An OS program for each device controller that manages I/O and provides a <strong>uniform interface</strong> between the controller and the kernel.
+          </p>
+        </div>
+      </div>
+    <div class="qa-item"><p class="qa-question"><bdi dir="ltr">Complete the I/O cycle: device driver initiates I/O → ______ → input ready, output complete, or error generates interrupt signal → CPU receiving interrupt, transfers control to interrupt handler → interrupt handler processes data, returns from interrupt → ______.</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n7', this)">اعرض الإجابة النموذجية</button><div id="ans-n7" class="answer-panel"><div class="ltr-block mem-en"><strong>initiates I/O</strong> (I/O controller) … <strong>CPU resumes processing of interrupted task</strong>.</div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">What are the two methods for handling I/O?</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n8', this)">اعرض الإجابة النموذجية</button><div id="ans-n8" class="answer-panel"><div class="ltr-block mem-en">1. After I/O starts, control returns to user program <strong>only upon I/O completion</strong>.<br>2. After I/O starts, control returns to user program <strong>without waiting for I/O completion</strong>.</div></div></div></section>
+
+    <!-- TOPIC 3 BANNER -->
+    <div class="topic-banner">
+      <h2 class="topic-title">Topic 3: وحدات التخزين، القوانين، وهرم الذاكرة (Storage &amp; Caching)</h2>
+      <span class="tag tag-sheet">Sheet 1: Storage Structure (Slides 30–33) &amp; Memory Hierarchy (45, 46)</span>
+    </div>
+
+    <!-- SLIDE 09: LAW 1 -->
+    <article id="slide-11" class="slide-card">
+      <div class="slide-top">
+        <div class="slide-meta-left">
+          <span class="slide-badge">SLIDE 11</span>
+          <span class="tag tag-memorize">قانون أساسي 1</span>
+        </div>
+        <button type="button" class="done-toggle" data-slide="slide-11" aria-pressed="false" onclick="toggleSlideDone('slide-11', this)">علّمها: تمت المذاكرة</button>
+      </div>
+
+      <h2 class="slide-heading">القانون الأول: وحدات التخزين الأساسية (Bit و Byte و Word)</h2>
+
+      <div class="law-box">
+        <div class="formula-line">1 Byte = 8 bits &nbsp;&nbsp;|&nbsp;&nbsp; Word Size (Bytes) = Architecture Bits ÷ 8</div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Symbol / Term</th>
+                <th>Meaning (المعنى)</th>
+                <th>Unit (الوحدة)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong class="mono-ltr">bit</strong></td>
+                <td>أصغر وحدة تخزين في الكمبيوتر، بتشيل قيمة واحدة بس (<bdi dir="ltr">0</bdi> أو <bdi dir="ltr">1</bdi>).</td>
+                <td><bdi dir="ltr">0 or 1</bdi></td>
+              </tr>
+              <tr>
+                <td><strong class="mono-ltr">Byte (B)</strong></td>
+                <td>أصغر وحدة مريحة بيتعامل معاها الكمبيوتر غالباً (حرف واحد مثلاً).</td>
+                <td><bdi dir="ltr">8 bits</bdi></td>
+              </tr>
+              <tr>
+                <td><strong class="mono-ltr">Word</strong></td>
+                <td>الوحدة الأصلية (Native unit) اللي البروسيسور بينفذ بيها عملياته مرة واحدة.</td>
+                <td><bdi dir="ltr">1 or more Bytes (e.g., 8 Bytes for 64-bit)</bdi></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="two-col">
+          <div class="sub-panel">
+            <h3 class="sub-panel-title">متى يُستخدم؟</h3>
+            <p>يُستخدم لما يسألك في الامتحان عن أصغر وحدة تخزين (<bdi dir="ltr">bit</bdi>)، أو أصغر وحدة عملية للتنقل (<bdi dir="ltr">byte</bdi>)، أو يحسب حجم الـ <bdi dir="ltr">Word</bdi> لجهاز <bdi dir="ltr">64-bit</bdi>.</p>
+          </div>
+          <div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>bit</strong> = 0 or 1. <strong>byte</strong> = 8 bits. <strong>word</strong> = the architecture’s native unit of data (64-bit computer → 8-byte word).</div>
+        </div>
+      </div>
+
+      <!-- EXPLICIT PROBLEM NOTE FROM SOURCE -->
+      <div class="sub-panel">
+        <h3 class="sub-panel-title">📝 المسائل وتطبيق السلايد الوحيد (توضيح مهم للأمانة العلمية)</h3>
+        <p><strong>توضيح:</strong> السلايدات المرفوعة (<bdi dir="ltr">Chapter 1 &amp; Sheet 1</bdi>) <strong>لا تحتوي على مسائل حسابية طويلة</strong>؛ هي بتحتوي فقط على قواعد الوحدات والمثال المذكور نصاً في نص السلايد للـ 64-bit word. إحنا التزمنا بالمصدر وماخترعناش مسائل من بره، وده حل مثال السلايد خطوة بخطوة:</p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>الخطوة</th>
+                <th>الحل (<bdi dir="ltr">64-bit architecture → Word size?</bdi>)</th>
+                <th>ليه عملنا كده؟</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td class="mono-ltr">Given: Register &amp; Memory Addressing = 64 bits</td>
+                <td>لأن السلايد حدد إن الجهاز بيشتغل بـ 64-bit registers &amp; addressing.</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td class="mono-ltr">Word Size = 64 bits ÷ 8 bits/Byte = <strong>8 Bytes</strong></td>
+                <td>لأن كل 1 Byte = 8 bits، فقسمنا على 8 عشان نحول من bit إلى Byte.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </article>
+
+    <!-- SLIDE 10: LAW 2 + INTERACTIVE CONVERTER -->
+    <article id="slide-12" class="slide-card">
+      <div class="slide-top">
+        <div class="slide-meta-left">
+          <span class="slide-badge">SLIDE 12</span>
+          <span class="tag tag-memorize">قانون أساسي 2 + فخ امتحان</span>
+        </div>
+        <button type="button" class="done-toggle" data-slide="slide-12" aria-pressed="false" onclick="toggleSlideDone('slide-12', this)">علّمها: تمت المذاكرة</button>
+      </div>
+
+      <h2 class="slide-heading">القانون الثاني: مضاعفات البايت (KB, MB, GB, TB, PB) واستثناء الشبكات</h2>
+
+      <div class="law-box">
+        <div class="formula-line">1 KB = 1,024 B &nbsp;|&nbsp; 1 MB = 1,024² B &nbsp;|&nbsp; 1 GB = 1,024³ B &nbsp;|&nbsp; 1 TB = 1,024⁴ B &nbsp;|&nbsp; 1 PB = 1,024⁵ B</div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Symbol</th>
+                <th>Meaning (الاسم)</th>
+                <th>Unit Value (الكمبيوتر الحقيقي)</th>
+                <th>تقريب الشركات المصنعة</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong class="mono-ltr">KB</strong></td>
+                <td>Kilobyte (كيلوبايت)</td>
+                <td class="mono-ltr">1,024 Bytes (1,024¹)</td>
+                <td>حوالي ألف بايت</td>
+              </tr>
+              <tr>
+                <td><strong class="mono-ltr">MB</strong></td>
+                <td>Megabyte (ميجابايت)</td>
+                <td class="mono-ltr">1,024² Bytes (1,048,576 B)</td>
+                <td>1 Million Bytes (مليون)</td>
+              </tr>
+              <tr>
+                <td><strong class="mono-ltr">GB</strong></td>
+                <td>Gigabyte (جيجابايت)</td>
+                <td class="mono-ltr">1,024³ Bytes</td>
+                <td>1 Billion Bytes (مليار)</td>
+              </tr>
+              <tr>
+                <td><strong class="mono-ltr">TB</strong></td>
+                <td>Terabyte (تيرابايت)</td>
+                <td class="mono-ltr">1,024⁴ Bytes</td>
+                <td>تريليون تقريباً</td>
+              </tr>
+              <tr>
+                <td><strong class="mono-ltr">PB</strong></td>
+                <td>Petabyte (بيتابايت)</td>
+                <td class="mono-ltr">1,024⁵ Bytes</td>
+                <td>ألف تيرا تقريباً</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>K-M-G-T-P</strong> → powers <strong>1-2-3-4-5</strong> of <strong>1,024</strong>.</div>
+      </div>
+
+      <!-- INTERACTIVE UNIT CONVERTER -->
+      <section class="sim-box" aria-label="أداة تطبيق لقواعد وحدات التخزين">
+        <strong>🧮 جرّب بنفسك: محول وحدات التخزين (حسب قاعدة 1,024 في السلايد)</strong>
+        <div class="converter-grid">
+          <div class="field-group">
+            <label for="conv-val" class="field-label">القيمة (Value)</label>
+            <input type="number" id="conv-val" class="text-input" value="2" min="0" step="any" oninput="updateUnitConverter()">
+          </div>
+          <div class="field-group">
+            <label for="conv-unit" class="field-label">الوحدة (Unit)</label>
+            <select id="conv-unit" class="select-input" onchange="updateUnitConverter()">
+              <option value="KB">Kilobyte (KB)</option>
+              <option value="MB" selected>Megabyte (MB)</option>
+              <option value="GB">Gigabyte (GB)</option>
+              <option value="TB">Terabyte (TB)</option>
+              <option value="PB">Petabyte (PB)</option>
+            </select>
+          </div>
+          <div class="sub-panel">
+            <span class="field-label">النتيجة بالـ Bytes والـ Bits:</span>
+            <div id="conv-output" class="mono-ltr" style="font-weight: 800; color: var(--secondary);">2,097,152 Bytes (16,777,216 bits)</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="alert-box alert-trap">
+        <span class="alert-title">⚠️ فخ شائع جداً في الامتحان (استثناء الشبكات!):</span>
+        كل مساحة التخزين في الكمبيوتر بتتقاس بالـ <strong>Bytes</strong>، ما عدا <strong>الشبكات (Networking)</strong>! سرعة الشبكات بتتقاس بالـ <strong>bits</strong> (مثال: <bdi dir="ltr">Mbps = Megabits per second</bdi>) لأن الشبكة بتنقل البيانات <strong>bit by bit</strong> (بت ببت).
+      </div>
+    </article>
+
+    <article id="slide-13" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 13</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 1: Storage Structure (Slides 30–33)</bdi></span><span class="tag tag-memorize">حفظ</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-13" aria-pressed="false" onclick="toggleSlideDone('slide-13', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Storage Structure: الـ Main Memory والـ Secondary Storage</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>الـ CPU ما يعرفش يشتغل على حاجة غير لما تبقى في الـ <bdi>main memory</bdi>. بس دي بتتمسح مع الكهربا ومساحتها محدودة، فمحتاجين <bdi>secondary storage</bdi> كبير وثابت.</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slides 29–30</span></div><div class="exam-sentence mem-en"><ol><li><strong>Main memory</strong> – only large storage media that the <strong>CPU can access directly</strong>: <strong>random access</strong>, typically <strong>volatile</strong>, typically in the form of <strong>Dynamic Random-access Memory (DRAM)</strong>.</li><li><strong>Secondary storage</strong> – extension of main memory that provides <strong>large nonvolatile storage capacity</strong>.</li><li><strong>Hard Disk Drives (HDD)</strong> – rigid metal or glass platters covered with <strong>magnetic recording material</strong>. Disk surface is logically divided into <strong>tracks</strong>, which are subdivided into <strong>sectors</strong>.</li><li>The <strong>disk controller</strong> determines the <strong>logical interaction</strong> between the device and the computer.</li><li><strong>Non-volatile memory (NVM) devices</strong> – <strong>faster than hard disks</strong>, nonvolatile. Becoming more popular as capacity and performance increases, price drops.</li></ol></div></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> Disk surface → <strong>tracks</strong> → <strong>sectors</strong>. Main memory = <strong>volatile</strong>. HDD and NVM = <strong>nonvolatile</strong>.</div>
+    </article>
+
+
+    <!-- SLIDE 11 -->
+    <article id="slide-14" class="slide-card">
+      <div class="slide-top">
+        <div class="slide-meta-left">
+          <span class="slide-badge">SLIDE 14</span>
+          <span class="tag tag-sheet">Sheet 1: Storage &amp; Memory Hierarchy (Slides 30–33, 45–46)</span>
+          <span class="tag tag-understand">للفهم</span>
+        </div>
+        <button type="button" class="done-toggle" data-slide="slide-14" aria-pressed="false" onclick="toggleSlideDone('slide-14', this)">علّمها: تمت المذاكرة</button>
+      </div>
+
+      <h2 class="slide-heading">هرم التخزين يرتب الذاكرة بناءً على 3 معايير: السرعة، التكلفة، والتطاير</h2>
+
+      <div style="display:grid; gap:var(--space-md);">
+        <div class="diagram-frame dr-fig" data-fig="storage"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Storage-Device Hierarchy</bdi> (سلايد 33) · كل ما تنزل: السعة بتكبر والـ access time بيبطأ</p><div class="fig-show"><div class="dr-pic"><img src="img/storage.png" alt="Storage-Device Hierarchy" width="605" height="362" loading="lazy"></div><button type="button" class="btn btn-secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/storage.png" alt="Same diagram with hidden labels" width="605" height="362" loading="lazy"><span class="mask" data-k="0" style="left:41.07%;top:11.79%;width:9.52%;height:5.22%">a</span><span class="mask" data-k="1" style="left:41.67%;top:20.90%;width:7.38%;height:5.82%">b</span><span class="mask" data-k="2" style="left:39.29%;top:32.09%;width:14.76%;height:5.67%">c</span><span class="mask" data-k="3" style="left:36.43%;top:44.63%;width:20.36%;height:5.82%">d</span><span class="mask" data-k="4" style="left:38.33%;top:58.21%;width:16.67%;height:5.82%">e</span><span class="mask" data-k="5" style="left:40.48%;top:72.24%;width:11.79%;height:5.82%">f</span><span class="mask" data-k="6" style="left:38.45%;top:88.66%;width:15.95%;height:5.82%">g</span><span class="mask" data-k="7" style="left:85.00%;top:19.40%;width:7.26%;height:8.51%">h</span><span class="mask" data-k="8" style="left:85.00%;top:46.72%;width:9.40%;height:8.21%">i</span><span class="mask" data-k="9" style="left:85.00%;top:78.51%;width:7.38%;height:8.36%">j</span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="registers" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="cache" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="main memory" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(d)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="3" data-ans="nonvolatile memory" aria-label="Blank d"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(e)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="4" data-ans="hard-disk drives" aria-label="Blank e"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(f)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="5" data-ans="optical disk" aria-label="Blank f"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(g)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="6" data-ans="magnetic tapes" aria-label="Blank g"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(h)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="7" data-ans="primary storage" aria-label="Blank h"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(i)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="8" data-ans="secondary storage" aria-label="Blank i"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(j)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="9" data-ans="tertiary storage" aria-label="Blank j"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="btn btn-secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="btn btn-secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="btn btn-secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+
+        <div class="sub-panel">
+          <h3 class="sub-panel-title">الـ 3 معايير اللي بنرتب بيهم الهرم</h3>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>المعيار (Criteria)</th>
+                  <th>اتجاه الزيادة في الهرم</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong class="en-inline">1. Speed</strong> (السرعة)</td>
+                  <td>تزيد كل ما تطلع <strong>لفوق</strong> (أسرع حاجة: <bdi dir="ltr">Registers</bdi>).</td>
+                </tr>
+                <tr>
+                  <td><strong class="en-inline">2. Cost</strong> (التكلفة لكل بايت)</td>
+                  <td>تزيد كل ما تطلع <strong>لفوق</strong> (أغلى حاجة فوق، أرخص حاجة تحت).</td>
+                </tr>
+                <tr>
+                  <td><strong class="en-inline">3. Volatility</strong> (التطاير)</td>
+                  <td>أول 3 طبقات فوق (Registers, Cache, Main Memory) <strong>Volatile</strong> (تتمسح لو النور قطع)، والباقي تحت <strong>Nonvolatile</strong>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>S-C-V</strong> = <strong>S</strong>peed, <strong>C</strong>ost, <strong>V</strong>olatility. Order: registers → cache → main memory → nonvolatile memory → hard-disk drives → optical disk → magnetic tapes.</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- SLIDE 12 -->
+    <article id="slide-15" class="slide-card">
+      <div class="slide-top">
+        <div class="slide-meta-left">
+          <span class="slide-badge">SLIDE 15</span>
+          <span class="tag tag-understand">للفهم</span>
+          <span class="tag tag-memorize">تعريف مهم</span>
+        </div>
+        <button type="button" class="done-toggle" data-slide="slide-15" aria-pressed="false" onclick="toggleSlideDone('slide-15', this)">علّمها: تمت المذاكرة</button>
+      </div>
+
+      <h2 class="slide-heading">الـ Caching ينسخ المعلومات لذاكرة أسرع، والرامة تُعد Cache للهارد</h2>
+
+      <div class="two-col">
+        <div class="sub-panel">
+          <h3 class="sub-panel-title">يعني إيه Caching ببساطة؟</h3>
+          <p><strong>معناه:</strong> إننا ننسخ المعلومات اللي بنستخدمها كتير من مخزن بطيء ونحطها مؤقتاً في مخزن أسرع.</p>
+          <p><strong>مثال بسيط:</strong> لو أنت بتذاكر في أوضتك، بدل ما تنزل كل شوية تجيب كتاب من مكتبة الشارع (الهارد البطيء)، بتجيب الكتب المهمة تحطها على مكتبك جنبك (الرامة / الـ Cache السريعة).</p>
+          <p><strong>قاعدة السلايد المهمة:</strong> الذاكرة الرئيسية (<strong><bdi dir="ltr">Main Memory</bdi></strong>) نقدر نعتبرها <strong>Cache</strong> للتخزين الثانوي (<strong><bdi dir="ltr">Secondary Storage</bdi></strong>)!</p>
+        </div>
+
+        <div class="sub-panel">
+          <h3 class="sub-panel-title">دور الـ Device Driver في التخزين</h3>
+          <p>بما إن الأجهزة متنوعة (هارد، فلاشة، SSD)، كل <bdi dir="ltr">Device Controller</bdi> ليه <bdi dir="ltr">Device Driver</bdi> في نظام التشغيل.</p>
+          <p><strong>فايدته:</strong> بيوفر <strong>واجهة موحدة (<bdi dir="ltr">uniform interface</bdi>)</strong> بين الـ Controller وبين الـ Kernel، عشان نواة النظام تكلم كل الأجهزة بنفس الطريقة السهلة.</p>
+        </div>
+      </div>
+
+      <div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 32</span></div><div class="exam-sentence mem-en"><ol><li><strong>Caching:</strong> copying information into <strong>faster storage system</strong>; main memory can be viewed as a <strong>cache for secondary storage</strong>.</li><li><strong>Device driver</strong> for each device controller to manage I/O. Provides <strong>uniform interface</strong> between <strong>controller and kernel</strong>.</li></ol></div><p class="exam-translation mem-en"><strong>Keywords:</strong> faster storage system · uniform interface</p></div>
+    </article>
+
+    <!-- TOPIC 3 REVIEW BOX -->
+    <section class="review-box" aria-label="أسئلة متوقعة على Topic 3">
+      <div class="review-header">
+        <h3 class="review-title">مراجعة Topic 3: أسئلة متوقعة واختبار فهم</h3>
+        <span class="tag tag-practice">فهم + حفظ + وحدات</span>
+      </div>
+
+      <div class="qa-item">
+        <p class="qa-question">س1 (تفاعلي — فخ الشبكات!): <bdi dir="ltr">Which of the following is measured in bits rather than bytes?</bdi></p>
+        <div class="mcq-options">
+          <button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-t3-1', 't3_1_a')">A) Hard disk capacity</button>
+          <button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-t3-1', 't3_1_b')">B) Main memory (RAM) size</button>
+          <button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-t3-1', 't3_1_c')">C) Networking measurements</button>
+          <button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-t3-1', 't3_1_d')">D) File size on SSD</button>
+        </div>
+        <div id="fb-t3-1" class="mcq-feedback"></div>
+      </div>
+
+      <div class="qa-item">
+        <p class="qa-question">س2 (مقالي قصير — حفظ): <bdi dir="ltr">What are the three criteria used to organize the storage hierarchy, and what is Caching?</bdi></p>
+        <button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-t3-q2', this)">اعرض الإجابة النموذجية</button>
+        <div id="ans-t3-q2" class="answer-panel">
+          <p class="ltr-block">
+            - <strong>Three criteria:</strong> <strong>Speed</strong>, <strong>Cost</strong>, and <strong>Volatility</strong>.<br>
+            - <strong>Caching:</strong> Copying information into a <strong>faster storage system</strong> (main memory can be viewed as a cache for secondary storage).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOPIC 4 BANNER -->
+    <div class="topic-banner">
+      <h2 class="topic-title">Topic 4: نقل البيانات السريع (Direct Memory Access - DMA)</h2>
+      <span class="tag tag-sheet">Sheet 1: Processor – I/O techniques (Slide 47)</span>
+    </div>
+
+    <!-- SLIDE 13 -->
+    <article id="slide-16" class="slide-card">
+      <div class="slide-top">
+        <div class="slide-meta-left">
+          <span class="slide-badge">SLIDE 16</span>
+          <span class="tag tag-understand">للفهم</span>
+          <span class="tag tag-memorize">مقارنة مهمة جداً</span>
+        </div>
+        <button type="button" class="done-toggle" data-slide="slide-16" aria-pressed="false" onclick="toggleSlideDone('slide-16', this)">علّمها: تمت المذاكرة</button>
+      </div>
+
+      <h2 class="slide-heading">تقنية الـ DMA تنقل Block كامل مباشرة للذاكرة بمقاطعة واحدة فقط بدل تعب الـ CPU</h2>
+
+      <p><strong>المشكلة اللي بنحلها:</strong> في الطريقة العادية، مع كل بايت واحد بيتنقل، بنعمل Interrupt ونشغل الـ CPU! تخيل لو بتنقل ملف جيجا من هارد سريع أو كارت شبكة — الـ CPU هيموت من كتر المقاطعات!</p>
+      <p><strong>الحل (<bdi dir="ltr">DMA</bdi>):</strong> للأجهزة السريعة جداً (<bdi dir="ltr">high-speed I/O devices</bdi>)، بنخلي الـ <strong>Device Controller</strong> ينقل <strong>كتلة بيانات كاملة (<bdi dir="ltr">blocks of data</bdi>)</strong> من الـ Buffer إلى <strong>الذاكرة الرئيسية (<bdi dir="ltr">Main Memory</bdi>) مباشرة بدون تدخل الـ CPU</strong>!</p>
+
+      <div class="two-col">
+        <div class="diagram-frame">
+          <svg class="diagram-svg" viewBox="0 0 460 220" role="img" aria-label="مقارنة بين النقل العادي ونقل DMA" aria-hidden="false">
+            <!-- Normal I/O -->
+            <rect x="14" y="16" width="206" height="186" rx="4" fill="var(--error-soft)" stroke="var(--error)" stroke-width="1.5"/>
+            <text x="117" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="var(--error)">Normal Interrupt I/O</text>
+            <rect x="42" y="54" width="150" height="32" rx="3" fill="var(--surface-container-low)" stroke="var(--outline)"/>
+            <text x="117" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-surface)">Buffer (Byte by Byte)</text>
+            <line x1="117" y1="86" x2="117" y2="108" stroke="var(--error)" stroke-width="2"/>
+            <rect x="42" y="108" width="150" height="32" rx="3" fill="var(--surface-container-low)" stroke="var(--outline)"/>
+            <text x="117" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="var(--error)">CPU يتدخل في كل Byte!</text>
+            <line x1="117" y1="140" x2="117" y2="158" stroke="var(--error)" stroke-width="2"/>
+            <text x="117" y="176" text-anchor="middle" font-size="11" font-weight="800" fill="var(--error)">1 Interrupt per BYTE</text>
+
+            <!-- DMA -->
+            <rect x="240" y="16" width="206" height="186" rx="4" fill="var(--positive-soft)" stroke="var(--positive)" stroke-width="1.5"/>
+            <text x="343" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="var(--positive)">Direct Memory Access (DMA)</text>
+            <rect x="268" y="54" width="150" height="32" rx="3" fill="var(--surface-container-low)" stroke="var(--outline)"/>
+            <text x="343" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-surface)">Buffer (Full Block)</text>
+            <line x1="343" y1="86" x2="343" y2="108" stroke="var(--positive)" stroke-width="2.5"/>
+            <rect x="268" y="108" width="150" height="32" rx="3" fill="var(--primary-container)" stroke="var(--outline)"/>
+            <text x="343" y="128" text-anchor="middle" font-size="11" font-weight="800" fill="var(--on-primary-container)">Main Memory مباشرة!</text>
+            <text x="343" y="155" text-anchor="middle" font-size="10" font-weight="700" fill="var(--positive)">بدون تدخل الـ CPU</text>
+            <text x="343" y="176" text-anchor="middle" font-size="11" font-weight="800" fill="var(--positive)">ONLY 1 Interrupt per BLOCK</text>
+          </svg>
+          <p class="diagram-caption">الفرق الجوهري: 1 Interrupt لكل Byte مقابل 1 Interrupt فقط لكل Block في الـ DMA.</p>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>وجه المقارنة</th>
+                <th>Interrupt I/O العادي</th>
+                <th>DMA (Direct Memory Access)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>نوع الأجهزة</strong></td>
+                <td>الأجهزة البطيئة (مثل الكيبورد).</td>
+                <td>الأجهزة السريعة (<bdi dir="ltr">high-speed I/O devices</bdi>).</td>
+              </tr>
+              <tr>
+                <td><strong>تدخل الـ CPU</strong></td>
+                <td>الـ CPU بينقل البيانات بنفسه.</td>
+                <td><strong>بدون تدخل الـ CPU</strong> (<bdi dir="ltr">without CPU intervention</bdi>).</td>
+              </tr>
+              <tr>
+                <td><strong>عدد المقاطعات</strong></td>
+                <td><strong>1 Interrupt per byte</strong> (كتير!).</td>
+                <td><strong>Only 1 Interrupt per block</strong> (ممتاز!).</td>
+              </tr>
+              <tr>
+                <td><strong>الميزة / العيب</strong></td>
+                <td>مناسب للبيانات الصغيرة لكنه يبطئ النظام مع السرعات العالية.</td>
+                <td>سريع جداً ويريح الـ CPU، لكنه مخصص لنقل الـ Blocks السريعة.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 35</span></div><div class="exam-sentence mem-en"><ol><li>Used for <strong>high-speed I/O devices</strong> able to transmit information at <strong>close to memory speeds</strong>.</li><li>Device controller transfers <strong>blocks of data</strong> from <strong>buffer storage directly to main memory without CPU intervention</strong>.</li><li>Only <strong>one interrupt is generated per block</strong>, rather than the one interrupt per byte.</li></ol></div><p class="exam-translation mem-en"><strong>Keywords:</strong> blocks · directly to main memory · without CPU intervention · one interrupt per block</p></div>
+
+      <div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>One</strong> interrupt per <strong>block</strong> (DMA), not one per <strong>byte</strong>.</div>
+    </article>
+
+    <article id="slide-17" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 17</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 1: I/O techniques (Slide 47)</bdi></span><span class="tag tag-memorize">حفظ</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-17" aria-pressed="false" onclick="toggleSlideDone('slide-17', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">I/O Techniques: تلات طرق للـ I/O</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p><strong>Programmed I/O:</strong> ⭐ الـ CPU بيفضل يسأل الجهاز خلصت ولا لأ. <strong>Interrupt-driven:</strong> الجهاز هو اللي بينادي. <strong>DMA:</strong> الجهاز بينقل البلوك للميموري لوحده.</p><p>⭐ = شرح إضافي مش مكتوب في السلايد.</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 47</span></div><div class="exam-sentence mem-en"><ol><li>When the processor encounters an instruction relating to I/O, it executes that instruction by <strong>issuing a command to the appropriate I/O module</strong>.</li><li><strong>Three techniques</strong> are possible for I/O operations: <strong>Programmed I/O</strong>, <strong>Interrupt-Driven I/O</strong>, <strong>Direct Memory Access (DMA)</strong>.</li></ol></div></div>
+<div class="diagram-frame dr-fig" data-fig="modern"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">How a Modern Computer Works</bdi> (سلايد 34)</p><div class="dr-pic"><img src="img/modern.png" alt="How a Modern Computer Works" width="446" height="378" loading="lazy"></div></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>P-I-D</strong> = <strong>P</strong>rogrammed, <strong>I</strong>nterrupt-driven, <strong>D</strong>MA.</div>
+    </article>
+
+
+    <!-- TOPIC 4 REVIEW BOX -->
+    <section class="review-box" aria-label="أسئلة متوقعة على Topic 4">
+      <div class="review-header">
+        <h3 class="review-title">مراجعة Topic 4: أسئلة متوقعة وإجاباتها</h3>
+        <span class="tag tag-practice">فهم + حفظ</span>
+      </div>
+
+      <div class="qa-item">
+        <p class="qa-question">س1 (تفاعلي — أهم سؤال في الـ DMA): <bdi dir="ltr">In DMA, how many interrupts are generated for transferring a block of data?</bdi></p>
+        <div class="mcq-options">
+          <button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-t4-1', 't4_1_a')">A) One interrupt per byte</button>
+          <button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-t4-1', 't4_1_b')">B) Only one interrupt per block</button>
+          <button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-t4-1', 't4_1_c')">C) Zero interrupts</button>
+          <button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-t4-1', 't4_1_d')">D) One interrupt per bit</button>
+        </div>
+        <div id="fb-t4-1" class="mcq-feedback"></div>
+      </div>
+
+      <div class="qa-item">
+        <p class="qa-question">س2 (مقالي متوقع — Sheet 1): <bdi dir="ltr">Why do we use DMA, and how does it work?</bdi></p>
+        <button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-t4-q2', this)">اعرض الإجابة النموذجية</button>
+        <div id="ans-t4-q2" class="answer-panel">
+          <p class="ltr-block">
+            - <strong>Why:</strong> Used for <strong>high-speed I/O devices</strong> transmitting close to memory speeds to save CPU time.<br>
+            - <strong>How:</strong> Device controller transfers <strong>blocks of data</strong> from buffer directly to <strong>main memory without CPU intervention</strong>, generating <strong>only one interrupt per block</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+        <div class="topic-banner"><h2 class="topic-title">Topic 5: مكونات الكمبيوتر وهرم الذاكرة</h2><span class="tag tag-sheet" dir="ltr">Sheet 1: Slides 38–47</span></div>
+
+    <article id="slide-18" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 18</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 1: Interconnection structure (Slide 38)</bdi></span><span class="tag tag-memorize">حفظ</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-18" aria-pressed="false" onclick="toggleSlideDone('slide-18', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">System Bus والـ Interconnection Structure</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>الـ CPU والميموري والـ I/O modules لازم يتوصلوا ببعض. مجموعة الطرق دي اسمها <bdi>interconnection structure</bdi>، وبتنقل بين الأطراف في 5 اتجاهات.</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slides 36–37</span></div><div class="exam-sentence mem-en"><ol><li><strong>System bus:</strong> provides for communication among <strong>processors, main memory, and I/O modules</strong>.</li><li>The <strong>collection of paths</strong> connecting the various modules is called the <strong>interconnection structure</strong>.</li><li><strong>I/O modules</strong> move data between the computer and external environments such as: <strong>storage</strong> (e.g. hard drive), <strong>communications equipment</strong>, <strong>terminals</strong>.</li></ol></div></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">5 types of transfers — Slide 38</span></div><div class="exam-sentence mem-en"><ol><li><strong>Memory to processor:</strong> The processor <strong>reads</strong> an instruction or a unit of data from memory.</li><li><strong>Processor to memory:</strong> The processor <strong>writes</strong> a unit of data to memory.</li><li><strong>I/O to processor:</strong> The processor <strong>reads</strong> data from an I/O device via an I/O module.</li><li><strong>Processor to I/O:</strong> The processor <strong>sends</strong> data to the I/O device.</li><li><strong>I/O to or from memory:</strong> an I/O module is allowed to exchange data <strong>directly with memory</strong>, without going through the processor, using <strong>direct memory access</strong>.</li></ol></div></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>M→P, P→M, I/O→P, P→I/O, I/O↔M (DMA)</strong>. Two pairs, then DMA.</div>
+    </article>
+
+    <article id="slide-19" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 19</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 1: Top level of computer component (Slide 39–40)</bdi></span><span class="tag tag-memorize">حفظ + رسمة</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-19" aria-pressed="false" onclick="toggleSlideDone('slide-19', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Computer Components: Top-Level View</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>الـ CPU بيتبادل البيانات مع الميموري عن طريق registers: واحد شايل <strong>العنوان</strong> (AR) وواحد شايل <strong>الداتا</strong> (BR). نفس الفكرة للـ I/O.</p></div>
+<div class="diagram-frame dr-fig" data-fig="toplevel"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Computer Components: Top-Level View</bdi> (سلايد 39)</p><div class="fig-show"><div class="dr-pic"><img src="img/toplevel.png" alt="Computer Components: Top-Level View" width="279" height="296" loading="lazy"></div><button type="button" class="btn btn-secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/toplevel.png" alt="Same diagram with hidden labels" width="279" height="296" loading="lazy"><span class="mask" data-k="0" style="left:4.64%;top:12.57%;width:12.89%;height:5.46%">a</span><span class="mask" data-k="1" style="left:4.64%;top:23.50%;width:12.89%;height:5.10%">b</span><span class="mask" data-k="2" style="left:23.45%;top:12.57%;width:13.66%;height:5.46%">c</span><span class="mask" data-k="3" style="left:23.45%;top:23.50%;width:13.66%;height:5.10%">d</span><span class="mask" data-k="4" style="left:23.45%;top:31.51%;width:13.66%;height:5.10%">e</span><span class="mask" data-k="5" style="left:23.45%;top:39.71%;width:13.66%;height:5.28%">f</span><span class="mask" data-k="6" style="left:46.91%;top:7.10%;width:13.40%;height:8.93%">g</span><span class="mask cover" style="left:48.45%;top:78.14%;width:49.74%;height:20.95%"></span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="PC" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="IR" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="MAR" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(d)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="3" data-ans="MBR" aria-label="Blank d"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(e)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="4" data-ans="I/O AR" aria-label="Blank e"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(f)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="5" data-ans="I/O BR" aria-label="Blank f"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(g)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="6" data-ans="System Bus" aria-label="Blank g"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="btn btn-secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="btn btn-secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="btn btn-secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+<div class="table-scroll"><table class="en-table "><thead><tr><th>Register</th><th>Full name</th><th>What it does</th></tr></thead><tbody><tr><td><strong>PC</strong></td><td>Program counter</td><td>⭐ holds the address of the next instruction</td></tr><tr><td><strong>IR</strong></td><td>Instruction register</td><td>⭐ holds the fetched instruction</td></tr><tr><td><strong>MAR</strong></td><td>Memory address register</td><td>specifies <strong>address in memory</strong> for next read or write</td></tr><tr><td><strong>MBR</strong></td><td>Memory buffer register</td><td>contains <strong>data to be written into</strong> or <strong>receives data read from</strong> memory</td></tr><tr><td><strong>I/O AR</strong></td><td>Input/output address register</td><td>specifies a <strong>particular I/O device</strong></td></tr><tr><td><strong>I/O BR</strong></td><td>Input/output buffer register</td><td>used for <strong>exchange of data</strong> between an I/O module and CPU (or memory)</td></tr></tbody></table></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 39</span></div><div class="exam-sentence mem-en"><ul><li><strong>Memory module:</strong> a set of locations with <strong>sequentially numbered addresses</strong>; each holds a <strong>binary number</strong> that can be either an <strong>instruction or data</strong>.</li><li><strong>I/O module:</strong> transfers data from <strong>external devices to CPU and memory, and vice versa</strong>. It contains <strong>internal buffers</strong> for temporarily holding these data until they can be sent on.</li></ul></div></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>A</strong>R = <strong>a</strong>ddress. <strong>B</strong>R = <strong>b</strong>uffer (data).</div>
+<p>⭐ = إضافي: السلايد كاتب اسم الـ register بس من غير وظيفته.</p>
+    </article>
+
+    <article id="slide-20" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 20</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 1: Instruction cycle (Slides 40–42)</bdi></span><span class="tag tag-memorize">حفظ + رسمة</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-20" aria-pressed="false" onclick="toggleSlideDone('slide-20', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Instruction Cycle: Fetch ثم Execute</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>أي برنامج عبارة عن تعليمات في الميموري. الـ processor بيجيب واحدة (<bdi>fetch</bdi>)، ينفذها (<bdi>execute</bdi>)، ويلف تاني.</p></div>
+<div class="diagram-frame dr-fig" data-fig="instr"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Instruction Cycle</bdi> (سلايد 41)</p><div class="fig-show"><div class="dr-pic"><img src="img/instr.png" alt="Instruction Cycle" width="511" height="119" loading="lazy"></div><button type="button" class="btn btn-secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/instr.png" alt="Same diagram with hidden labels" width="511" height="119" loading="lazy"><span class="mask" data-k="0" style="left:4.93%;top:60.45%;width:9.15%;height:18.18%">a</span><span class="mask" data-k="1" style="left:28.45%;top:52.73%;width:14.79%;height:35.91%">b</span><span class="mask" data-k="2" style="left:54.51%;top:52.73%;width:14.79%;height:35.91%">c</span><span class="mask" data-k="3" style="left:83.10%;top:60.45%;width:9.30%;height:18.18%">d</span><span class="mask" data-k="4" style="left:28.45%;top:3.64%;width:14.93%;height:15.91%">e</span><span class="mask" data-k="5" style="left:53.52%;top:3.64%;width:16.90%;height:15.91%">f</span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="START" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="Fetch Next Instruction" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="Execute Instruction" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(d)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="3" data-ans="HALT" aria-label="Blank d"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(e)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="4" data-ans="Fetch Cycle" aria-label="Blank e"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(f)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="5" data-ans="Execute Cycle" aria-label="Blank f"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="btn btn-secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="btn btn-secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="btn btn-secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slides 40–41</span></div><div class="exam-sentence mem-en"><ol><li>A <strong>program</strong> consists of a set of instructions stored in memory.</li><li>Instruction processing consists of <strong>two steps</strong>: the processor <strong>reads (fetches)</strong> instructions from memory <strong>one at a time</strong>; the processor <strong>executes</strong> each instruction.</li><li>Program execution consists of <strong>repeating</strong> the process of instruction fetch and instruction execution.</li><li>The processing required for a <strong>single instruction</strong> is called an <strong>instruction cycle</strong>.</li><li>Instruction cycle consists of <strong>fetch cycle</strong> and <strong>execute cycle</strong>.</li><li>Program execution <strong>halts</strong> only if the <strong>machine is turned off</strong>, some sort of <strong>unrecoverable error</strong> occurs, or a <strong>program instruction that halts the computer</strong> is encountered.</li></ol></div></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> Halt = <strong>O-E-I</strong>: machine <strong>o</strong>ff, unrecoverable <strong>e</strong>rror, halt <strong>i</strong>nstruction.</div>
+    </article>
+
+    <article id="slide-21" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 21</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 1: Memory hierarchy (Slides 43–45)</bdi></span><span class="tag tag-memorize">مهم جدًا للمقالي</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-21" aria-pressed="false" onclick="toggleSlideDone('slide-21', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Memory Hierarchy: القيود والعلاقات</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>عايزين ميموري كبيرة وسريعة ورخيصة، ومينفعش التلاتة مع بعض. الحل إننا نرتبها طبقات.</p></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Major constraints in memory — Slide 43</span></div><div class="exam-sentence mem-en"><ol><li><strong>Amount</strong></li><li><strong>Speed</strong></li><li><strong>Expense</strong></li></ol></div></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 43</span></div><div class="exam-sentence mem-en"><ul><li>Memory must be able to <strong>keep up with the processor</strong>.</li><li><strong>Cost</strong> of memory must be <strong>reasonable</strong> in relationship to the other components.</li></ul></div></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Memory relationships — Slide 44</span></div><div class="exam-sentence mem-en"><ol><li><strong>Faster access time</strong> = <strong>greater cost per bit</strong></li><li><strong>Greater capacity</strong> = <strong>smaller cost per bit</strong></li><li><strong>Greater capacity</strong> = <strong>slower access speed</strong></li></ol></div></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Going down the hierarchy — Slide 45</span></div><div class="exam-sentence mem-en"><ol><li><strong>decreasing</strong> cost per bit</li><li><strong>increasing</strong> capacity</li><li><strong>increasing</strong> access time</li><li><strong>decreasing</strong> frequency of access to the memory by the processor</li></ol></div></div>
+<div class="alert-box alert-trap"><span class="alert-title">⚠️ فخ:</span> <strong>Increasing access time</strong> معناها إنه <strong>أبطأ</strong>، مش أسرع.</div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> Constraints = <strong>A-S-E</strong>: <strong>A</strong>mount, <strong>S</strong>peed, <strong>E</strong>xpense. Going down = cost ↓ capacity ↑ access time ↑ frequency ↓.</div>
+    </article>
+
+    <article id="slide-22" class="slide-card">
+      <div class="slide-top"><div class="slide-meta-left"><span class="slide-badge">SLIDE 22</span><span class="tag tag-sheet"><bdi dir="ltr">Sheet 1: Cache and Main Memory (Slide 46)</bdi></span><span class="tag tag-memorize">ارسمها من دماغك</span></div>
+        <button type="button" class="done-toggle" data-slide="slide-22" aria-pressed="false" onclick="toggleSlideDone('slide-22', this)">علّمها: تمت المذاكرة</button></div>
+      <h2 class="slide-heading">Cache and Main Memory: ارسم CPU ↔ L1 ↔ L2 ↔ L3 ↔ RAM</h2>
+<div class="sub-panel"><h3 class="sub-panel-title">الفكرة</h3><p>كل ما الـ cache أقرب للـ CPU كل ما هي أسرع وأصغر. بين الـ CPU والـ cache بيتنقل <bdi>word</bdi>، وبين الـ cache والميموري بيتنقل <bdi>block</bdi> كامل.</p></div>
+<div class="diagram-frame dr-fig" data-fig="cache1"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Cache and Main Memory: (a) Single cache</bdi> (سلايد 46)</p><div class="dr-pic"><img src="img/cache1.png" alt="Cache and Main Memory: (a) Single cache" width="461" height="165" loading="lazy"></div></div>
+<div class="diagram-frame dr-fig" data-fig="cache3"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Cache and Main Memory: three-level cache</bdi> (سلايد 46) · لو السؤال: <bdi dir="ltr">Draw (CPU, all caches and RAM) interconnections</bdi>، دي الرسمة</p><div class="fig-show"><div class="dr-pic"><img src="img/cache3.png" alt="Cache and Main Memory: three-level cache" width="475" height="157" loading="lazy"></div><button type="button" class="btn btn-secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/cache3.png" alt="Same diagram with hidden labels" width="475" height="157" loading="lazy"><span class="mask" data-k="0" style="left:9.70%;top:44.83%;width:6.52%;height:12.07%">a</span><span class="mask" data-k="1" style="left:26.21%;top:41.38%;width:11.82%;height:17.93%">b</span><span class="mask" data-k="2" style="left:45.30%;top:41.38%;width:11.82%;height:17.93%">c</span><span class="mask" data-k="3" style="left:64.24%;top:41.38%;width:11.67%;height:17.93%">d</span><span class="mask" data-k="4" style="left:84.09%;top:41.38%;width:10.00%;height:17.93%">e</span><span class="mask" data-k="5" style="left:18.33%;top:66.21%;width:7.27%;height:9.31%">f</span><span class="mask" data-k="6" style="left:38.64%;top:66.21%;width:5.00%;height:9.31%">g</span><span class="mask" data-k="7" style="left:57.73%;top:70.00%;width:5.15%;height:14.48%">h</span><span class="mask" data-k="8" style="left:77.27%;top:70.34%;width:5.45%;height:10.00%">i</span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="CPU" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="Level 1 (L1) cache" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="Level 2 (L2) cache" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(d)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="3" data-ans="Level 3 (L3) cache" aria-label="Blank d"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(e)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="4" data-ans="Main Memory" aria-label="Blank e"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(f)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="5" data-ans="Fastest" aria-label="Blank f"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(g)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="6" data-ans="Fast" aria-label="Blank g"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(h)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="7" data-ans="Less fast" aria-label="Blank h"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(i)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="8" data-ans="Slow" aria-label="Blank i"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="btn btn-secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="btn btn-secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="btn btn-secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+<div class="exam-english-box"><div class="exam-box-header"><span dir="ltr">✍️ Memorize (slide wording)</span><span class="tag tag-memorize" dir="ltr">Slide 46</span></div><div class="exam-sentence mem-en"><ol><li>CPU ↔ Cache: <strong>word transfer</strong> (fast).</li><li>Cache ↔ Main memory: <strong>block transfer</strong> (slow).</li><li>CPU ↔ L1: <strong>Fastest</strong> · L1 ↔ L2: <strong>Fast</strong> · L2 ↔ L3: <strong>Less fast</strong> · L3 ↔ Main memory: <strong>Slow</strong>.</li></ol></div></div>
+<div class="memory-trick mem-en"><strong>🧠 Memory key:</strong> <strong>W</strong>ord is near the CPU, <strong>B</strong>lock is near main memory.</div>
+    </article>
+
+    <section class="review-box" aria-label="مراجعة Topic 5: أسئلة على نمط الامتحان"><div class="review-header"><h3 class="review-title">مراجعة Topic 5: أسئلة على نمط الامتحان</h3><span class="tag tag-practice">تدريب</span></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">What are the major constraints in memory?</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n1', this)">اعرض الإجابة النموذجية</button><div id="ans-n1" class="answer-panel"><div class="ltr-block mem-en"><strong>Amount, Speed, Expense.</strong></div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Draw (CPU, all caches and RAM) interconnections.</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n2', this)">اعرض الإجابة النموذجية</button><div id="ans-n2" class="answer-panel"><div class="ltr-block mem-en">CPU ↔ <strong>L1</strong> ↔ <strong>L2</strong> ↔ <strong>L3</strong> ↔ <strong>Main Memory</strong>. Speeds: Fastest, Fast, Less fast, Slow.</div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Complete: Program execution halts only if ______, ______, or ______.</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n3', this)">اعرض الإجابة النموذجية</button><div id="ans-n3" class="answer-panel"><div class="ltr-block mem-en">the <strong>machine is turned off</strong>, some sort of <strong>unrecoverable error</strong> occurs, or a <strong>program instruction that halts the computer</strong> is encountered.</div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">List the types of transfers the interconnection structure must support.</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n4', this)">اعرض الإجابة النموذجية</button><div id="ans-n4" class="answer-panel"><div class="ltr-block mem-en">1. <strong>Memory to processor</strong><br>2. <strong>Processor to memory</strong><br>3. <strong>I/O to processor</strong><br>4. <strong>Processor to I/O</strong><br>5. <strong>I/O to or from memory</strong> (using direct memory access)</div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">What do MAR, MBR, I/O AR and I/O BR do?</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n5', this)">اعرض الإجابة النموذجية</button><div id="ans-n5" class="answer-panel"><div class="ltr-block mem-en"><strong>MAR:</strong> specifies address in memory for next read or write.<br><strong>MBR:</strong> contains data to be written into or receives data read from memory.<br><strong>I/O AR:</strong> specifies a particular I/O device.<br><strong>I/O BR:</strong> used for exchange of data between an I/O module and CPU (or memory).</div></div></div><div class="qa-item"><p class="qa-question"><bdi dir="ltr">Going down the memory hierarchy, what happens to cost, capacity, access time and frequency of access?</bdi></p><button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-n6', this)">اعرض الإجابة النموذجية</button><div id="ans-n6" class="answer-panel"><div class="ltr-block mem-en"><strong>Decreasing</strong> cost per bit, <strong>increasing</strong> capacity, <strong>increasing</strong> access time, <strong>decreasing</strong> frequency of access to the memory by the processor.</div></div></div></section>
+
+<!-- SLIDE 14: FLASHCARDS + SHEET 1 TRANSPARENCY -->
+    <article id="slide-23" class="slide-card">
+      <div class="slide-top">
+        <div class="slide-meta-left">
+          <span class="slide-badge">SLIDE 23</span>
+          <span class="tag tag-memorize">مدرب الحفظ السريع</span>
+        </div>
+        <button type="button" class="done-toggle" data-slide="slide-23" aria-pressed="false" onclick="toggleSlideDone('slide-23', this)">علّمها: تمت المذاكرة</button>
+      </div>
+
+      <h2 class="slide-heading">مدرب حفظ المصطلحات (Flashcards) + خريطة تغطية Sheet 1</h2>
+      <p>قلّب الكروت دي قبل الامتحان عشان تتأكد إنك حافظ الكلمات المفتاحية بالإنجليزي السهل.</p>
+
+      <section class="flashcard-stage no-print" aria-label="بطاقات حفظ المصطلحات">
+        <div class="flash-controls">
+          <span id="flash-counter" class="dossier-meta mono-ltr">Card 1 / 20</span>
+          <span class="tag tag-memorize">اضغط "اقلب الكارت" للتسميع</span>
+        </div>
+        <div class="flashcard-face">
+          <div id="flash-term" class="flash-term">Operating System</div>
+          <div id="flash-hint" class="exam-translation">قول الجملة بالإنجليزي من دماغك قبل ما تقلب الكارت...</div>
+          <div id="flash-back" style="display:none; text-align:right; border-top:1px solid var(--outline-variant); padding-top:var(--space-sm);">
+            <p id="flash-en" class="exam-sentence" style="margin-bottom:var(--space-xs);"></p>
+            <p id="flash-ar" style="margin:0; font-weight:700;"></p>
+            <p id="flash-trick" dir="ltr" style="text-align:left; margin:var(--space-xs) 0 0; color:var(--tertiary); font-size:0.9rem;"></p>
+          </div>
+        </div>
+        <div class="flash-controls">
+          <div class="action-row">
+            <button type="button" class="btn btn-secondary" onclick="moveFlashcard(-1)">الكارت السابق</button>
+            <button type="button" class="btn btn-primary" onclick="flipFlashcard()">اقلب الكارت (اعرض الإجابة)</button>
+            <button type="button" class="btn btn-secondary" onclick="moveFlashcard(1)">الكارت التالي</button>
+          </div>
+        </div>
+      </section>
+
+      <h3 class="sub-panel-title">كل أسئلة Sheet 1 وموجودة فين هنا</h3><div class="table-scroll"><table class="en-table "><thead><tr><th>Sheet 1 topic</th><th>Doctor’s slide</th><th>Here</th></tr></thead><tbody><tr><td>Computer structure</td><td>6, 12, 14, 15</td><td>SLIDE 3</td></tr><tr><td>Complete: trap / interrupt driven</td><td>17</td><td>SLIDE 8</td></tr><tr><td>Interrupt-driven I/O cycle</td><td>20</td><td>SLIDE 9</td></tr><tr><td>I/O structure</td><td>21–22</td><td>SLIDE 10</td></tr><tr><td>Storage structure</td><td>30–33</td><td>SLIDE 13, 14</td></tr><tr><td>Interconnection structure</td><td>38</td><td>SLIDE 18</td></tr><tr><td>Top level of computer component</td><td>40 (printed 39)</td><td>SLIDE 19</td></tr><tr><td>Instruction cycle</td><td>41–42</td><td>SLIDE 20</td></tr><tr><td>Memory hierarchy</td><td>45, 46</td><td>SLIDE 21, 22</td></tr><tr><td>Processor – I/O techniques</td><td>47</td><td>SLIDE 17</td></tr></tbody></table></div>
+    </article>
+
+    <!-- SLIDE 15: MOCK EXAM -->
+    <article id="slide-24" class="slide-card">
+      <div class="slide-top">
+        <div class="slide-meta-left">
+          <span class="slide-badge">SLIDE 24</span>
+          <span class="tag tag-practice">امتحان تجريبي شامل</span>
+        </div>
+        <button type="button" class="done-toggle" data-slide="slide-24" aria-pressed="false" onclick="toggleSlideDone('slide-24', this)">علّمها: تمت المذاكرة</button>
+      </div>
+
+      <h2 class="slide-heading">اختبار نهاية الفصل: قيس مستواك قبل دخول الامتحان (أسئلة الدكتور + Sheet 1)</h2>
+
+      <div class="review-box" style="background: var(--background);">
+        <div class="qa-item">
+          <p class="qa-question">1) <bdi dir="ltr">Which of the following is NOT one of the three goals of an Operating System?</bdi></p>
+          <div class="mcq-options">
+            <button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-ex-1', 'ex_1_a')">A) Execute user programs</button>
+            <button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-ex-1', 'ex_1_b')">B) Make computer convenient to use</button>
+            <button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-ex-1', 'ex_1_c')">C) Write application programs for users</button>
+            <button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-ex-1', 'ex_1_d')">D) Use hardware efficiently</button>
+          </div>
+          <div id="fb-ex-1" class="mcq-feedback"></div>
+        </div>
+
+        <div class="qa-item">
+          <p class="qa-question">2) <bdi dir="ltr">I/O data moves from the device to the __________ of the controller, while the CPU moves data between main memory and local buffers.</bdi></p>
+          <div class="mcq-options">
+            <button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-ex-2', 'ex_2_a')">A) Interrupt vector</button>
+            <button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-ex-2', 'ex_2_b')">B) Local buffer</button>
+            <button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-ex-2', 'ex_2_c')">C) Middleware</button>
+            <button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-ex-2', 'ex_2_d')">D) Petabyte</button>
+          </div>
+          <div id="fb-ex-2" class="mcq-feedback"></div>
+        </div>
+
+        <div class="qa-item">
+          <p class="qa-question">3) <bdi dir="ltr">How many bytes are in 1 Megabyte (MB) according to computer storage binary rules?</bdi></p>
+          <div class="mcq-options">
+            <button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-ex-3', 'ex_3_a')">A) 1,024 bytes</button>
+            <button type="button" class="mcq-btn" onclick="checkMcq(this, true, 'fb-ex-3', 'ex_3_b')">B) 1,024² bytes</button>
+            <button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-ex-3', 'ex_3_c')">C) 1,024³ bytes</button>
+            <button type="button" class="mcq-btn" onclick="checkMcq(this, false, 'fb-ex-3', 'ex_3_d')">D) 1,024⁴ bytes</button>
+          </div>
+          <div id="fb-ex-3" class="mcq-feedback"></div>
+        </div>
+
+        <div class="qa-item">
+          <p class="qa-question">4) <bdi dir="ltr">Main memory can be viewed as a __________ for secondary storage.</bdi></p>
+          <button type="button" class="btn btn-secondary no-print" onclick="toggleAnswer('ans-ex-4', this)">اعرض الإجابة النموذجية</button>
+          <div id="ans-ex-4" class="answer-panel">
+            <p class="ltr-block"><strong>Answer:</strong> <strong>cache</strong></p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- SLIDE 16: MASTER CHEAT SHEET -->
+    <article id="slide-25" class="slide-card">
+      <div class="slide-top">
+        <div class="slide-meta-left">
+          <span class="slide-badge">SLIDE 25 — CHEAT SHEET</span>
+          <span class="tag tag-sheet">ورقة ليلة الامتحان</span>
+        </div>
+        <button type="button" class="done-toggle" data-slide="slide-25" aria-pressed="false" onclick="toggleSlideDone('slide-25', this)">علّمها: تمت المذاكرة</button>
+      </div>
+
+      <h2 class="slide-heading">CHEAT SHEET: ملخص كل Chapter 1 في جدول واحد للمراجعة قبل اللجنة</h2>
+
+      <div class="table-scroll">
+        <table class="en-table cheat-table"><thead><tr><th>Topic</th><th>Memorize exactly</th><th>Memory key</th><th>Trap ⚠️</th></tr></thead><tbody><tr><td><strong>Operating system</strong></td><td>A program that acts as an <strong>intermediary</strong> between a user of a computer and the computer hardware</td><td>E-C-E: Execute, Convenient, Efficient</td><td>Forgetting the word “intermediary”</td></tr><tr><td><strong>4 components</strong></td><td><strong>Hardware, Operating system, Application programs, Users</strong></td><td>Top to bottom: U-A-O-H</td><td>System programs are not application programs</td></tr><tr><td><strong>Kernel</strong></td><td>The <strong>one program running at all times</strong> on the computer</td><td>Kernel = always running</td><td>A system program is NOT part of the kernel</td></tr><tr><td><strong>Middleware</strong></td><td>Software frameworks: <strong>databases, multimedia, graphics</strong></td><td>D-M-G</td><td>It serves application developers, not end users</td></tr><tr><td><strong>Organization</strong></td><td>CPUs and device controllers connect through <strong>common bus</strong> to <strong>shared memory</strong>, competing for <strong>memory cycles</strong></td><td>Bus → shared memory</td><td>Device → local buffer; the CPU moves main memory ↔ local buffer</td></tr><tr><td><strong>Interrupt vector</strong></td><td>Contains the <strong>addresses of all the service routines</strong></td><td>Vector = addresses</td><td>It does not contain the routines themselves</td></tr><tr><td><strong>Trap / exception</strong></td><td><strong>Software-generated interrupt</strong> caused either by an <strong>error</strong> or a <strong>user request</strong></td><td>Trap = software</td><td>It does not come from a hardware device</td></tr><tr><td><strong>I/O cycle</strong></td><td>device driver initiates I/O → <strong>initiates I/O</strong> → generates interrupt signal → CPU receiving interrupt → handler processes data → <strong>CPU resumes processing of interrupted task</strong></td><td>initiate, initiate, signal, receive, handle, resume</td><td>Write the last box in full</td></tr><tr><td><strong>I/O methods</strong></td><td>Control returns <strong>only upon I/O completion</strong> / <strong>without waiting for I/O completion</strong></td><td>Wait / do not wait</td><td>Method 1: at most one request outstanding</td></tr><tr><td><strong>Units</strong></td><td>1 byte = 8 bits; KB, MB, GB, TB, PB = 1,024 to the power 1–5</td><td>K-M-G-T-P</td><td>Networking is measured in <strong>bits</strong></td></tr><tr><td><strong>Main memory</strong></td><td>Only large storage media that the <strong>CPU can access directly</strong>; <strong>volatile</strong>; DRAM</td><td>Direct + volatile</td><td>Secondary storage is nonvolatile</td></tr><tr><td><strong>Storage hierarchy</strong></td><td><strong>Speed, Cost, Volatility</strong></td><td>S-C-V</td><td>NVM is faster than HDD</td></tr><tr><td><strong>Caching</strong></td><td>Copying information into <strong>faster storage system</strong></td><td>Main memory = cache for secondary storage</td><td>—</td></tr><tr><td><strong>I/O techniques</strong></td><td><strong>Programmed I/O, Interrupt-Driven I/O, DMA</strong></td><td>P-I-D</td><td>—</td></tr><tr><td><strong>DMA</strong></td><td>Blocks from buffer storage <strong>directly to main memory without CPU intervention</strong></td><td>One interrupt per <strong>block</strong></td><td>Not one interrupt per byte</td></tr><tr><td><strong>Interconnection</strong></td><td>Memory→processor, processor→memory, I/O→processor, processor→I/O, <strong>I/O↔memory (DMA)</strong></td><td>2 pairs + DMA</td><td>There are five, not four</td></tr><tr><td><strong>Registers</strong></td><td><strong>MAR</strong> address, <strong>MBR</strong> data, <strong>I/O AR</strong> device, <strong>I/O BR</strong> I/O data</td><td>AR = address, BR = buffer</td><td>Mixing MAR with MBR</td></tr><tr><td><strong>Instruction cycle</strong></td><td><strong>Fetch cycle</strong> and <strong>execute cycle</strong></td><td>Halt = off, error, halt instruction</td><td>—</td></tr><tr><td><strong>Memory constraints</strong></td><td><strong>Amount, Speed, Expense</strong></td><td>A-S-E</td><td>Do not confuse with Speed, Cost, Volatility</td></tr><tr><td><strong>Going down the hierarchy</strong></td><td>cost per bit <strong>↓</strong>, capacity <strong>↑</strong>, access time <strong>↑</strong>, frequency of access <strong>↓</strong></td><td>↓ ↑ ↑ ↓</td><td>Higher access time = slower</td></tr><tr><td><strong>Caches</strong></td><td>CPU ↔ <strong>L1</strong> ↔ <strong>L2</strong> ↔ <strong>L3</strong> ↔ Main memory</td><td>Fastest, Fast, Less fast, Slow</td><td>Word near the CPU, block near main memory</td></tr></tbody></table>
+      </div>
+    </article>
+
+    <footer class="dossier-meta" style="text-align:center; padding-top:var(--space-md); border-top:1px solid var(--outline-variant);">
+      المصدر العلمي: سلايدات د. أشرف محروس (Operating System Concepts – 10th Edition, Silberschatz, Galvin &amp; Gagne) وملف SHEET1. — <a class="home-link" href="index.html">كل المحاضرات</a>
+    </footer>
+  </div>
+
+  <script>
+    // Keep progress between visits (outside NotebookLM there is no notebookAppApi).
+    if (!window.notebookAppApi) {
+      const KEY = 'os-lecture-1';
+      window.notebookAppApi = {
+        setAppState: async function (s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} },
+        getAppState: async function () { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+      };
+    }
+
+    // While a drawing is being solved, blur the answers written elsewhere in the same card.
+    function figHush(f, on) {
+      const card = f.closest('article, section');
+      card.querySelectorAll('.exam-english-box, .exam-en-box, .table-scroll, .table-wrap, .memory-trick, .inset, .sub-panel, .alert-box, .sim-box, .dr-fig').forEach(function (e) {
+        if (!e.contains(f)) e.classList.toggle('fig-hush', on);
+      });
+      f.classList.remove('fig-hush');
+    }
+    function figQuiz(btn, on) {
+      figHush(btn.closest('.dr-fig'), on);
+      const f = btn.closest('.dr-fig');
+      f.querySelector('.fig-show').hidden = on;
+      f.querySelector('.fig-quiz').hidden = !on;
+      if (on) {
+        f.querySelectorAll('.mask').forEach(function (m) { m.classList.remove('open'); });
+        f.querySelectorAll('input').forEach(function (i) { i.value = ''; i.className = ''; });
+        f.querySelectorAll('.fig-ans, .fig-score').forEach(function (a) { a.textContent = ''; });
+      }
+      f.scrollIntoView({ block: 'nearest' });
+    }
+    function figCheck(btn, reveal) {
+      const f = btn.closest('.dr-fig');
+      const norm = function (s) { return s.toLowerCase().replace(/[^a-z0-9]/g, ''); };
+      let ok = 0;
+      const inputs = f.querySelectorAll('.fig-inputs input');
+      inputs.forEach(function (i) {
+        const right = norm(i.value) === norm(i.dataset.ans);
+        if (right) ok++;
+        i.className = right ? 'ok' : (i.value || reveal ? 'no' : '');
+        i.closest('li').querySelector('.fig-ans').textContent = reveal && !right ? i.dataset.ans : '';
+        f.querySelectorAll('.mask[data-k="' + i.dataset.k + '"]').forEach(function (m) { m.classList.toggle('open', right || reveal); });
+      });
+      if (reveal || ok === inputs.length) figHush(f, false);
+      if (reveal) f.querySelectorAll('.mask.cover').forEach(function (m) { m.classList.add('open'); });
+      f.querySelector('.fig-score').textContent = ok + ' / ' + inputs.length + (ok === inputs.length ? ' — كله صح' : '');
+    }
+    const TOTAL_SLIDES = 25;
+
+    const ioSteps = [
+      { active: 'sim-driver', text: `<strong dir="ltr">Step 1 / 7: device driver initiates I/O</strong><br>الـ OS بيطلب العملية من الـ driver.` },
+      { active: 'sim-ctrl', text: `<strong dir="ltr">Step 2 / 7: initiates I/O</strong><br>الـ controller بدأ النقل للـ local buffer، والـ CPU مكمّل شغله.` },
+      { active: 'sim-ctrl', text: `<strong dir="ltr">Step 3 / 7: input ready, output complete, or error generates interrupt signal</strong><br>خلص (أو حصل خطأ) فبعت إشارة.` },
+      { active: 'sim-cpu', text: `<strong dir="ltr">Step 4 / 7: CPU receiving interrupt, transfers control to interrupt handler</strong><br>الـ CPU حفظ الـ registers والـ program counter وراح للـ handler.` },
+      { active: 'sim-vec', text: `<strong dir="ltr">Step 5 / 7: interrupt handler processes data, returns from interrupt</strong><br>الـ handler خلّص شغله.` },
+      { active: 'sim-cpu', text: `<strong dir="ltr">Step 6 / 7: CPU resumes processing of interrupted task</strong><br>رجع لنفس المكان اللي وقف عنده.` },
+      { active: 'sim-driver', text: `<strong dir="ltr">Step 7 / 7: back to step 1</strong><br>مستني طلب I/O جديد.` }
+    ];
+
+    const flashcardsData = [
+      { term: `Operating System`, en: `A program that acts as an intermediary between a user of a computer and the computer hardware.`, ar: `للفهم: برنامج وسيط بينك وبين الهاردوير.`, trick: `Memory key: intermediary` },
+      { term: `3 OS Goals`, en: `Execute user programs and make solving user problems easier; make the computer system convenient to use; use the computer hardware in an efficient manner.`, ar: `للفهم: شغّل، سهّل، وفّر.`, trick: `Memory key: E-C-E` },
+      { term: `Kernel`, en: `The one program running at all times on the computer.`, ar: `للفهم: القلب اللي شغال طول الوقت.`, trick: `Memory key: running at all times` },
+      { term: `Middleware`, en: `A set of software frameworks that provide additional services to application developers such as databases, multimedia, graphics.`, ar: `للفهم: خدمات جاهزة للمبرمجين.`, trick: `Memory key: databases, multimedia, graphics` },
+      { term: `Device Driver`, en: `Provides uniform interface between controller and kernel.`, ar: `للفهم: المترجم بين الجهاز والـ kernel.`, trick: `Memory key: uniform interface` },
+      { term: `Interrupt Vector`, en: `Contains the addresses of all the service routines.`, ar: `للفهم: دليل عناوين.`, trick: `Memory key: addresses` },
+      { term: `Trap / Exception`, en: `A software-generated interrupt caused either by an error or a user request.`, ar: `للفهم: مقاطعة من السوفتوير.`, trick: `Memory key: error or user request` },
+      { term: `Interrupt Handling`, en: `Preserves the state of the CPU by storing the registers and the program counter.`, ar: `للفهم: بيحفظ مكانه الأول.`, trick: `Memory key: registers + program counter` },
+      { term: `Two methods for handling I/O`, en: `Control returns to user program only upon I/O completion / without waiting for I/O completion.`, ar: `للفهم: يستنى أو يكمّل.`, trick: `Memory key: only upon / without waiting` },
+      { term: `Main Memory`, en: `Only large storage media that the CPU can access directly. Random access, typically volatile, DRAM.`, ar: `للفهم: الـ CPU بيوصلها على طول.`, trick: `Memory key: directly + volatile` },
+      { term: `Caching`, en: `Copying information into faster storage system.`, ar: `للفهم: نسخة في مكان أسرع.`, trick: `Memory key: faster storage` },
+      { term: `Networking measurements`, en: `Given in bits (because networks move data a bit at a time).`, ar: `للفهم: الشبكات بالـ bits.`, trick: `Memory key: bits, not bytes` },
+      { term: `DMA`, en: `Device controller transfers blocks of data from buffer storage directly to main memory without CPU intervention.`, ar: `للفهم: نقل من غير الـ CPU.`, trick: `Memory key: one interrupt per block` },
+      { term: `3 I/O Techniques`, en: `Programmed I/O, Interrupt-Driven I/O, Direct Memory Access (DMA).`, ar: `للفهم: تلات طرق.`, trick: `Memory key: P-I-D` },
+      { term: `Interconnection Structure`, en: `The collection of paths connecting the various modules.`, ar: `للفهم: كل الطرق بين الأجزاء.`, trick: `Memory key: collection of paths` },
+      { term: `MAR / MBR`, en: `MAR specifies address in memory for next read or write; MBR contains data to be written into or receives data read from memory.`, ar: `للفهم: عنوان / داتا.`, trick: `Memory key: A = address, B = buffer` },
+      { term: `Instruction Cycle`, en: `The processing required for a single instruction: fetch cycle and execute cycle.`, ar: `للفهم: هات ونفّذ.`, trick: `Memory key: fetch + execute` },
+      { term: `Major Constraints in Memory`, en: `Amount, Speed, Expense.`, ar: `للفهم: الكمية والسرعة والتمن.`, trick: `Memory key: A-S-E` },
+      { term: `Going Down the Memory Hierarchy`, en: `Decreasing cost per bit, increasing capacity, increasing access time, decreasing frequency of access.`, ar: `للفهم: أرخص وأكبر وأبطأ.`, trick: `Memory key: ↓ ↑ ↑ ↓` },
+      { term: `Cache Levels`, en: `CPU – L1 – L2 – L3 – Main Memory: Fastest, Fast, Less fast, Slow.`, ar: `للفهم: الأقرب أسرع.`, trick: `Memory key: word near CPU, block near memory` }
+    ];
+
+    let currentSimStep = 0;
+    let currentFlashIdx = 0;
+    let completedSlides = [];
+
+    function renderIoSim() {
+      const nodeIds = ['sim-cpu', 'sim-driver', 'sim-ctrl', 'sim-vec'];
+      nodeIds.forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('active');
+      });
+      const stepObj = ioSteps[currentSimStep];
+      if (!stepObj) return;
+      const activeEl = document.getElementById(stepObj.active);
+      if (activeEl) activeEl.classList.add('active');
+      const explainEl = document.getElementById('sim-explain');
+      if (explainEl) explainEl.innerHTML = stepObj.text;
+
+      const names = { 'sim-cpu': 'running', 'sim-driver': 'waiting', 'sim-ctrl': 'waiting', 'sim-vec': 'waiting' };
+      nodeIds.forEach(function (id) {
+        const st = document.querySelector('#' + id + ' .sim-node-state');
+        if (st) { st.textContent = id === stepObj.active ? 'step ' + (currentSimStep + 1) : names[id]; }
+      });
+    }
+
+    function stepIoSim(delta) {
+      currentSimStep = (currentSimStep + delta + ioSteps.length) % ioSteps.length;
+      renderIoSim();
+    }
+
+    function resetIoSim() {
+      currentSimStep = 0;
+      renderIoSim();
+    }
+
+    function updateUnitConverter() {
+      const valEl = document.getElementById('conv-val');
+      const unitEl = document.getElementById('conv-unit');
+      const outEl = document.getElementById('conv-output');
+      if (!valEl || !unitEl || !outEl) return;
+
+      const num = parseFloat(valEl.value);
+      if (isNaN(num) || num < 0) {
+        outEl.textContent = `أدخل رقماً صحيحاً أكبر من أو يساوي صفر.`;
+        return;
+      }
+
+      const powers = { KB: 1, MB: 2, GB: 3, TB: 4, PB: 5 };
+      const exp = powers[unitEl.value] || 1;
+      const bytes = num * Math.pow(1024, exp);
+      const bits = bytes * 8;
+      outEl.textContent = `${bytes.toLocaleString('en-US')} Bytes (${bits.toLocaleString('en-US')} bits)`;
+    }
+
+    function toggleAnswer(panelId, btn) {
+      const panel = document.getElementById(panelId);
+      if (!panel) return;
+      const willShow = !panel.classList.contains('visible');
+      panel.classList.toggle('visible', willShow);
+      if (btn) {
+        btn.textContent = willShow ? `إخفاء الإجابة` : `اعرض الإجابة النموذجية`;
+      }
+    }
+
+    function toggleAllAnswers(show) {
+      const panels = document.querySelectorAll('.answer-panel');
+      panels.forEach(function (panel) {
+        panel.classList.toggle('visible', show);
+      });
+      const btns = document.querySelectorAll('.qa-item .btn-secondary');
+      btns.forEach(function (b) {
+        if (b.textContent.indexOf('الإجابة') !== -1) {
+          b.textContent = show ? `إخفاء الإجابة` : `اعرض الإجابة النموذجية`;
+        }
+      });
+    }
+
+    const mcqMessages = {
+      t1_1_a: `غلط! System program بييجي مع الـ OS لكنه مش شغال طول الوقت ومش جزء من الـ Kernel.`,
+      t1_1_b: `صح جداً! الـ Kernel هو البرنامج الوحيد اللي شغال at all times.`,
+      t1_1_c: `غلط! Middleware دي خدمات إضافية للمطورين زي قواعد البيانات والجرافيكس.`,
+      t1_1_d: `غلط! Application program دي برامج المستخدم العادية.`,
+      t2_2_a: `غلط! الـ Local buffer ده جوه الـ Device controller ملوش دعوة بحفظ حالة الـ CPU.`,
+      t2_2_b: `ممتاز! الـ OS بيحفظ الـ Registers والـ Program Counter (PC) عشان يعرف يرجع لنفس المكان.`,
+      t2_2_c: `غلط! الـ Interrupt vector ده جدول العناوين، مش حالة الـ CPU.`,
+      t2_2_d: `غلط! الـ Hard disk للتخزين الدائم، مش لحفظ حالة المقاطعة السريعة.`,
+      t3_1_a: `غلط! سعة الهارد بتتقاس بالبايت (GB / TB).`,
+      t3_1_b: `غلط! سعة الرام بتتقاس بالبايت (GB).`,
+      t3_1_c: `عاش! الشبكات هي الاستثناء الوحيد وبتتقاس بالـ bits لأنها بتنقل البيانات بت ببت.`,
+      t3_1_d: `غلط! حجم الملفات بيتقاس بالبايت (KB / MB).`,
+      t4_1_a: `غلط! 1 interrupt per byte ده في النظام العادي مش الـ DMA.`,
+      t4_1_b: `صح جداً! الـ DMA بيعمل مقاطعة واحدة بس لكل Block كامل.`,
+      t4_1_c: `غلط! لازم مقاطعة واحدة في الآخر عشان الـ CPU يعرف إن الـ Block وصل.`,
+      t4_1_d: `غلط! مفيش حاجة اسمها مقاطعة لكل بت.`,
+      ex_1_a: `غلط! تنفيذ برامج المستخدم من الأهداف الأساسية.`,
+      ex_1_b: `غلط! راحة المستخدم Convenient من الأهداف الأساسية.`,
+      ex_1_c: `صح! كتابة تطبيقات المستخدم مش هدف الـ OS؛ الـ OS بينفذها بس.`,
+      ex_1_d: `غلط! استخدام الهاردوير بكفاءة Efficient من الأهداف الأساسية.`,
+      ex_2_a: `غلط! الـ Interrupt vector ده جدول العناوين.`,
+      ex_2_b: `ممتاز! الـ I/O بيتنقل من الجهاز إلى Local Buffer المتحكم.`,
+      ex_2_c: `غلط! البرنامج الوسيط ملوش علاقة بنقل الهاردوير.`,
+      ex_2_d: `غلط! دي وحدة قياس.`,
+      ex_3_a: `غلط! 1,024 بايت هي 1 Kilobyte (KB).`,
+      ex_3_b: `صح! 1 MB = 1,024² bytes (تذكّر الترتيب: K=1, M=2, G=3).`,
+      ex_3_c: `غلط! 1,024³ دي 1 Gigabyte (GB).`,
+      ex_3_d: `غلط! 1,024⁴ دي 1 Terabyte (TB).`
+    };
+
+    function checkMcq(btn, isCorrect, feedbackId, msgKey) {
+      if (!btn) return;
+      const parent = btn.parentElement;
+      if (parent) {
+        const siblings = parent.querySelectorAll('.mcq-btn');
+        siblings.forEach(function (s) {
+          s.classList.remove('selected-correct', 'selected-wrong');
+        });
+      }
+      btn.classList.add(isCorrect ? 'selected-correct' : 'selected-wrong');
+      const fb = document.getElementById(feedbackId);
+      if (fb) {
+        fb.textContent = mcqMessages[msgKey] || '';
+        fb.style.color = isCorrect ? 'var(--positive)' : 'var(--error)';
+      }
+    }
+
+    function renderFlashcard() {
+      const card = flashcardsData[currentFlashIdx];
+      if (!card) return;
+      const counterEl = document.getElementById('flash-counter');
+      const termEl = document.getElementById('flash-term');
+      const enEl = document.getElementById('flash-en');
+      const arEl = document.getElementById('flash-ar');
+      const trickEl = document.getElementById('flash-trick');
+      const backEl = document.getElementById('flash-back');
+      const hintEl = document.getElementById('flash-hint');
+
+      if (counterEl) counterEl.textContent = `Card ${currentFlashIdx + 1} / ${flashcardsData.length}`;
+      if (termEl) termEl.textContent = card.term;
+      if (enEl) enEl.textContent = card.en;
+      if (arEl) arEl.textContent = card.ar;
+      if (trickEl) trickEl.textContent = card.trick;
+      if (backEl) backEl.style.display = 'none';
+      if (hintEl) hintEl.style.display = 'block';
+    }
+
+    function flipFlashcard() {
+      const backEl = document.getElementById('flash-back');
+      const hintEl = document.getElementById('flash-hint');
+      if (!backEl) return;
+      const isHidden = backEl.style.display === 'none';
+      backEl.style.display = isHidden ? 'block' : 'none';
+      if (hintEl) hintEl.style.display = isHidden ? 'none' : 'block';
+    }
+
+    function moveFlashcard(delta) {
+      currentFlashIdx = (currentFlashIdx + delta + flashcardsData.length) % flashcardsData.length;
+      renderFlashcard();
+    }
+
+    function updateProgressUI() {
+      const count = completedSlides.length;
+      const pct = Math.round((count / TOTAL_SLIDES) * 100);
+      const textEl = document.getElementById('progress-text');
+      const fillEl = document.getElementById('progress-fill');
+      if (textEl) textEl.textContent = `${count} / ${TOTAL_SLIDES} Slides (${pct}%)`;
+      if (fillEl) fillEl.style.width = `${pct}%`;
+
+      const toggles = document.querySelectorAll('.done-toggle');
+      toggles.forEach(function (btn) {
+        const sid = btn.getAttribute('data-slide');
+        const isDone = completedSlides.indexOf(sid) !== -1;
+        btn.setAttribute('aria-pressed', isDone ? 'true' : 'false');
+        btn.textContent = isDone ? `✓ تمت المذاكرة` : `علّمها: تمت المذاكرة`;
+        const card = document.getElementById(sid);
+        if (card) card.classList.toggle('is-done', isDone);
+      });
+    }
+
+    async function saveStudyState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState({
+            completedSlides: completedSlides,
+            currentFlashIdx: currentFlashIdx
+          });
+        } catch (err) {
+          // Ignore persistence errors silently in standalone mode
+        }
+      }
+    }
+
+    function toggleSlideDone(slideId, btn) {
+      const idx = completedSlides.indexOf(slideId);
+      if (idx === -1) {
+        completedSlides.push(slideId);
+      } else {
+        completedSlides.splice(idx, 1);
+      }
+      updateProgressUI();
+      saveStudyState();
+    }
+
+    function resetStudyProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `اضغط تاني للتأكيد`;
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `تصفير التقدم`;
+      completedSlides = [];
+      updateProgressUI();
+      saveStudyState();
+    }
+
+    function printStudySheet() {
+      window.print();
+    }
+
+    async function initApp() {
+      renderIoSim();
+      updateUnitConverter();
+      renderFlashcard();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && Array.isArray(saved.completedSlides)) {
+            completedSlides = saved.completedSlides;
+          }
+          if (saved && typeof saved.currentFlashIdx === 'number') {
+            currentFlashIdx = saved.currentFlashIdx % flashcardsData.length;
+            renderFlashcard();
+          }
+        } catch (err) {
+          // Fallback to clean state
+        }
+      }
+
+      updateProgressUI();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

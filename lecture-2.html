@@ -1,0 +1,2637 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="handbook">
+  <title>Operating Systems — Lecture 2 | دليل المذاكرة والحفظ المبسط</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700;800&family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Handbook style tokens */
+      --background: #ffffff;
+      --surface-container-low: #f3f2f1;
+      --surface-container: #e8e7e5;
+      --surface-container-high: #dbdad9;
+
+      --on-surface: #0b0c0c;
+      --on-surface-variant: #505a5f;
+
+      --outline: #0b0c0c;
+      --outline-variant: #b1b4b6;
+
+      --primary: #162e51;
+      --on-primary: #ffffff;
+      --primary-container: #d2e2f1;
+      --on-primary-container: #0c2d4a;
+      --secondary: #4c2c92;
+      --tertiary: #1a569e;
+      --error: #d4351c;
+      --on-error: #ffffff;
+
+      --data-1: #1a569e;
+      --data-2: #c75a0a;
+      --data-3: #28a197;
+      --data-4: #4c2c92;
+      --data-context: #b1b4b6;
+
+      --font-headline: 'Noto Sans Arabic', 'Public Sans', sans-serif;
+      --font-body: 'Noto Sans Arabic', 'Public Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', 'Noto Sans Arabic', 'Public Sans', monospace;
+
+      --rounded: 0;
+      --rounded-lg: 0;
+      --rounded-full: 0;
+
+      --top-index-rule: 6px solid var(--primary);
+      --inset-rule: 5px solid var(--tertiary);
+      --inset-rule-error: 5px solid var(--error);
+      --inset-rule-positive: 5px solid var(--positive);
+      --inset-rule-warning: 5px solid var(--warning);
+      --button-ground: 0 2px 0 #091526;
+      --button-ground-secondary: 0 2px 0 #858686;
+      --focus-yellow: #ffdd00;
+      --focus-ring: 3px solid var(--focus-yellow);
+      --focus-bar: inset 0 0 0 2px var(--on-surface);
+      --focus-underline: 0 -2px var(--focus-yellow), 0 4px var(--on-surface);
+
+      /* 2. Shared semantic & scale tokens */
+      --positive: #00703c;
+      --positive-container: #e6f4ea;
+      --on-positive-container: #004d29;
+      --warning: #8a5300;
+      --warning-container: #fff7e6;
+      --on-warning-container: #5c3700;
+      --error-container: #fdecea;
+      --on-error-container: #8a1f0e;
+
+      --focus: var(--primary);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.125rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.2vw, 2rem);
+      --subhead-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1.03125rem, 0.98rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      letter-spacing: 0;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1060px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings (Handbook treatment 4) */
+    button:focus-visible, input:focus-visible, summary:focus-visible, select:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+    }
+    a:focus-visible {
+      outline: none;
+      background: var(--focus-yellow);
+      color: var(--on-surface);
+      text-decoration: none;
+      box-shadow: var(--focus-underline);
+    }
+
+    /* Links */
+    a {
+      color: var(--tertiary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+    }
+    a:hover {
+      text-decoration-thickness: 3px;
+    }
+
+    /* Buttons (Handbook treatment 3) */
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      font-weight: 700;
+      font-size: 0.9375rem;
+      line-height: 1.2;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 0;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      box-shadow: var(--button-ground);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .button:hover {
+      background: var(--tertiary);
+    }
+    .button--secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--button-ground-secondary);
+      border: 1px solid var(--outline-variant);
+    }
+    .button--secondary:hover {
+      background: var(--surface-container);
+    }
+    .button:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Masthead / Header */
+    .masthead {
+      border-top: var(--top-index-rule);
+      padding-top: var(--space-lg);
+      border-bottom: 2px solid var(--outline);
+      padding-bottom: var(--space-lg);
+    }
+
+    .index-header {
+      border-top: var(--top-index-rule);
+      border-bottom: 1px solid var(--on-surface);
+      padding: var(--space-sm) 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+    }
+
+    .ltr-tag {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: var(--font-label);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .doc-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.15;
+      margin: var(--space-md) 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    .doc-lead {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-lg) 0;
+      max-width: 72ch;
+    }
+
+    /* Control & Progress Bar */
+    .study-toolbar {
+      background: var(--surface-container-low);
+      border-right: var(--inset-rule);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .progress-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-lg);
+      align-items: center;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .stat-label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Quick Jump Index */
+    .toc-strip {
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      background: var(--background);
+    }
+    .toc-title {
+      font-size: var(--label-size);
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0 0 var(--space-sm) 0;
+    }
+    .toc-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .toc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+    .toc-link:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      text-decoration: none;
+    }
+
+    /* Paper Slide Sheet */
+    .slide-sheet {
+      border-top: var(--top-index-rule);
+      border-bottom: 1px solid var(--outline-variant);
+      padding: var(--space-md) 0 var(--space-xl) 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .slide-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--on-surface);
+      padding-bottom: var(--space-sm);
+    }
+
+    .slide-meta-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 28px;
+      padding: 0 var(--space-xs);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-weight: 800;
+      font-size: 0.8125rem;
+      direction: ltr;
+    }
+
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.1875rem var(--space-sm);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+    .status-tag--understand {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .status-tag--memorize {
+      background: var(--warning-container);
+      color: var(--on-warning-container);
+      border: 1px solid var(--warning);
+    }
+    .status-tag--practice {
+      background: var(--positive-container);
+      color: var(--on-positive-container);
+      border: 1px solid var(--positive);
+    }
+
+    .mastery-checks {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--on-surface);
+    }
+    .check-label input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .slide-heading {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 800;
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .slide-sub-en {
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--tertiary);
+      direction: ltr;
+      text-align: right;
+      margin: 0;
+    }
+
+    /* Two-column / Adaptive Grids inside Slide */
+    .slide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Inset Panels (Handbook treatment 2 - RTL right border) */
+    .inset {
+      border-right: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .inset--positive {
+      border-right: var(--inset-rule-positive);
+      background: var(--positive-container);
+      color: var(--on-surface);
+    }
+    .inset--warning {
+      border-right: var(--inset-rule-warning);
+      background: var(--warning-container);
+      color: var(--on-surface);
+    }
+    .inset--error {
+      border-right: var(--inset-rule-error);
+      background: var(--error-container);
+      color: var(--on-surface);
+    }
+
+    .inset-title {
+      font-weight: 800;
+      font-size: 1rem;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .inset--error .inset-title { color: var(--on-error-container); }
+    .inset--warning .inset-title { color: var(--on-warning-container); }
+    .inset--positive .inset-title { color: var(--on-positive-container); }
+
+    /* Easy Exam English Box */
+    .exam-en-box {
+      border: 2px solid var(--primary);
+      background: var(--background);
+      padding: var(--space-md) var(--space-lg);
+      direction: ltr;
+      text-align: left;
+    }
+    .exam-en-header {
+      font-size: var(--label-size);
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-xs);
+      margin-bottom: var(--space-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .exam-en-box ul, .exam-en-box p {
+      margin: 0;
+      padding-left: var(--space-md);
+      font-family: 'Public Sans', sans-serif;
+      font-size: 1rem;
+      line-height: 1.55;
+      color: var(--on-surface);
+    }
+    .exam-en-box li + li {
+      margin-top: var(--space-xs);
+    }
+
+    /* Law / Rule Box */
+    .rule-box {
+      border: 2px solid var(--outline);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+    }
+    .rule-equation {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-left: 5px solid var(--primary);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 1.25rem;
+      font-weight: 700;
+      direction: ltr;
+      text-align: left;
+      margin: var(--space-sm) 0 var(--space-md) 0;
+    }
+
+    /* Ruled Tables (Handbook spec: no vertical lines, no zebra, grey hairline under row) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 0.96875rem;
+    }
+    th, td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    th {
+      font-weight: 800;
+      color: var(--on-surface);
+      border-bottom: 2px solid var(--on-surface);
+      background: var(--surface-container-low);
+    }
+    td.ltr-cell, th.ltr-cell {
+      direction: ltr;
+      text-align: left;
+      font-family: 'Public Sans', sans-serif;
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* SVG Diagram Frames */
+    .diagram-frame {
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      padding: var(--space-md);
+    }
+    .diagram-caption {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 700;
+      margin: 0 0 var(--space-sm) 0;
+    }
+    .diagram-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Callouts grid */
+    .callouts-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    /* Interactive Stepper Box */
+    .stepper-panel {
+      border: 2px solid var(--primary);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .stepper-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .stepper-stage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .stage-box {
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+    .stage-box.is-active {
+      border: 2px solid var(--primary);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .stage-box.is-trap {
+      border: 2px solid var(--error);
+      background: var(--error-container);
+      color: var(--on-error-container);
+    }
+    .stage-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 800;
+    }
+    .stepper-readout {
+      background: var(--background);
+      border-right: var(--inset-rule);
+      padding: var(--space-sm) var(--space-md);
+      font-weight: 600;
+    }
+
+    /* Topic Review & Quiz Section */
+    .review-block {
+      background: var(--surface-container-low);
+      border-top: 4px solid var(--tertiary);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .review-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-sm);
+    }
+    .review-title {
+      font-size: var(--subhead-size);
+      font-weight: 800;
+      margin: 0;
+      color: var(--primary);
+    }
+
+    details.model-answer {
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+    }
+    details.model-answer summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--tertiary);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+    .answer-body {
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+      margin-top: var(--space-xs);
+    }
+
+    .quiz-card {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .quiz-q {
+      font-weight: 700;
+      margin: 0;
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .quiz-opt-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      text-align: left;
+      direction: ltr;
+      font-family: 'Public Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      cursor: pointer;
+    }
+    .quiz-opt-btn:hover {
+      background: var(--surface-container);
+    }
+    .quiz-opt-btn.is-correct {
+      background: var(--positive-container);
+      border: 2px solid var(--positive);
+      color: var(--on-positive-container);
+    }
+    .quiz-opt-btn.is-wrong {
+      background: var(--error-container);
+      border: 2px solid var(--error);
+      color: var(--on-error-container);
+    }
+    .quiz-feedback {
+      font-size: 0.9375rem;
+      padding: var(--space-sm) var(--space-md);
+      border-right: var(--inset-rule);
+      background: var(--surface-container-low);
+      display: none;
+    }
+    .quiz-feedback.is-visible {
+      display: block;
+    }
+
+    /* Footer */
+    .source-footer {
+      border-top: 2px solid var(--outline);
+      padding: var(--space-lg) 0 var(--space-2xl) 0;
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+    }
+
+    /* Mobile breakpoint */
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .study-toolbar {
+        padding: var(--space-md);
+      }
+      .slide-heading {
+        font-size: 1.375rem;
+      }
+    }
+
+    /* Print Paper Style */
+    @media print {
+      body {
+        background: var(--background);
+        font-size: 11pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .page-grid {
+        max-width: 100%;
+        padding: 0;
+        gap: var(--space-lg);
+      }
+      .slide-sheet {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        border-top-width: 4px;
+      }
+      .review-block {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      a {
+        text-decoration: none;
+        color: var(--on-surface);
+      }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* ---- additions: English memorisation + fill-in diagrams ---- */
+    svg { direction: ltr; }
+    .mem-en { direction: ltr; text-align: left; }
+    .mem-en ol, .mem-en ul { margin: 0; padding-left: 1.35rem; padding-right: 0; }
+    .mem-en li + li { margin-top: 0.3rem; }
+    .en-table { direction: ltr; }
+    .en-table th, .en-table td { text-align: left; }
+    .home-link { font-weight: 700; color: inherit; }
+
+    .dr-fig { align-content: start; }
+    .dr-pic { position: relative; direction: ltr; width: 100%; max-width: 620px; margin: 0 auto; background: #fff; }
+    .dr-pic img { display: block; width: 100%; height: auto; }
+    .mask { position: absolute; display: flex; align-items: center; justify-content: center; background: #fff3c4; border: 1.5px solid #b42318; color: #b42318; font: 800 0.8rem/1 sans-serif; overflow: visible; }
+    .mask.open { display: none; }
+    .fig-show, .fig-quiz { display: grid; gap: 0.6rem; }
+    .fig-quiz[hidden], .fig-show[hidden] { display: none; }
+    .fig-show > button { justify-self: center; }
+    .fig-hush { filter: blur(7px); pointer-events: none; user-select: none; }
+    .fig-q { direction: ltr; text-align: left; margin: 0; }
+    .fig-inputs { list-style: none; direction: ltr; text-align: left; padding: 0; margin: 0; display: grid; gap: 0.4rem 1rem; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); }
+    .fig-inputs label { display: flex; align-items: center; gap: 0.4rem; }
+    .fig-l { font-weight: 800; color: #b42318; }
+    .fig-inputs input { flex: 1; min-width: 0; min-height: 40px; padding: 0.3rem 0.5rem; border: 1.5px solid var(--outline); border-radius: 4px; background: #fff; color: #17181a; font: inherit; }
+    .fig-inputs input.ok { border-color: #2b6e52; background: #e6f2ec; }
+    .fig-inputs input.no { border-color: #b42318; background: #fbeae8; }
+    .fig-ans { display: block; font-weight: 700; color: #2b6e52; padding-left: 1.8rem; font-size: 0.92rem; }
+    .fig-score { margin: 0; font-weight: 800; }
+    .fig-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div class="index-header">
+        <span>الشرح بالعامية المصرية — الحفظ بالإنجليزي بكلمات السلايد</span>
+        <span class="ltr-tag">OPERATING SYSTEMS · LECTURE 2 &amp; SHEET 2</span>
+      </div>
+      <h1 class="doc-title">دليل الفهم والحفظ السريع: Operating Systems — Lecture 2</h1>
+      <p class="doc-lead">
+        مصمم على هيئة ورق مذاكرة منظم (Paper Style): كل فكرة في Slide مستقلة بعنوان جملة مفيدة، مع رسومات توضيحية، والحفظ كله بالإنجليزي وبنفس كلمات سلايد الدكتور، وتغطية كاملة لأسئلة <bdi dir="ltr">SHEET 2</bdi>.
+      </p>
+
+      <!-- Toolbar & Progress Tracker -->
+      <div class="study-toolbar no-print">
+        <div class="progress-stats">
+          <div class="stat-item">
+            <span class="stat-label">تقدم المذاكرة (Slides)</span>
+            <span class="stat-value tabular" id="progress-slides">0 / 24</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">نتيجة اختبار الفهم (MCQs)</span>
+            <span class="stat-value tabular" id="progress-quiz">0 / 23</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">حالة الحفظ</span>
+            <span class="stat-value tabular" id="progress-mem">0 / 24</span>
+          </div>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="button" onclick="window.print()">طباعة / حفظ PDF ورقي</button>
+          <button type="button" class="button button--secondary" id="toggle-answers-btn" onclick="toggleAllAnswers()">إظهار كل الإجابات النموذجية</button>
+          <button type="button" class="button button--secondary" id="reset-progress-btn" onclick="resetProgress(this)">تصفير التقدم</button>
+        </div>
+      </div>
+
+      <!-- Quick Navigation Strip -->
+      <nav class="toc-strip no-print" aria-label="فهرس المحاضرة">
+        <p class="toc-title">انتقال سريع للأجزاء (كل المحتوى موجود في الصفحة بالترتيب):</p>
+        <div class="toc-links"><a class="toc-link" href="#slide-00">تحتاج تعرف الأول</a><a class="toc-link" href="#slide-01">01–03 OS Operations</a><a class="toc-link" href="#slide-04">04–06 Dual-Mode · Protection · Data Structures</a><a class="toc-link" href="#slide-07">07–10 Process · Memory · Files</a><a class="toc-link" href="#slide-11">11–14 I/O · Storage · Virtualization</a><a class="toc-link" href="#slide-15">15–19 SMP · Multicore · NUMA · Clusters</a><a class="toc-link" href="#slide-20">20–22 Environments · Open Source</a><a class="toc-link" href="#slide-23">23 CHEAT SHEET</a></div>
+      </nav>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- SLIDE 00: PREREQUISITES -->
+    <!-- ============================================================ -->
+    <section class="slide-sheet" id="slide-00">
+      <div class="slide-top-bar">
+        <div class="slide-meta-left">
+          <span class="step-badge">00</span>
+          <span class="status-tag status-tag--understand">افهم الفكرة أولاً</span>
+          <span class="ltr-tag">PREREQUISITES</span>
+        </div>
+        <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="00" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="00" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
+      </div>
+
+      <h2 class="slide-heading">تحتاج تعرف الأول: 5 أساسيات من الصفر قبل ما تبدأ Lecture 2</h2>
+      <p class="slide-sub-en">Before we start: 5 basic building blocks in simple English</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المفهوم (Term)</th>
+              <th>معناه ببساطة (من الصفر)</th>
+              <th>تشبيه من حياتنا</th>
+              <th>جملة إنجليزي سهلة جداً</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Operating System (OS)</strong></td>
+              <td>البرنامج الكبير اللي بيدير الكمبيوتر، ويوصّل بينك وبين القطع (Hardware).</td>
+              <td>مدير المطعم اللي بينسّق بين الزباين والمطبخ.</td>
+              <td class="ltr-cell">OS manages hardware and helps users run programs.</td>
+            </tr>
+            <tr>
+              <td><strong>Kernel</strong></td>
+              <td>الجزء الأساسي والأهم جوه الـ OS؛ شغال طول الوقت وبيتحكم في كل حاجة.</td>
+              <td>قلب الإنسان: لو وقف، الجسم كله يقف.</td>
+              <td class="ltr-cell">The kernel is the core program always running in OS.</td>
+            </tr>
+            <tr>
+              <td><strong>CPU vs Memory (RAM)</strong></td>
+              <td>الـ <strong>CPU</strong> هو المخ اللي بينفذ الأوامر، والـ <strong>Memory</strong> هي الترابيزة اللي بيتحط عليها الشغل الحالي.</td>
+              <td>العامل (CPU) والترابيزة اللي قدامه (RAM).</td>
+              <td class="ltr-cell">CPU runs code, and Memory holds running programs.</td>
+            </tr>
+            <tr>
+              <td><strong>I/O Devices</strong></td>
+              <td>أجهزة الإدخال والإخراج (كيبورد، ماوس، شاشة، هارد ديسك، برنتر) — أبطأ بكتير من الـ CPU.</td>
+              <td>الورق والطباعة اللي بتاخد وقت على ما تخلص.</td>
+              <td class="ltr-cell">I/O devices like disk and keyboard are slower than CPU.</td>
+            </tr>
+            <tr>
+              <td><strong>Source Code vs Binary</strong></td>
+              <td>الـ <strong>Source Code</strong> هو الكود المكتوب بالإنجليزي (مفهوم للبشر)، والـ <strong>Binary</strong> هو ملف <bdi dir="ltr">0</bdi> و <bdi dir="ltr">1</bdi> مقفول للكمبيوتر بس.</td>
+              <td>وصفة الأكل المكتوبة (Source) vs الأكلة الجاهزة المعلبة (Binary).</td>
+              <td class="ltr-cell">Source code can be read and edited; binary cannot.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TOPIC 1: OS OPERATIONS, MULTIPROGRAMMING & MULTITASKING -->
+    <!-- ============================================================ -->
+
+    <!-- SLIDE 01 -->
+    <section class="slide-sheet" id="slide-01">
+      <div class="slide-top-bar">
+        <div class="slide-meta-left">
+          <span class="step-badge">01</span>
+          <span class="status-tag status-tag--memorize">احفظ الكلمات المفتاحية + افهم</span>
+          <span class="ltr-tag">TOPIC 1 · OS OPERATIONS (SLIDE 2)</span>
+        </div>
+        <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="01" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="01" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
+      </div>
+
+      <h2 class="slide-heading">نظام التشغيل يبدأ بالـ Bootstrap ثم يحمل الـ Kernel وينتظر الـ Interrupts</h2>
+      <p class="slide-sub-en">Operating-System Operations: Bootstrap, Daemons, and Hardware vs Software Interrupts</p>
+
+      <div class="diagram-frame">
+        <p class="diagram-caption">تسلسل تشغيل الكمبيوتر (Flowchart): من ضغطة زر الباور حتى عمل الـ Kernel</p>
+        <svg viewBox="0 0 860 190" role="img" aria-label="Flowchart of OS boot and interrupts">
+          <rect x="10" y="55" width="165" height="75" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="92" y="84" text-anchor="middle" font-size="14" font-weight="800" fill="var(--on-surface)">1. Bootstrap Program</text>
+          <text x="92" y="106" text-anchor="middle" font-size="12" fill="var(--on-surface-variant)">Simple code to start</text>
+          <text x="92" y="122" text-anchor="middle" font-size="12" fill="var(--on-surface-variant)">&amp; load the kernel</text>
+
+          <line x1="175" y1="92" x2="215" y2="92" stroke="var(--on-surface)" stroke-width="2"/>
+          <polygon points="215,87 225,92 215,97" fill="var(--on-surface)"/>
+
+          <rect x="225" y="55" width="185" height="75" fill="var(--primary)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="317" y="84" text-anchor="middle" font-size="14" font-weight="800" fill="var(--on-primary)">2. Kernel Loads</text>
+          <text x="317" y="106" text-anchor="middle" font-size="12" fill="var(--primary-container)">Starts System Daemons</text>
+          <text x="317" y="122" text-anchor="middle" font-size="12" fill="var(--primary-container)">(outside kernel services)</text>
+
+          <line x1="410" y1="92" x2="450" y2="92" stroke="var(--on-surface)" stroke-width="2"/>
+          <polygon points="450,87 460,92 450,97" fill="var(--on-surface)"/>
+
+          <rect x="460" y="55" width="150" height="75" fill="var(--surface-container-low)" stroke="var(--on-surface)" stroke-width="2"/>
+          <text x="535" y="84" text-anchor="middle" font-size="14" font-weight="800" fill="var(--on-surface)">3. Interrupt Driven</text>
+          <text x="535" y="106" text-anchor="middle" font-size="12" fill="var(--on-surface-variant)">Kernel waits for</text>
+          <text x="535" y="122" text-anchor="middle" font-size="12" fill="var(--on-surface-variant)">events (signals)</text>
+
+          <line x1="610" y1="75" x2="650" y2="48" stroke="var(--tertiary)" stroke-width="2"/>
+          <polygon points="647,44 658,43 652,53" fill="var(--tertiary)"/>
+          <line x1="610" y1="110" x2="650" y2="138" stroke="var(--data-2)" stroke-width="2"/>
+          <polygon points="652,133 658,143 647,142" fill="var(--data-2)"/>
+
+          <rect x="658" y="12" width="192" height="66" fill="var(--background)" stroke="var(--tertiary)" stroke-width="2"/>
+          <text x="754" y="34" text-anchor="middle" font-size="13" font-weight="800" fill="var(--tertiary)">Hardware Interrupt</text>
+          <text x="754" y="53" text-anchor="middle" font-size="12" fill="var(--on-surface)">Signal from a device</text>
+          <text x="754" y="69" text-anchor="middle" font-size="11" fill="var(--on-surface-variant)">(Keyboard, Disk, Mouse)</text>
+
+          <rect x="658" y="104" width="192" height="76" fill="var(--warning-container)" stroke="var(--data-2)" stroke-width="2"/>
+          <text x="754" y="125" text-anchor="middle" font-size="13" font-weight="800" fill="var(--warning)">Software Interrupt (Trap)</text>
+          <text x="754" y="144" text-anchor="middle" font-size="11.5" fill="var(--on-surface)">1. Error (division by zero)</text>
+          <text x="754" y="160" text-anchor="middle" font-size="11.5" fill="var(--on-surface)">2. System Call (OS request)</text>
+          <text x="754" y="175" text-anchor="middle" font-size="11" fill="var(--on-surface-variant)">3. Infinite loop / bad access</text>
+        </svg>
+      </div>
+
+      <div class="slide-grid">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المصطلح</th>
+                <th>الشرح البسيط (بالعامية)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Bootstrap Program</strong></td>
+                <td>كود صغير وبسيط أول ما الجهاز يفتح، مهمته يجهز السيستم ويحمل الـ <strong>Kernel</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong>System Daemons</strong></td>
+                <td>خدمات شغالة في الخلفية <strong>خارج الـ Kernel</strong> (بتشتغل أول ما الـ Kernel يتحمل).</td>
+              </tr>
+              <tr>
+                <td><strong>Hardware Interrupt</strong></td>
+                <td>مقاطعة جاية من جهاز هاردوير (زي ضغطة كيبورد أو هارد خلّص قراية).</td>
+              </tr>
+              <tr>
+                <td><strong>Software Interrupt (Exception / Trap)</strong></td>
+                <td>مقاطعة من البرنامج نفسه، وليها 3 أسباب: غلطة برمجية (<bdi dir="ltr">division by zero</bdi>)، أو طلب خدمة من الأوبريتنج سيستم (<strong>System Call</strong>)، أو مشكلة زي <strong>Infinite loop</strong> أو برنامج بيحاول يعدّل على برنامج تاني أو على الـ OS.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callouts-stack">
+          <div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 2</span></div><ol><li><strong>Bootstrap program</strong> – simple code to <strong>initialize the system, load the kernel</strong>.</li><li>Starts <strong>system daemons</strong> (services provided <strong>outside of the kernel</strong>).</li><li>Kernel <strong>interrupt driven</strong> (hardware and software).</li><li><strong>Hardware interrupt</strong> by one of the devices.</li><li><strong>Software interrupt</strong> (exception or trap): <strong>software error</strong> (e.g., division by zero); <strong>request for operating system service – system call</strong>; other process problems include <strong>infinite loop</strong>, processes modifying each other or the operating system.</li></ol></div>
+
+          <div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>B-D-I</strong>: <strong>B</strong>ootstrap → <strong>D</strong>aemons → <strong>I</strong>nterrupts.</p></div>
+
+          <div class="inset inset--error">
+            <p class="inset-title">⚠️ فخ شائع في الامتحان</p>
+            <p style="margin:0;">
+              الدكتور ممكن يكتبلك في الاختياري: <bdi dir="ltr">System call is a hardware interrupt</bdi> &larr; <strong>غلط!</strong> الـ System Call نوع من الـ <strong>Software interrupt (Trap / Exception)</strong>. وكمان الـ System Daemons مكانها <strong>outside of the kernel</strong> مش inside.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 02 -->
+    <section class="slide-sheet" id="slide-02">
+      <div class="slide-top-bar">
+        <div class="slide-meta-left">
+          <span class="step-badge">02</span>
+          <span class="status-tag status-tag--memorize">احفظ + افهم</span>
+          <span class="ltr-tag">TOPIC 1 · MULTIPROGRAMMING (SLIDES 3, 5 · SHEET2 Q1)</span>
+        </div>
+        <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="02" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="02" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
+      </div>
+
+      <h2 class="slide-heading">الـ Multiprogramming (Batch) يمنع توقف الـ CPU وقت انتظار الـ I/O</h2>
+      <p class="slide-sub-en">Multiprogramming organizes jobs in memory so CPU always has one to execute</p>
+
+      <div class="slide-grid">
+        <div>
+          <div class="inset">
+            <p class="inset-title">ليه اخترعنا الـ Multiprogramming؟ (المشكلة والحل)</p>
+            <ul style="margin:0; padding-right:1.25rem;">
+              <li><strong>المشكلة:</strong> المستخدم الواحد (<bdi dir="ltr">Single user</bdi>) مش بيقدر يشغّل الـ CPU والـ I/O devices طول الوقت؛ لو البرنامج استنى الهارد أو البرنتر، الـ CPU بيفضل قاعد فاضي (<bdi dir="ltr">Idle</bdi>).</li>
+              <li><strong>الحل:</strong> نحط مجموعة برامج (<strong>Subset of total jobs</strong>) مع بعض في الـ <strong>Memory</strong>.</li>
+              <li>نختار برنامج واحد يتنفذ عن طريق <strong>Job Scheduling</strong> (سؤال Sheet 2!).</li>
+              <li>أول ما البرنامج ده يحتاج يستنى <strong>I/O</strong>، الأوبريتنج سيستم يسيبه وينقل الـ CPU فوراً لبرنامج تاني جاهز.</li>
+            </ul>
+          </div>
+
+          <div class="exam-en-box mem-en" style="margin-top: var(--space-md);"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 3 · SHEET 2 Q1</span></div><ol><li>Single user cannot always keep CPU and I/O devices busy.</li><li>Multiprogramming <strong>organizes jobs (code and data) so CPU always has one to execute</strong>.</li><li>A <strong>subset of total jobs</strong> in system is kept in memory.</li><li>One job selected and run via <strong>job scheduling</strong>.</li><li>When job has to <strong>wait</strong> (for I/O for example), OS <strong>switches</strong> to another job.</li></ol></div>
+        </div>
+
+        <div class="diagram-frame dr-fig" data-fig="layout"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Memory Layout for Multiprogrammed System</bdi> (سلايد 5) · الـ operating system عند max والـ process 4 جنب 0</p><div class="dr-pic"><img src="img/layout.png" alt="Memory Layout for Multiprogrammed System" width="209" height="297" loading="lazy"></div></div>
+      </div>
+
+      <div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>Subset in memory → job scheduling → wait for I/O → switch.</strong></p></div>
+    </section>
+
+    <!-- SLIDE 03 -->
+    <section class="slide-sheet" id="slide-03">
+      <div class="slide-top-bar">
+        <div class="slide-meta-left">
+          <span class="step-badge">03</span>
+          <span class="status-tag status-tag--practice">احفظ الشروط + اتدرب</span>
+          <span class="ltr-tag">TOPIC 1 · MULTITASKING / TIMESHARING (SLIDE 4 &amp; SHEET2 Q2)</span>
+        </div>
+        <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="03" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="03" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
+      </div>
+
+      <h2 class="slide-heading">الـ Multitasking (Timesharing) يبدل المهام بسرعة &lt; 1 ثانية للتفاعل المباشر</h2>
+      <p class="slide-sub-en">Interactive computing: fast CPU switching, process, CPU scheduling, swapping &amp; virtual memory</p>
+
+      <!-- Rule Box (The only numerical constraint in Lec 2) -->
+      <div class="rule-box">
+        <p class="inset-title" style="margin:0;">شرط التفاعل المباشر (Interactive Computing Rule)</p>
+        <div class="rule-equation">Response Time &lt; 1 second</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Symbol (الرمز)</th>
+                <th>Meaning (المعنى)</th>
+                <th>Unit (الوحدة)</th>
+                <th>متى يُستخدم؟</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="ltr-cell"><strong>Response Time</strong></td>
+                <td>الوقت من لحظة ما تدوس أمر لحد ما الجهاز يرد عليك في الـ Multitasking.</td>
+                <td class="ltr-cell"><strong>second (sec)</strong></td>
+                <td>شرط أساسي عشان المستخدم يحس إن الجهاز بيتفاعل معاه فوراً (<bdi dir="ltr">Interactive computing</bdi>).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin: var(--space-sm) 0 0 0; font-size:0.9375rem;">
+          <bdi dir="ltr"><strong>Memory key:</strong> Interactive → <strong>response time &lt; 1 second</strong>.</bdi></p>
+      </div>
+
+      <!-- Comparison Table: Multiprogramming vs Multitasking -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>وجه المقارنة</th>
+              <th>Multiprogramming (Batch System)</th>
+              <th>Multitasking (Timesharing)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>إمتى الـ CPU يبدل؟</strong></td>
+              <td>لما المهمة الحالية تقف تستنى <strong>I/O</strong> بس.</td>
+              <td>بيبدّل بسرعة عالية جداً (<bdi dir="ltr">so frequently</bdi>) حتى لو مفيش I/O.</td>
+            </tr>
+            <tr>
+              <td><strong>التفاعل مع المستخدم</strong></td>
+              <td>مفيش تفاعل مباشر (<bdi dir="ltr">Non-interactive / Batch</bdi>).</td>
+              <td>تفاعل مباشر مع كل برنامج شغال (<strong>Interactive computing</strong>).</td>
+            </tr>
+            <tr>
+              <td><strong>المميزات والعيوب</strong></td>
+              <td><strong>ميزة:</strong> بيمنع كسل الـ CPU. <strong>عيب:</strong> المستخدم ما يقدرش يتفاعل مع البرنامج وهو شغال.</td>
+              <td><strong>ميزة:</strong> استجابة فورية (&lt; 1 sec). <strong>عيب:</strong> بيحتاج تعقيد أكبر (CPU scheduling, Swapping, Virtual memory).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Interactive Stepper A -->
+      <div class="stepper-panel no-print" id="stepper-cpu">
+        <div class="stepper-controls">
+          <button type="button" class="button" onclick="stepCpuDemo(1)">الخطوة التالية (Next Step)</button>
+          <button type="button" class="button button--secondary" onclick="stepCpuDemo(-1)">تراجع</button>
+          <span style="font-weight:700;" id="cpu-step-label">خطوة 1 من 4</span>
+        </div>
+        <div class="stepper-stage-grid">
+          <div class="stage-box is-active" id="cpu-s1">
+            <div class="stage-num">STEP 01</div>
+            <strong>Job 1 Running</strong>
+            <div style="font-size:0.875rem;">الـ CPU بينفذ Job 1</div>
+          </div>
+          <div class="stage-box" id="cpu-s2">
+            <div class="stage-num">STEP 02</div>
+            <strong>Wait for I/O</strong>
+            <div style="font-size:0.875rem;">Job 1 احتاج هارد/طابعة</div>
+          </div>
+          <div class="stage-box" id="cpu-s3">
+            <div class="stage-num">STEP 03</div>
+            <strong>Multiprogramming Switch</strong>
+            <div style="font-size:0.875rem;">Job scheduling ينقل لـ Job 2</div>
+          </div>
+          <div class="stage-box" id="cpu-s4">
+            <div class="stage-num">STEP 04</div>
+            <strong>Multitasking Switch</strong>
+            <div style="font-size:0.875rem;">تبديل سريع &lt; 1 sec للتفاعل</div>
+          </div>
+        </div>
+        <div class="stepper-readout" id="cpu-readout">
+          في البداية: الـ CPU شغال على Job 1 داخل الذاكرة. اضغط "الخطوة التالية" لتتبع التبديل.
+        </div>
+      </div>
+
+      <!-- Exact Sheet 2 Q2 breakdown -->
+      <div class="slide-grid">
+        <div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 4 · SHEET 2 Q2</span></div><ol><li>A logical extension of Batch systems – the CPU <strong>switches jobs so frequently</strong> that users can <strong>interact</strong> with each job while it is running, creating <strong>interactive computing</strong>.</li><li><strong>Response time</strong> should be <strong>&lt; 1 second</strong>.</li><li>Each user has at least one program executing in memory → <strong>process</strong>.</li><li>If several jobs ready to run at the same time → <strong>CPU scheduling</strong>.</li><li>If processes don’t fit in memory, <strong>swapping</strong> moves them in and out to run.</li><li><strong>Virtual memory</strong> allows execution of processes <strong>not completely in memory</strong>.</li></ol></div>
+
+        <div class="callouts-stack">
+          <div class="inset inset--error">
+            <p class="inset-title">⚠️ فخ شائع جداً في الامتحان (Job vs CPU Scheduling)</p>
+            <p style="margin:0;">
+              خلي بالك من الفرق ده في أسئلة أكمل (Complete):<br>
+              • في <strong>Multiprogramming</strong>: <bdi dir="ltr">One job selected and run via <strong>job scheduling</strong></bdi>.<br>
+              • في <strong>Multitasking</strong>: <bdi dir="ltr">Several jobs ready at the same time &rarr; <strong>CPU scheduling</strong></bdi>.<br>
+              وكمان فرق بين <strong>Swapping</strong> (تحريك البروسس كلها جوه وبره الرامات) و <strong>Virtual Memory</strong> (تشغيل بروسس مش كلها موجودة في الرامات).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOPIC 1 REVIEW & QUIZ -->
+    <section class="review-block" id="quiz-topic-1">
+      <div class="review-header">
+        <h3 class="review-title">مراجعة وأسئلة متوقعة — Topic 1 (OS Operations, Multiprogramming, Multitasking)</h3>
+        <span class="status-tag status-tag--practice">اتدرب وحل بنفسك</span>
+      </div>
+
+      <div class="slide-grid">
+        <div>
+          <p style="font-weight:800; margin:0 0 var(--space-sm) 0;">أسئلة من Sheet 2 (مقالي + أكمل):</p>
+          <details class="model-answer">
+            <summary>س1 (Sheet 2 Q1): Complete: One job selected and run via ________.</summary>
+            <div class="answer-body ltr-cell">
+              <strong>Model Answer:</strong> <strong>job scheduling</strong> (Slide 3 — Multiprogramming).
+            </div>
+          </details>
+          <details class="model-answer" style="margin-top:var(--space-xs);">
+            <summary>س2 (Sheet 2 Q2): Mention 3 needs for interactive computing (Multitasking).</summary>
+            <div class="answer-body ltr-cell">
+              <strong>Model Answer:</strong><br>
+              a. Response time should be <strong>&lt; 1 second</strong>.<br>
+              b. Each user has at least one executing program in memory (<strong>process</strong>).<br>
+              c. <strong>CPU scheduling</strong> if several jobs are ready to run at the same time (plus <strong>swapping</strong> and <strong>virtual memory</strong> if processes don't fit in memory).
+            </div>
+          </details>
+          <details class="model-answer" style="margin-top:var(--space-xs);">
+            <summary>س3 (متوقع مقالي): What is a software interrupt (trap)? Give 2 examples.</summary>
+            <div class="answer-body ltr-cell">
+              <strong>Model Answer:</strong> A software interrupt (exception or trap) is a signal caused by software, such as a software error (<strong>division by zero</strong>) or a request for OS service (<strong>system call</strong>).
+            </div>
+          </details>
+        </div>
+
+        <div class="no-print" style="display:flex; flex-direction:column; gap:var(--space-sm);">
+          <p style="font-weight:800; margin:0;">اختبار فهم سريع (Topic 1):</p>
+
+          <div class="quiz-card" data-q="q1">
+            <p class="quiz-q" dir="ltr">1. Which code initializes the system and loads the kernel at startup?</p>
+            <div class="quiz-options">
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q1', 0, 1)">System daemon</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q1', 1, 1)">Bootstrap program</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q1', 2, 1)">Virtual memory</button>
+            </div>
+            <div class="quiz-feedback" id="fb-q1"></div>
+          </div>
+
+          <div class="quiz-card" data-q="q2">
+            <p class="quiz-q" dir="ltr">2. In Multitasking, response time should be:</p>
+            <div class="quiz-options">
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q2', 0, 0)">&lt; 1 second</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q2', 1, 0)">&gt; 10 seconds</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q2', 2, 0)">Exactly 5 seconds</button>
+            </div>
+            <div class="quiz-feedback" id="fb-q2"></div>
+          </div>
+
+          <div class="quiz-card" data-q="q3">
+            <p class="quiz-q" dir="ltr">3. Which mechanism allows executing processes that are NOT completely in memory?</p>
+            <div class="quiz-options">
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q3', 0, 2)">Job scheduling</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q3', 1, 2)">System daemon</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q3', 2, 2)">Virtual memory</button>
+            </div>
+            <div class="quiz-feedback" id="fb-q3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- TOPIC 2: DUAL-MODE OPERATION & PROTECTION -->
+    <!-- ============================================================ -->
+
+    <!-- SLIDE 04 -->
+    <section class="slide-sheet" id="slide-04">
+      <div class="slide-top-bar">
+        <div class="slide-meta-left">
+          <span class="step-badge">04</span>
+          <span class="status-tag status-tag--memorize">فهم عميق + حفظ حرفي</span>
+          <span class="ltr-tag">TOPIC 2 · DUAL-MODE OPERATION (SLIDES 6–7 · SHEET2 Q3, Q4)</span>
+        </div>
+        <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="04" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="04" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
+      </div>
+
+      <h2 class="slide-heading">الـ Dual-Mode Operation يحمي النظام بفصل User Mode عن Kernel Mode</h2>
+      <p class="slide-sub-en">Mode bit provided by hardware, privileged instructions, and system call transitions</p>
+
+      <div class="slide-grid">
+        <div class="diagram-frame dr-fig" data-fig="mode"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Transition from User to Kernel Mode</bdi> (سلايد 7)</p><div class="fig-show"><div class="dr-pic"><img src="img/mode.png" alt="Transition from User to Kernel Mode" width="569" height="178" loading="lazy"></div><button type="button" class="button button--secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/mode.png" alt="Same diagram with hidden labels" width="569" height="178" loading="lazy"><span class="mask" data-k="0" style="left:5.32%;top:26.67%;width:22.66%;height:9.70%">a</span><span class="mask" data-k="1" style="left:33.04%;top:26.67%;width:16.71%;height:9.70%">b</span><span class="mask" data-k="2" style="left:36.96%;top:53.94%;width:12.53%;height:15.76%">c</span><span class="mask" data-k="3" style="left:44.94%;top:75.76%;width:18.86%;height:10.61%">d</span><span class="mask" data-k="4" style="left:60.63%;top:53.94%;width:12.53%;height:15.76%">e</span><span class="mask" data-k="5" style="left:59.11%;top:26.67%;width:22.66%;height:9.70%">f</span><span class="mask" data-k="6" style="left:85.06%;top:15.15%;width:13.92%;height:17.58%">g</span><span class="mask" data-k="7" style="left:85.06%;top:65.45%;width:13.92%;height:16.97%">h</span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="user process executing" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="calls system call" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="trap, mode bit = 0" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(d)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="3" data-ans="execute system call" aria-label="Blank d"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(e)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="4" data-ans="return, mode bit = 1" aria-label="Blank e"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(f)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="5" data-ans="return from system call" aria-label="Blank f"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(g)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="6" data-ans="user mode (mode bit = 1)" aria-label="Blank g"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(h)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="7" data-ans="kernel mode (mode bit = 0)" aria-label="Blank h"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="button button--secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="button button--secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="button button--secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+
+        <div class="callouts-stack">
+          <div class="inset">
+            <p class="inset-title">شرح النقطتين الأساسيتين (Sheet 2 Q3 &amp; Q4):</p>
+            <ul style="margin:0; padding-right:1.25rem;">
+              <li><strong>ليه محتاجين Dual-Mode؟</strong> عشان الأوبريتنج سيستم يحمي نفسه ويحمي باقي مكونات النظام من البرامج الغلطانة أو الخبيثة.</li>
+              <li><strong>مين اللي بيوفر الـ Mode bit؟</strong> الـ <strong>Hardware</strong>! عشان يفرّق إمتى بننفذ كود يوزر (<bdi dir="ltr">mode bit is "user"</bdi>) وإمتى بننفذ كود كيرنل (<bdi dir="ltr">mode bit is "kernel"</bdi>).</li>
+              <li><strong>يعني إيه Privileged Instructions (Q3)؟</strong> أوامر خطيرة وحساسة لو أي برنامج عادي شغلها هيبوظ السيستم؛ عشان كده الهاردوير بيمنعها في User Mode ويسمح بتشغيلها في <strong>Kernel Mode فقط</strong>.</li>
+              <li><strong>إزاي بنضمن إن اليوزر ما يغيرش الـ Mode bit بإيده؟ (Q4)</strong> اليوزر ما يقدرش يغيّره! الطريقة الوحيدة هي <strong>System Call</strong> يقلب الوضع لـ Kernel، ولما يخلص يرجع <strong>Return from call</strong> يصفّر الوضع تاني لـ User.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Stepper B: Dual Mode -->
+      <div class="stepper-panel no-print" id="stepper-mode">
+        <div class="stepper-controls">
+          <button type="button" class="button" onclick="stepModeDemo('next')">الخطوة التالية (Normal Call)</button>
+          <button type="button" class="button button--secondary" onclick="stepModeDemo('hack')">جرب تنفيذ أمر محظور في User Mode!</button>
+          <button type="button" class="button button--secondary" onclick="stepModeDemo('reset')">إعادة ضبط</button>
+          <span style="font-weight:700;">Mode Bit الحالي: <bdi dir="ltr" id="mode-bit-badge" style="color:var(--tertiary);">"user"</bdi></span>
+        </div>
+        <div class="stepper-stage-grid">
+          <div class="stage-box is-active" id="mode-s1">
+            <div class="stage-num">1. USER MODE</div>
+            <strong>Mode = "user"</strong>
+            <div style="font-size:0.875rem;">برنامج عادي شغال</div>
+          </div>
+          <div class="stage-box" id="mode-s2">
+            <div class="stage-num">2. SYSTEM CALL</div>
+            <strong>Trap to OS</strong>
+            <div style="font-size:0.875rem;">طلب خدمة من الـ OS</div>
+          </div>
+          <div class="stage-box" id="mode-s3">
+            <div class="stage-num">3. KERNEL MODE</div>
+            <strong>Mode = "kernel"</strong>
+            <div style="font-size:0.875rem;">تنفيذ الأمر الحساس بأمان</div>
+          </div>
+          <div class="stage-box" id="mode-s4">
+            <div class="stage-num">4. RETURN</div>
+            <strong>Reset to "user"</strong>
+            <div style="font-size:0.875rem;">رجوع لبرنامج اليوزر</div>
+          </div>
+        </div>
+        <div class="stepper-readout" id="mode-readout">
+          الوضع الافتراضي: برنامج المستخدم شغال والـ mode bit = "user". جرب الضغط على "الخطوة التالية" أو جرب تنفيذ أمر محظور!
+        </div>
+      </div>
+
+      <div class="slide-grid">
+        <div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDES 6–7 · SHEET 2 Q3, Q4</span></div><ol><li>Dual-mode operation allows OS to <strong>protect itself and other system components</strong>: <strong>user mode</strong> and <strong>kernel mode</strong>.</li><li><strong>Mode bit</strong> provided by <strong>hardware</strong>. Provides ability to distinguish when system is running user code or kernel code.</li><li>When a user is running → mode bit is “user” (<strong>1</strong>). When kernel code is executing → mode bit is “kernel” (<strong>0</strong>).</li><li><strong>System call</strong> changes mode to kernel, <strong>return from call</strong> resets it to user.</li><li>Some instructions designated as <strong>privileged</strong>, only executable in <strong>kernel mode</strong>.</li><li>⭐ Kernel mode is also called <strong>supervisor mode</strong>.</li></ol></div>
+
+        <div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>System call → kernel (0). Return → user (1).</strong> Hardware provides the mode bit.</p></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 05 -->
+    <section class="slide-sheet" id="slide-05">
+      <div class="slide-top-bar">
+        <div class="slide-meta-left">
+          <span class="step-badge">05</span>
+          <span class="status-tag status-tag--memorize">احفظ تعريفات Sheet 2</span>
+          <span class="ltr-tag">TOPIC 2 · PROTECTION AND SECURITY (SLIDES 20–21 · SHEET2 Q12)</span>
+        </div>
+        <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="05" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="05" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
+      </div>
+
+      <h2 class="slide-heading">Protection and Security: الـ User ID والـ Group ID والـ Privilege Escalation</h2>
+      <p class="slide-sub-en">Protection identifiers, Privilege Escalation, Emulation (Sheet 2 Q12) </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المفهوم (Sheet 2 Q12)</th>
+              <th>الشرح البسيط من الصفر</th>
+              <th>Memorize exactly (Sheet 2)</th>
+              <th>Memory key</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>User IDs (Security IDs)</strong></td>
+              <td>بطاقة هوية كل مستخدم على الجهاز (اسم + رقم مميز لكل شخص).</td>
+              <td class="ltr-cell">User identities (user IDs, security IDs) include <strong>name and associated number, one per user</strong>.</td>
+              <td><strong>User = one per user</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Group ID</strong></td>
+              <td>مجموعة مستخدمين ليهم نفس الصلاحيات، بتتربط بكل Process وكل File.</td>
+              <td class="ltr-cell">Group identifier (group ID) allows <strong>set of users</strong> to be defined and controls managed, then also associated with <strong>each process, file</strong>.</td>
+              <td><strong>Group = set of users</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Privilege Escalation</strong></td>
+              <td>رفع صلاحية المستخدم مؤقتاً لهوية أقوى (زي "Run as Administrator").</td>
+              <td class="ltr-cell">Privilege escalation allows user to change to <strong>effective ID with more rights</strong>.</td>
+              <td><strong>Escalation = more rights</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Emulation</strong></td>
+              <td>تشغيل برامج معمولة لمعالج مختلف تماماً عن معالج جهازك الحالي.</td>
+              <td class="ltr-cell">Emulation used when <strong>source CPU type different from target type</strong> (i.e. PowerPC to Intel x86).</td>
+              <td><strong>Emulation = different CPU type</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 20</span></div><ul><li><strong>Protection</strong> – any mechanism for <strong>controlling access of processes or users to resources</strong> defined by the OS.</li><li><strong>Security</strong> – <strong>defense of the system against internal and external attacks</strong>: denial-of-service, worms, viruses, identity theft, theft of service.</li><li>User ID then associated with all files, processes of that user to <strong>determine access control</strong>.</li></ul></div>
+    </section>
+
+    <section class="slide-sheet" id="slide-06">
+      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">06</span><span class="status-tag status-tag--memorize">مهم جدًا — احفظ وارسم</span><span class="ltr-tag">TOPIC 2 · KERNEL DATA STRUCTURES (SLIDES 8–10 · SHEET2 Q5)</span></div>
+        <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="06" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="06" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div></div>
+      <h2 class="slide-heading">Kernel Data Structures: الـ kernel بيرتب بياناته إزاي</h2>
+      <p class="slide-sub-en">Linked lists, binary search tree, hash map, bitmap</p>
+      <div style="display:grid; gap:var(--space-md);">
+<div class="inset"><p class="inset-title">الفكرة</p><p style="margin:0;">الـ kernel محتاج يخزن قوايم (processes، ملفات، ...) ويوصلها بسرعة، فبيستخدم نفس هياكل البيانات اللي في البرمجة العادية.</p><p style="margin:0;"><strong>Singly:</strong> كل عنصر بيشاور على اللي بعده. <strong>Doubly:</strong> على اللي بعده واللي قبله. <strong>Circular:</strong> الأخير بيرجع للأول.</p><p style="margin:0;"><strong>Hash:</strong> بتدخّل الـ key في الـ function، تطلعلك مكان الـ value على طول.</p></div>
+<div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>What are the kernel data structures?</span></div><ol><li><strong>Singly linked list</strong></li><li><strong>Doubly linked list</strong></li><li><strong>Circular linked list</strong></li><li><strong>Binary search tree</strong>: left &lt;= right. Search performance is <strong>O(n)</strong>. <strong>Balanced binary search tree</strong> is <strong>O(lg n)</strong>.</li><li><strong>Hash function</strong> can create a <strong>hash map</strong>.</li><li><strong>Bitmap</strong> – string of <strong>n binary digits</strong> representing the <strong>status of n items</strong>.</li></ol></div>
+<div class="diagram-frame dr-fig" data-fig="lists"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Kernel Data Structures: linked lists</bdi> (سلايد 8)</p><div class="fig-show"><div class="dr-pic"><img src="img/lists.png" alt="Kernel Data Structures: linked lists" width="601" height="361" loading="lazy"></div><button type="button" class="button button--secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/lists.png" alt="Same diagram with hidden labels" width="601" height="361" loading="lazy"><span class="mask" data-k="0" style="left:6.35%;top:0.15%;width:24.79%;height:6.74%">a</span><span class="mask" data-k="1" style="left:6.35%;top:32.49%;width:25.87%;height:6.44%">b</span><span class="mask" data-k="2" style="left:6.35%;top:64.67%;width:27.19%;height:6.59%">c</span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="Singly linked list" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="Doubly linked list" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="Circular linked list" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="button button--secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="button button--secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="button button--secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+<div class="diagram-frame dr-fig" data-fig="bst"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Binary search tree</bdi> (سلايد 9)</p><div class="dr-pic"><img src="img/bst.png" alt="Binary search tree" width="252" height="184" loading="lazy"></div></div>
+<div class="diagram-frame dr-fig" data-fig="hash"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Hash map</bdi> (سلايد 10) · لو السؤال: <bdi dir="ltr">Kernel structure based on Hash</bdi>، دي الرسمة</p><div class="fig-show"><div class="dr-pic"><img src="img/hash.png" alt="Hash map" width="418" height="167" loading="lazy"></div><button type="button" class="button button--secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/hash.png" alt="Same diagram with hidden labels" width="418" height="167" loading="lazy"><span class="mask" data-k="0" style="left:33.10%;top:2.58%;width:30.52%;height:11.94%">a</span><span class="mask" data-k="1" style="left:80.86%;top:42.90%;width:16.72%;height:11.94%">b</span><span class="mask" data-k="2" style="left:42.93%;top:82.58%;width:10.86%;height:11.61%">c</span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="hash_function(key)" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="hash map" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="value" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="button button--secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="button button--secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="button button--secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+<div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 10</span></div><ul><li>Linux data structures defined in <strong>include</strong> files <strong>&lt;linux/list.h&gt;</strong>, <strong>&lt;linux/kfifo.h&gt;</strong>, <strong>&lt;linux/rbtree.h&gt;</strong></li></ul></div>
+<div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>3 lists + tree + hash + bitmap.</strong> hash_function(key) → hash map → value.</p></div>
+      </div>
+    </section>
+
+
+    <!-- TOPIC 2 REVIEW & QUIZ -->
+    <section class="review-block" id="quiz-topic-2">
+      <div class="review-header">
+        <h3 class="review-title">مراجعة وأسئلة متوقعة — Topic 2 (Dual-Mode, Protection IDs, Emulation)</h3>
+        <span class="status-tag status-tag--practice">اتدرب وحل بنفسك</span>
+      </div>
+
+      <div class="slide-grid">
+        <div>
+          <p style="font-weight:800; margin:0 0 var(--space-sm) 0;">أسئلة من Sheet 2 (Q3, Q4, Q12):</p>
+          <details class="model-answer">
+            <summary>س1 (Sheet 2 Q3): What does it mean "instructions designated as privileged"?</summary>
+            <div class="answer-body ltr-cell">
+              <strong>Model Answer:</strong> They are special instructions that can harm the system, so hardware allows them to execute <strong>only in kernel mode</strong> (not in user mode).
+            </div>
+          </details>
+          <details class="model-answer" style="margin-top:var(--space-xs);">
+            <summary>س2 (Sheet 2 Q4): Explain the transition from user to kernel mode.</summary>
+            <div class="answer-body ltr-cell">
+              <strong>Model Answer:</strong> When user code runs, the mode bit is "user". A <strong>system call</strong> changes the mode bit to "kernel" to execute OS code, and the <strong>return from call</strong> resets it back to "user".
+            </div>
+          </details>
+          <details class="model-answer" style="margin-top:var(--space-xs);">
+            <summary>س3 (Sheet 2 Q12): Complete: (a) ______ allows user to change to effective ID with more rights. (b) ______ is used when source CPU type is different from target type.</summary>
+            <div class="answer-body ltr-cell">
+              <strong>Model Answer:</strong> (a) <strong>Privilege escalation</strong> &nbsp;|&nbsp; (b) <strong>Emulation</strong> (e.g., PowerPC to Intel x86).
+            </div>
+          </details>
+        </div>
+
+        <div class="no-print" style="display:flex; flex-direction:column; gap:var(--space-sm);">
+          <p style="font-weight:800; margin:0;">اختبار فهم سريع (Topic 2):</p>
+
+          <div class="quiz-card" data-q="q4">
+            <p class="quiz-q" dir="ltr">4. Who provides the "mode bit" to distinguish user code from kernel code?</p>
+            <div class="quiz-options">
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q4', 0, 1)">User application</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q4', 1, 1)">Hardware</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q4', 2, 1)">System daemon</button>
+            </div>
+            <div class="quiz-feedback" id="fb-q4"></div>
+          </div>
+
+          <div class="quiz-card" data-q="q5">
+            <p class="quiz-q" dir="ltr">5. What resets the mode bit back to "user" after a system call finishes?</p>
+            <div class="quiz-options">
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q5', 0, 0)">Return from call</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q5', 1, 0)">Bootstrap program</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q5', 2, 0)">Emulation</button>
+            </div>
+            <div class="quiz-feedback" id="fb-q5"></div>
+          </div>
+
+          <div class="quiz-card" data-q="q6">
+            <p class="quiz-q" dir="ltr">6. Running PowerPC software on an Intel x86 CPU uses:</p>
+            <div class="quiz-options">
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q6', 0, 2)">Privilege escalation</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q6', 1, 2)">Spooling</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q6', 2, 2)">Emulation</button>
+            </div>
+            <div class="quiz-feedback" id="fb-q6"></div>
+          </div>
+        </div>
+      </div>
+    <div class="slide-grid" style="margin-top:var(--space-md);"><div style="display:grid; gap:var(--space-xs); align-content:start;"><details class="model-answer"><summary dir="ltr" style="text-align:left;">What are the kernel data structures?</summary><div class="answer-body ltr-cell">Singly linked list, doubly linked list, circular linked list, <strong>binary search tree</strong>, <strong>hash map</strong>, <strong>bitmap</strong>.</div></details><details class="model-answer"><summary dir="ltr" style="text-align:left;">Draw the kernel structure based on Hash.</summary><div class="answer-body ltr-cell"><strong>hash_function(key)</strong> → slot in the <strong>hash map</strong> (0, 1, … n) → <strong>value</strong>.</div></details></div><div class="no-print" style="display:flex; flex-direction:column; gap:var(--space-sm);"><div class="quiz-card" data-q="q16"><p class="quiz-q" dir="ltr">16. The search performance of a balanced binary search tree is:</p><div class="quiz-options"><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q16', 0, 1)">O(n)</button><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q16', 1, 1)">O(lg n)</button><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q16', 2, 1)">O(1)</button></div><div class="quiz-feedback" id="fb-q16"></div></div><div class="quiz-card" data-q="q17"><p class="quiz-q" dir="ltr">17. A string of n binary digits representing the status of n items is a:</p><div class="quiz-options"><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q17', 0, 0)">Bitmap</button><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q17', 1, 0)">Hash map</button><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q17', 2, 0)">Linked list</button></div><div class="quiz-feedback" id="fb-q17"></div></div></div></div></section>
+
+    <!-- ============================================================ -->
+    <!-- TOPIC 3: PROCESS & MEMORY MANAGEMENT -->
+    <!-- ============================================================ -->
+
+    <!-- SLIDE 06 -->
+    <section class="slide-sheet" id="slide-07">
+      <div class="slide-top-bar">
+        <div class="slide-meta-left">
+          <span class="step-badge">07</span>
+          <span class="status-tag status-tag--memorize">احفظ المقارنة + أكمل</span>
+          <span class="ltr-tag">TOPIC 3 · PROCESS CONCEPT (SLIDE 11 · SHEET2 Q6)</span>
+        </div>
+        <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="07" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="07" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
+      </div>
+
+      <h2 class="slide-heading">الـ Process كيان نشط له Program Counter، عكس الـ Program الساكن</h2>
+      <p class="slide-sub-en">Program (passive entity) vs Process (active entity), Program Counter, and CPU Multiplexing</p>
+
+      <div class="slide-grid">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>وجه المقارنة</th>
+                <th>Program</th>
+                <th>Process</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>التعريف</strong></td>
+                <td>مجرد ملف كود مخزن على الهارد ديسك مش شغال.</td>
+                <td>برنامج <strong>في حالة تنفيذ</strong> (<bdi dir="ltr">Program in execution</bdi>).</td>
+              </tr>
+              <tr>
+                <td><strong>النوع </strong></td>
+                <td><strong>Passive entity</strong> (كيان ساكن/خامل).</td>
+                <td><strong>Active entity</strong> (كيان نشط/شغال).</td>
+              </tr>
+              <tr>
+                <td><strong>Program Counter (PC)</strong></td>
+                <td>مفيش (لسه ما بدأش تنفيذ).</td>
+                <td><strong>Single-threaded:</strong> له <strong>1 PC</strong>. <br><strong>Multi-threaded:</strong> له <strong>1 PC لكل Thread</strong>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="diagram-frame">
+          <p class="diagram-caption">الفرق بين Single-Threaded و Multi-Threaded Process</p>
+          <svg viewBox="0 0 420 185" role="img" aria-label="Program vs Single-threaded and Multi-threaded Process">
+            <rect x="10" y="20" width="115" height="145" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="2"/>
+            <text x="67" y="48" text-anchor="middle" font-size="13" font-weight="800" fill="var(--on-surface-variant)">Program</text>
+            <text x="67" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="var(--on-surface)">Passive Entity</text>
+            <text x="67" y="95" text-anchor="middle" font-size="11" fill="var(--on-surface-variant)">File on disk</text>
+            <text x="67" y="113" text-anchor="middle" font-size="11" fill="var(--on-surface-variant)">No PC</text>
+
+            <rect x="145" y="20" width="125" height="145" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+            <text x="207" y="46" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--primary)">Single-Threaded</text>
+            <text x="207" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--on-primary-container)">Active Entity</text>
+            <rect x="165" y="84" width="85" height="32" fill="var(--primary)"/>
+            <text x="207" y="105" text-anchor="middle" font-size="12" font-weight="700" fill="var(--on-primary)">1 PC</text>
+            <text x="207" y="138" text-anchor="middle" font-size="11" fill="var(--on-surface)">Sequential execution</text>
+
+            <rect x="285" y="20" width="125" height="145" fill="var(--positive-container)" stroke="var(--positive)" stroke-width="2"/>
+            <text x="347" y="46" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--on-positive-container)">Multi-Threaded</text>
+            <text x="347" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--on-positive-container)">Active Entity</text>
+            <rect x="298" y="82" width="46" height="28" fill="var(--positive)"/>
+            <text x="321" y="100" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-primary)">PC 1</text>
+            <rect x="351" y="82" width="46" height="28" fill="var(--positive)"/>
+            <text x="374" y="100" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-primary)">PC 2</text>
+            <text x="347" y="138" text-anchor="middle" font-size="11" fill="var(--on-surface)">One PC per thread</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="slide-grid">
+        <div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 11 · SHEET 2 Q6</span></div><ol><li>A <strong>process</strong> is a <strong>program in execution</strong>. It is a <strong>unit of work</strong> within the system.</li><li>Program is a <strong>passive entity</strong>; process is an <strong>active entity</strong>.</li><li>Process needs <strong>resources</strong> to accomplish its task: CPU, memory, I/O, files, initialization data.</li><li>Process termination requires <strong>reclaim of any reusable resources</strong>.</li><li><strong>Single-threaded</strong> process has <strong>one program counter</strong> specifying location of next instruction to execute.</li><li><strong>Multi-threaded</strong> process has <strong>one program counter per thread</strong>.</li><li>Concurrency by <strong>multiplexing the CPUs</strong> among the processes / threads.</li></ol></div>
+
+        <div class="callouts-stack">
+          <div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>P</strong>rogram = <strong>P</strong>assive. Pro<strong>cess</strong> = a<strong>c</strong>tive, with a program counter.</p></div>
+          <div class="inset inset--error">
+            <p class="inset-title">⚠️ فخ شائع</p>
+            <p style="margin:0;">
+              لو قالك <bdi dir="ltr">Multi-threaded process has one program counter</bdi> &larr; <strong>غلط!</strong> ليها <strong>one program counter PER THREAD</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 07 -->
+    <section class="slide-sheet" id="slide-08">
+      <div class="slide-top-bar">
+        <div class="slide-meta-left">
+          <span class="step-badge">08</span>
+          <span class="status-tag status-tag--memorize">مقالي مهم (5 نقاط)</span>
+          <span class="ltr-tag">TOPIC 3 · PROCESS MANAGEMENT ACTIVITIES (SLIDE 12 &amp; SHEET2 Q7)</span>
+        </div>
+        <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="08" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="08" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
+      </div>
+
+      <h2 class="slide-heading">نظام التشغيل يدير العمليات عبر 5 أنشطة أساسية (Process Management)</h2>
+      <p class="slide-sub-en">The 5 OS activities in connection with process management (Sheet 2 Q7)</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Memorize exactly (slide)</th>
+              <th>المعنى بالعامية</th>
+              <th>Memory key: C-S-S-C-D</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="tabular"><strong>1</strong></td>
+              <td class="ltr-cell"><strong>Creating and deleting</strong> both user and system processes</td>
+              <td>فتح وقفل البرامج (سواء بتاعة اليوزر أو بتاعة السيستم).</td>
+              <td><strong>C</strong>reate / Delete</td>
+            </tr>
+            <tr>
+              <td class="tabular"><strong>2</strong></td>
+              <td class="ltr-cell"><strong>Suspending and resuming</strong> processes</td>
+              <td>توقيف البرنامج مؤقتاً (Pause) وبعدين نكمّل تشغيله.</td>
+              <td><strong>S</strong>uspend / Resume</td>
+            </tr>
+            <tr>
+              <td class="tabular"><strong>3</strong></td>
+              <td class="ltr-cell">Providing mechanisms for <strong>process synchronization</strong></td>
+              <td>تنظيم الدور بين العمليات عشان ما يبوظوش شغل بعض.</td>
+              <td><strong>S</strong>ynchronization</td>
+            </tr>
+            <tr>
+              <td class="tabular"><strong>4</strong></td>
+              <td class="ltr-cell">Providing mechanisms for <strong>process communication</strong></td>
+              <td>توصيل الرسائل والبيانات بين العمليات وبعضها.</td>
+              <td><strong>C</strong>ommunication</td>
+            </tr>
+            <tr>
+              <td class="tabular"><strong>5</strong></td>
+              <td class="ltr-cell">Providing mechanisms for <strong>deadlock handling</strong></td>
+              <td>حل مشكلة "التقفيلة" لما برنامجين مستنيين بعض ومحدش شغال.</td>
+              <td><strong>D</strong>eadlock handling</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>C-S-S-C-D</strong>: <strong>C</strong>reate/delete → <strong>S</strong>uspend/resume → <strong>S</strong>ynchronization → <strong>C</strong>ommunication → <strong>D</strong>eadlock handling.</p></div>
+    </section>
+
+    <!-- SLIDE 08 -->
+    <section class="slide-sheet" id="slide-09">
+      <div class="slide-top-bar">
+        <div class="slide-meta-left">
+          <span class="step-badge">09</span>
+          <span class="status-tag status-tag--memorize">افهم + احفظ شروط التنفيذ</span>
+          <span class="ltr-tag">TOPIC 3 · MEMORY MANAGEMENT (SLIDE 13 · SHEET2 Q8)</span>
+        </div>
+        <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="09" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="09" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
+      </div>
+
+      <h2 class="slide-heading">إدارة الذاكرة (Memory Management) تحدد ماذا يبقى في RAM ومتى لتحسين السرعة</h2>
+      <p class="slide-sub-en">Requirements for executing a program, Memory Management goal and its 3 activities</p>
+
+      <div class="slide-grid">
+        <div class="inset">
+          <p class="inset-title">شرطين عشان أي برنامج يشتغل + هدف الـ Memory Management:</p>
+          <ul style="margin:0; padding-right:1.25rem;">
+            <li>لازم كل أو جزء من <strong>Instructions</strong> (الأوامر) يكون في الذاكرة.</li>
+            <li>لازم كل أو جزء من <strong>Data</strong> (البيانات) اللي البرنامج محتاجها يكون في الذاكرة.</li>
+            <li>الـ <strong>Memory Management</strong> بيقرر <strong>إيه اللي يكون في الذاكرة وإمتى (What is in memory and when)</strong>، عشان يزود استغلال الـ CPU (<bdi dir="ltr">optimizing CPU utilization</bdi>) ويسرّع استجابة الجهاز للمستخدم.</li>
+            <li>عنده <strong>3 أنشطة</strong>: يتابع مين مستخدم إيه، يقرر مين يدخل ومين يخرج، ويحجز ويفضّي المساحة.</li>
+            <li>في الأنظمة الموزعة (<bdi dir="ltr">Distributed environment</bdi>) الموضوع أصعب لأن ممكن يكون فيه <strong>عدة نسخ من نفس المعلومة</strong> (<bdi dir="ltr">several copies of a datum</bdi>) وده بيزود أهمية الـ <strong>Cache</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="callouts-stack">
+          <div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 13 · SHEET 2 Q8</span></div><ol><li>To execute a program all (or part) of the <strong>instructions</strong> must be in memory.</li><li>All (or part) of the <strong>data</strong> that is needed by the program must be in memory.</li><li>Memory management determines <strong>what is in memory and when</strong>, optimizing <strong>CPU utilization</strong> and computer response to users.</li><li><strong>Activity 1:</strong> Keeping track of <strong>which parts of memory are currently being used and by whom</strong>.</li><li><strong>Activity 2:</strong> Deciding <strong>which processes (or parts thereof) and data to move into and out of memory</strong>.</li><li><strong>Activity 3:</strong> <strong>Allocating and deallocating</strong> memory space as needed.</li></ol></div>
+
+          <div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>Track → Decide → Allocate</strong> (used by whom → move in and out → allocate/deallocate).</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide-sheet" id="slide-10">
+      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">10</span><span class="status-tag status-tag--memorize">احفظ القايمتين</span><span class="ltr-tag">TOPIC 3 · FILE &amp; MASS-STORAGE MANAGEMENT (SLIDES 14–15 · SHEET2 Q9, Q10)</span></div>
+        <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="10" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="10" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div></div>
+      <h2 class="slide-heading">File-System Management والـ Mass-Storage Management</h2>
+      <p class="slide-sub-en">OS activities for files and for mass storage</p>
+      <div style="display:grid; gap:var(--space-md);">
+<div class="inset"><p class="inset-title">الفرق</p><p style="margin:0;"><strong>File-system:</strong> شكل الملفات قدامك (تعمل، تمسح، تنظم). <strong>Mass-storage:</strong> إدارة الهارد نفسه من تحت (مساحة فاضية، حجز، ترتيب الطلبات).</p></div>
+<div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 14</span></div><ul><li>OS provides <strong>uniform, logical view</strong> of information storage.</li><li>Abstracts physical properties to <strong>logical storage unit – file</strong>.</li><li>Files usually organized into <strong>directories</strong>. <strong>Access control</strong> on most systems to determine who can access what.</li></ul></div>
+<div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>OS activities: files — SLIDE 14</span></div><ol><li><strong>Creating and deleting</strong> files and directories</li><li><strong>Primitives to manipulate</strong> files and directories</li><li><strong>Mapping</strong> files onto secondary storage</li><li><strong>Backup</strong> files onto stable (non-volatile) storage media</li></ol></div>
+<div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>OS activities: mass storage — SLIDE 15</span></div><ol><li><strong>Mounting and unmounting</strong></li><li><strong>Free-space management</strong></li><li><strong>Storage allocation</strong></li><li><strong>Disk scheduling</strong></li><li><strong>Partitioning</strong></li><li><strong>Protection</strong></li></ol></div>
+<div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;">Files = <strong>C-P-M-B</strong>: <strong>C</strong>reate/delete, <strong>P</strong>rimitives, <strong>M</strong>apping, <strong>B</strong>ackup.<br>Mass storage = <strong>M-F-S-D-P-P</strong>: <strong>M</strong>ounting, <strong>F</strong>ree-space, <strong>S</strong>torage allocation, <strong>D</strong>isk scheduling, <strong>P</strong>artitioning, <strong>P</strong>rotection.</p></div>
+      </div>
+    </section>
+
+
+    <!-- TOPIC 3 REVIEW & QUIZ -->
+    <section class="review-block" id="quiz-topic-3">
+      <div class="review-header">
+        <h3 class="review-title">مراجعة وأسئلة متوقعة — Topic 3 (Process &amp; Memory Management)</h3>
+        <span class="status-tag status-tag--practice">اتدرب وحل بنفسك</span>
+      </div>
+
+      <div class="slide-grid">
+        <div>
+          <p style="font-weight:800; margin:0 0 var(--space-sm) 0;">أسئلة من Sheet 2 (Q6, Q7, Q8, Q9):</p>
+          <details class="model-answer">
+            <summary>س1 (Sheet 2 Q6): Complete: Program is a ____ entity; process is an ____ entity. Single-threaded process has one ____.</summary>
+            <div class="answer-body ltr-cell">
+              <strong>Model Answer:</strong> Program is a <strong>passive</strong> entity; process is an <strong>active</strong> entity. Single-threaded process has one <strong>program counter</strong>.
+            </div>
+          </details>
+          <details class="model-answer" style="margin-top:var(--space-xs);">
+            <summary>س2 (Sheet 2 Q7): List the 5 OS activities for process management.</summary>
+            <div class="answer-body ltr-cell">
+              <strong>Model Answer:</strong> 1. Creating and deleting user/system processes. 2. Suspending and resuming processes. 3. Process synchronization. 4. Process communication. 5. Deadlock handling.
+            </div>
+          </details>
+          <details class="model-answer" style="margin-top:var(--space-xs);">
+            <summary>س3 (Sheet 2 Q9): Complete: Abstracts physical properties to logical storage unit - ____.</summary>
+            <div class="answer-body ltr-cell">
+              <strong>Model Answer:</strong> <strong>file</strong>.
+            </div>
+          </details>
+        </div>
+
+        <div class="no-print" style="display:flex; flex-direction:column; gap:var(--space-sm);">
+          <p style="font-weight:800; margin:0;">اختبار فهم سريع (Topic 3):</p>
+
+          <div class="quiz-card" data-q="q7">
+            <p class="quiz-q" dir="ltr">7. A multi-threaded process has:</p>
+            <div class="quiz-options">
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q7', 0, 1)">No program counter</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q7', 1, 1)">One program counter per thread</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q7', 2, 1)">One shared program counter</button>
+            </div>
+            <div class="quiz-feedback" id="fb-q7"></div>
+          </div>
+
+          <div class="quiz-card" data-q="q8">
+            <p class="quiz-q" dir="ltr">8. Which of these is NOT a process management activity?</p>
+            <div class="quiz-options">
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q8', 0, 2)">Deadlock handling</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q8', 1, 2)">Suspending and resuming processes</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q8', 2, 2)">Spooling printer jobs</button>
+            </div>
+            <div class="quiz-feedback" id="fb-q8"></div>
+          </div>
+
+          <div class="quiz-card" data-q="q9">
+            <p class="quiz-q" dir="ltr">9. To execute a program, what must be in memory?</p>
+            <div class="quiz-options">
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q9', 0, 0)">All or part of instructions and data</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q9', 1, 0)">Only the bootstrap code</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q9', 2, 0)">Only the source code</button>
+            </div>
+            <div class="quiz-feedback" id="fb-q9"></div>
+          </div>
+        </div>
+      </div>
+    <div class="slide-grid" style="margin-top:var(--space-md);"><div style="display:grid; gap:var(--space-xs); align-content:start;"><details class="model-answer"><summary dir="ltr" style="text-align:left;">What are the OS activities for memory management?</summary><div class="answer-body ltr-cell">1. Keeping track of <strong>which parts of memory are currently being used and by whom</strong><br>2. Deciding <strong>which processes (or parts thereof) and data to move into and out of memory</strong><br>3. <strong>Allocating and deallocating</strong> memory space as needed</div></details><details class="model-answer"><summary dir="ltr" style="text-align:left;">What are the OS activities for file management?</summary><div class="answer-body ltr-cell">1. Creating and deleting files and directories<br>2. Primitives to manipulate files and directories<br>3. Mapping files onto secondary storage<br>4. Backup files onto stable (non-volatile) storage media</div></details><details class="model-answer"><summary dir="ltr" style="text-align:left;">What are the OS activities for mass-storage management?</summary><div class="answer-body ltr-cell">Mounting and unmounting, free-space management, storage allocation, disk scheduling, partitioning, protection.</div></details></div><div class="no-print" style="display:flex; flex-direction:column; gap:var(--space-sm);"><div class="quiz-card" data-q="q18"><p class="quiz-q" dir="ltr">18. Disk scheduling is an activity of:</p><div class="quiz-options"><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q18', 0, 1)">File-system management</button><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q18', 1, 1)">Mass-storage management</button><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q18', 2, 1)">Process management</button></div><div class="quiz-feedback" id="fb-q18"></div></div></div></div></section>
+
+    <!-- ============================================================ -->
+    <!-- TOPIC 4: I/O SUBSYSTEM & CLUSTERED SYSTEMS -->
+    <!-- ============================================================ -->
+
+    <!-- SLIDE 09 -->
+    <section class="slide-sheet" id="slide-11">
+      <div class="slide-top-bar">
+        <div class="slide-meta-left">
+          <span class="step-badge">11</span>
+          <span class="status-tag status-tag--memorize">احفظ الفروق الثلاثة!</span>
+          <span class="ltr-tag">TOPIC 4 · I/O SUBSYSTEM (SLIDE 19)</span>
+        </div>
+        <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="11" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="11" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
+      </div>
+
+      <h2 class="slide-heading">الـ I/O Subsystem يخفي تعقيد الأجهزة ويسرّع النقل بـ Buffering و Caching و Spooling</h2>
+      <p class="slide-sub-en">Hiding hardware peculiarities + Memory management of I/O (Buffering, Caching, Spooling)</p>
+
+      <div class="inset">
+        <p class="inset-title">هدف رئيسي لنظام التشغيل (مهم في الصح والغلط):</p>
+        <p style="margin:0;">
+          واحد من أهداف الـ OS إنه <strong>يخفي تفاصيل وتعقيدات الأجهزة (hide peculiarities of hardware devices)</strong> عن المستخدم — يعني إنت بتطبع أو تحفظ ملف من غير ما تشغل بالك الهارد أو الطابعة شغالة من جوه إزاي!
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المصطلح</th>
+              <th>Memorize exactly (slide)</th>
+              <th>تشبيه بسيط جداً</th>
+              <th>Memory key</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Buffering</strong></td>
+              <td class="ltr-cell">Storing data <strong>temporarily</strong> while it is being transferred.</td>
+              <td>مخزن ترانزيت مؤقت على الطريق والبيانات بتتنقل (زي الفيديو وهو بيعمل Buffer).</td>
+              <td><strong>Temporary while transferred</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Caching</strong></td>
+              <td class="ltr-cell">Storing parts of data in <strong>faster storage</strong> for performance.</td>
+              <td>تحط الملح والسكر قدام إيدك على الرخامة (أسرع) بدل ما تفتح الدولاب كل شوية.</td>
+              <td><strong>Faster storage for performance</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Spooling</strong></td>
+              <td class="ltr-cell"><strong>Overlapping</strong> of output of one job with input of other jobs.</td>
+              <td>طابور الطابعة: مخرج شغلة (ورق بيتطبع) بيتداخل مع إدخال شغلة تانية (ناس بتبعت ملفات جديدة).</td>
+              <td><strong>Overlapping output with input</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="inset inset--error">
+        <p class="inset-title">⚠️ فخ شائع — الفرق بين Buffering و Caching</p>
+        <p style="margin:0;">
+          الـ <strong>Buffering</strong> بيخزن البيانات <strong>مؤقتاً أثناء النقل</strong> (<bdi dir="ltr">temporarily while transferred</bdi>)؛ أما الـ <strong>Caching</strong> بيحتفظ بنسخة من البيانات المهمة في <strong>مكان أسرع (<bdi dir="ltr">faster storage</bdi>)</strong> عشان الأداء والسرعة!
+        </p>
+      </div>
+    </section>
+
+    <section class="slide-sheet" id="slide-12">
+      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">12</span><span class="status-tag status-tag--memorize">احفظ الجدول</span><span class="ltr-tag">TOPIC 4 · CACHING &amp; STORAGE TYPES (SLIDES 16–18 · SHEET2 Q11)</span></div>
+        <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="12" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="12" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div></div>
+      <h2 class="slide-heading">Caching وخصائص أنواع التخزين</h2>
+      <p class="slide-sub-en">Characteristics of Various Types of Storage</p>
+      <div style="display:grid; gap:var(--space-md);">
+<div class="inset"><p class="inset-title">الفكرة</p><p style="margin:0;">البيانات اللي شغالين عليها بتتنسخ لمكان أسرع مؤقتًا. قبل ما ندور في البطيء بنبص في الـ cache الأول.</p></div>
+<div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 16</span></div><ol><li>Information in use <strong>copied from slower to faster storage temporarily</strong>.</li><li><strong>Faster storage (cache) checked first</strong> to determine if information is there. If it is, information used <strong>directly from the cache</strong> (fast). If not, data <strong>copied to cache</strong> and used there.</li><li>Cache <strong>smaller</strong> than storage being cached.</li><li>Cache management important design problem: <strong>cache size</strong> and <strong>replacement policy</strong>.</li></ol></div>
+<div class="diagram-frame dr-fig" data-fig="types"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Characteristics of Various Types of Storage</bdi> (سلايد 17)</p><div class="fig-show"><div class="dr-pic"><img src="img/types.png" alt="Characteristics of Various Types of Storage" width="639" height="267" loading="lazy"></div><button type="button" class="button button--secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/types.png" alt="Same diagram with hidden labels" width="639" height="267" loading="lazy"><span class="mask" data-k="0" style="left:19.95%;top:58.59%;width:7.67%;height:7.47%">a</span><span class="mask" data-k="1" style="left:36.08%;top:58.59%;width:6.76%;height:7.47%">b</span><span class="mask" data-k="2" style="left:50.17%;top:58.59%;width:7.67%;height:7.47%">c</span><span class="mask" data-k="3" style="left:66.85%;top:58.59%;width:13.19%;height:7.47%">d</span><span class="mask" data-k="4" style="left:83.20%;top:58.59%;width:9.24%;height:7.47%">e</span><span class="mask" data-k="5" style="left:19.95%;top:79.39%;width:8.79%;height:7.68%">f</span><span class="mask" data-k="6" style="left:36.08%;top:79.39%;width:9.36%;height:7.68%">g</span><span class="mask" data-k="7" style="left:50.17%;top:79.39%;width:15.45%;height:7.68%">h</span><span class="mask" data-k="7" style="left:66.85%;top:79.39%;width:15.33%;height:7.68%">h</span><span class="mask" data-k="7" style="left:83.20%;top:79.39%;width:15.78%;height:7.68%">h</span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="0.25-0.5" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="0.5-25" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="80-250" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(d)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="3" data-ans="25,000-50,000" aria-label="Blank d"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(e)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="4" data-ans="5,000,000" aria-label="Blank e"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(f)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="5" data-ans="compiler" aria-label="Blank f"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(g)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="6" data-ans="hardware" aria-label="Blank g"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(h)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="7" data-ans="operating system" aria-label="Blank h"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="button button--secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="button button--secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="button button--secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+<div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDES 17–18</span></div><ol><li>Movement between levels of storage hierarchy can be <strong>explicit or implicit</strong>.</li><li><strong>Multitasking</strong> environments must be careful to use <strong>most recent value</strong>, no matter where it is stored in the storage hierarchy.</li><li><strong>Multiprocessor</strong> environment must provide <strong>cache coherency</strong> in hardware such that all CPUs have the most recent value in their cache.</li><li><strong>Distributed</strong> environment situation even more complex: <strong>several copies of a datum</strong> can exist.</li></ol></div>
+<div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;">Managed by: registers → <strong>compiler</strong>, cache → <strong>hardware</strong>, the rest → <strong>operating system</strong>. Migration of A: <strong>disk → main memory → cache → register</strong>.</p></div>
+<p>ملاحظة: الجدول كاتب إن الـ main memory نوعها <bdi dir="ltr">CMOS SRAM</bdi>، ومحاضرة 1 بتقول <bdi dir="ltr">DRAM</bdi>. لو السؤال على الجدول، جاوب زي الجدول.</p>
+      </div>
+    </section>
+
+    <section class="slide-sheet" id="slide-13">
+      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">13</span><span class="status-tag status-tag--memorize">احفظ + رسمة</span><span class="ltr-tag">TOPIC 4 · VIRTUALIZATION (SLIDES 21–23 · SHEET2 Q12d, Q13)</span></div>
+        <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="13" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="13" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div></div>
+      <h2 class="slide-heading">Virtualization: تشغّل OS جوه OS</h2>
+      <p class="slide-sub-en">Virtualization vs Emulation, and the virtual machine manager</p>
+      <div style="display:grid; gap:var(--space-md);">
+<div class="inset"><p class="inset-title">الفرق</p><p style="margin:0;"><strong>Emulation:</strong> الـ CPU نوعه مختلف، فبنترجم كل حاجة، وده بطيء. <strong>Virtualization:</strong> نفس نوع الـ CPU، والـ VMM بيشغّل كذا نظام فوق نفس الجهاز.</p></div>
+<div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDES 21–22</span></div><ol><li><strong>Virtualization</strong> allows operating systems to <strong>run applications within other OSes</strong>.</li><li><strong>Emulation</strong> used when <strong>source CPU type different from target type</strong> (i.e. PowerPC to Intel x86). Generally <strong>slowest method</strong>.</li><li>When computer language not compiled to native code – <strong>Interpretation</strong>.</li><li><strong>Virtualization</strong> – OS <strong>natively compiled for CPU</strong>, running <strong>guest OSes also natively compiled</strong>.</li><li><strong>VMM (virtual machine Manager)</strong> provides virtualization services.</li><li>VMM can <strong>run natively</strong>, in which case they are also the <strong>host</strong> (VMware ESX and Citrix XenServer).</li></ol></div>
+<div class="diagram-frame dr-fig" data-fig="virt"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Computing Environments - Virtualization</bdi> (سلايد 23) · (a) من غير virtualization، (b) بيها</p><div class="fig-show"><div class="dr-pic"><img src="img/virt.png" alt="Computing Environments - Virtualization" width="526" height="362" loading="lazy"></div><button type="button" class="button button--secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/virt.png" alt="Same diagram with hidden labels" width="526" height="362" loading="lazy"><span class="mask" data-k="0" style="left:66.16%;top:72.54%;width:19.04%;height:8.66%">a</span><span class="mask" data-k="1" style="left:10.14%;top:69.10%;width:8.08%;height:5.37%">b</span><span class="mask" data-k="1" style="left:57.95%;top:58.81%;width:7.95%;height:5.22%">b</span><span class="mask" data-k="1" style="left:72.33%;top:58.81%;width:7.81%;height:5.22%">b</span><span class="mask" data-k="1" style="left:86.71%;top:58.81%;width:7.95%;height:5.22%">b</span><span class="mask" data-k="2" style="left:8.36%;top:79.85%;width:12.05%;height:5.52%">c</span><span class="mask" data-k="2" style="left:70.27%;top:82.24%;width:11.92%;height:5.22%">c</span><span class="mask" data-k="3" style="left:31.92%;top:56.87%;width:16.58%;height:8.81%">d</span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="virtual machine manager" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="kernel" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="hardware" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(d)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="3" data-ans="programming interface" aria-label="Blank d"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="button button--secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="button button--secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="button button--secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+<div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>Use cases — SLIDE 22</span></div><ol><li>Laptops and desktops running multiple OSes for <strong>exploration or compatibility</strong></li><li><strong>Developing apps</strong> for multiple OSes without having multiple systems</li><li><strong>Quality assurance testing</strong> applications without having multiple systems</li><li><strong>Executing and managing</strong> compute environments within data centers</li></ol></div>
+<div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>E</strong>mulation = diff<strong>e</strong>rent CPU, slowest. <strong>V</strong>irtualization = same CPU, <strong>V</strong>MM. From the bottom: hardware → virtual machine manager → VMs → kernels → processes.</p></div>
+      </div>
+    </section>
+
+    <section class="slide-sheet" id="slide-14">
+      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">14</span><span class="status-tag status-tag--memorize">احفظ الاختصارات</span><span class="ltr-tag">TOPIC 4 · DISTRIBUTED SYSTEMS (SLIDE 24)</span></div>
+        <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="14" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="14" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div></div>
+      <h2 class="slide-heading">Distributed Systems: أجهزة منفصلة متوصلة بشبكة</h2>
+      <p class="slide-sub-en">LAN, WAN, MAN, PAN and the network operating system</p>
+      <div style="display:grid; gap:var(--space-md);">
+<div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 24</span></div><ol><li><strong>Distributed system:</strong> collection of separate, possibly <strong>heterogeneous</strong>, systems <strong>networked together</strong>.</li><li><strong>Network</strong> is a communications path, <strong>TCP/IP</strong> most common.</li><li><strong>LAN</strong> Local Area Network · <strong>WAN</strong> Wide Area Network · <strong>MAN</strong> Metropolitan Area Network · <strong>PAN</strong> Personal Area Network.</li><li><strong>Network Operating System</strong> provides features between systems across network: communication scheme allows systems to <strong>exchange messages</strong>, <strong>illusion of a single system</strong>.</li></ol></div>
+      </div>
+    </section>
+
+
+    <!-- SLIDE 10 -->
+
+    <!-- TOPIC 4 REVIEW & QUIZ -->
+    <section class="review-block" id="quiz-topic-4">
+      <div class="review-header">
+        <h3 class="review-title">مراجعة وأسئلة متوقعة — Topic 4 (I/O, Storage, Virtualization + Clusters)</h3>
+        <span class="status-tag status-tag--practice">اتدرب وحل بنفسك</span>
+      </div>
+
+      <div class="slide-grid">
+        <div>
+          <p style="font-weight:800; margin:0 0 var(--space-sm) 0;">أسئلة متوقعة (مقالي + تعاريف):</p>
+          <details class="model-answer">
+            <summary>س1: Compare Buffering, Caching, and Spooling in the I/O subsystem.</summary>
+            <div class="answer-body ltr-cell">
+              <strong>Model Answer:</strong><br>
+              • <strong>Buffering:</strong> Storing data temporarily while it is being transferred.<br>
+              • <strong>Caching:</strong> Storing parts of data in faster storage for better performance.<br>
+              • <strong>Spooling:</strong> Overlapping the output of one job with the input of other jobs.
+            </div>
+          </details>
+          <details class="model-answer" style="margin-top:var(--space-xs);">
+            <summary>س2: In Clustered Systems, why do we use DLM and parallelization?</summary>
+            <div class="answer-body ltr-cell">
+              <strong>Model Answer:</strong> <strong>DLM</strong> (Distributed Lock Manager) avoids conflicting operations. <strong>Parallelization</strong> is required for applications running on high-performance computing (<strong>HPC</strong>) clusters.
+            </div>
+          </details>
+        </div>
+
+        <div class="no-print" style="display:flex; flex-direction:column; gap:var(--space-sm);">
+          <p style="font-weight:800; margin:0;">اختبار فهم سريع (Topic 4):</p>
+
+          <div class="quiz-card" data-q="q10">
+            <p class="quiz-q" dir="ltr">10. Storing parts of data in faster storage for performance is called:</p>
+            <div class="quiz-options">
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q10', 0, 1)">Spooling</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q10', 1, 1)">Caching</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q10', 2, 1)">Buffering</button>
+            </div>
+            <div class="quiz-feedback" id="fb-q10"></div>
+          </div>
+
+          <div class="quiz-card" data-q="q11">
+            <p class="quiz-q" dir="ltr">11. Why do some clustered systems use a Distributed Lock Manager (DLM)?</p>
+            <div class="quiz-options">
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q11', 0, 0)">To avoid conflicting operations</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q11', 1, 0)">To compile source code</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q11', 2, 0)">To replace the kernel</button>
+            </div>
+            <div class="quiz-feedback" id="fb-q11"></div>
+          </div>
+        </div>
+      </div>
+    <div class="slide-grid" style="margin-top:var(--space-md);"><div style="display:grid; gap:var(--space-xs); align-content:start;"><details class="model-answer"><summary dir="ltr" style="text-align:left;">In virtualization, what does the VMM do?</summary><div class="answer-body ltr-cell"><strong>VMM (virtual machine Manager)</strong> provides virtualization services.</div></details><details class="model-answer"><summary dir="ltr" style="text-align:left;">Which level of storage is managed by the compiler, the hardware and the operating system?</summary><div class="answer-body ltr-cell">Registers: <strong>compiler</strong>. Cache: <strong>hardware</strong>. Main memory, solid-state disk and magnetic disk: <strong>operating system</strong>.</div></details></div><div class="no-print" style="display:flex; flex-direction:column; gap:var(--space-sm);"><div class="quiz-card" data-q="q19"><p class="quiz-q" dir="ltr">19. Which storage level is managed by hardware?</p><div class="quiz-options"><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q19', 0, 1)">Registers</button><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q19', 1, 1)">Cache</button><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q19', 2, 1)">Main memory</button></div><div class="quiz-feedback" id="fb-q19"></div></div><div class="quiz-card" data-q="q20"><p class="quiz-q" dir="ltr">20. Keeping the most recent value in all CPU caches is called:</p><div class="quiz-options"><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q20', 0, 0)">Cache coherency</button><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q20', 1, 0)">Spooling</button><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q20', 2, 0)">Swapping</button></div><div class="quiz-feedback" id="fb-q20"></div></div></div></div></section>
+
+    <section class="slide-sheet" id="slide-15">
+      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">15</span><span class="status-tag status-tag--memorize">احفظ</span><span class="ltr-tag">TOPIC 5 · MULTIPROCESSORS (SLIDES 26–27 · SHEET2 Q14)</span></div>
+        <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="15" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="15" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div></div>
+      <h2 class="slide-heading">Multiprocessor Systems: مميزاتها ونوعيها</h2>
+      <p class="slide-sub-en">Asymmetric vs symmetric multiprocessing</p>
+      <div style="display:grid; gap:var(--space-md);">
+<div class="inset"><p class="inset-title">الفكرة</p><p style="margin:0;">أكتر من processor شغالين مع بعض في نفس الجهاز. <strong>Asymmetric:</strong> كل واحد ليه شغلة محددة. <strong>Symmetric:</strong> كلهم بيعملوا كل حاجة.</p></div>
+<div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 26</span></div><ul><li>Also known as <strong>parallel systems, tightly-coupled systems</strong>.</li></ul></div>
+<div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>Advantages of multiprocessors</span></div><ol><li><strong>Increased throughput</strong></li><li><strong>Economy of scale</strong></li><li><strong>Increased reliability</strong> – graceful degradation or fault tolerance</li></ol></div>
+<div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>Two types</span></div><ol><li><strong>Asymmetric Multiprocessing</strong> – each processor is assigned a <strong>specific task</strong>.</li><li><strong>Symmetric Multiprocessing</strong> – each processor performs <strong>all tasks</strong>.</li></ol></div>
+<div class="diagram-frame dr-fig" data-fig="smp27"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Symmetric Multiprocessing Architecture</bdi> (سلايد 27)</p><div class="dr-pic"><img src="img/smp27.png" alt="Symmetric Multiprocessing Architecture" width="403" height="297" loading="lazy"></div></div>
+<div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>T-E-R</strong>: <strong>T</strong>hroughput, <strong>E</strong>conomy of scale, <strong>R</strong>eliability.</p></div>
+      </div>
+    </section>
+
+    <section class="slide-sheet" id="slide-16">
+      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">16</span><span class="status-tag status-tag--memorize">مهم جدًا للمقالي</span><span class="ltr-tag">TOPIC 5 · SMP (SLIDES 28–30 · SHEET2 Q14)</span></div>
+        <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="16" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="16" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div></div>
+      <h2 class="slide-heading">SMP Advantages: الأربعة بنفس الكلمات</h2>
+      <p class="slide-sub-en">Symmetric Multiprocessors (SMP): advantages, characteristics, organization</p>
+      <div style="display:grid; gap:var(--space-md);">
+<div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SMP Advantages — SLIDE 29</span></div><ol><li><strong>Performance</strong> – a system with multiple processors will yield <strong>greater performance if work can be done in parallel</strong>.</li><li><strong>Availability</strong> – the <strong>failure of a single processor does not halt the machine</strong>.</li><li><strong>Incremental Growth</strong> – an <strong>additional processor can be added</strong> to enhance performance.</li><li><strong>Scaling</strong> – vendors can offer a <strong>range of products</strong> with different price and performance characteristics.</li></ol></div>
+<div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>P-A-I-S</strong>: <strong>P</strong>erformance, <strong>A</strong>vailability, <strong>I</strong>ncremental growth, <strong>S</strong>caling.</p></div>
+<div class="inset inset--error"><p class="inset-title">⚠️ فخ</p><p style="margin:0;">مميزات الـ <strong>SMP</strong> أربعة (P-A-I-S)، ومميزات الـ <strong>multiprocessors</strong> عمومًا تلاتة (T-E-R). اقرا السؤال كويس.</p></div>
+<div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SMP characteristics — SLIDE 28</span></div><ol><li>Two or more <strong>similar processors of comparable capability</strong>.</li><li>Processors <strong>share the same main memory</strong> and are interconnected by a <strong>bus or other internal connection scheme</strong>.</li><li>Processors <strong>share access to I/O devices</strong>.</li><li>All processors can perform the <strong>same functions</strong>.</li><li>The system is controlled by an <strong>integrated operating system</strong> that provides interaction between processors and their programs at the <strong>job, task, file, and data element levels</strong>.</li></ol></div>
+<div class="diagram-frame dr-fig" data-fig="smp30"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">SMP Organization</bdi> (سلايد 30)</p><div class="fig-show"><div class="dr-pic"><img src="img/smp30.png" alt="SMP Organization" width="403" height="302" loading="lazy"></div><button type="button" class="button button--secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/smp30.png" alt="Same diagram with hidden labels" width="403" height="302" loading="lazy"><span class="mask" data-k="0" style="left:11.96%;top:12.86%;width:9.46%;height:5.00%">a</span><span class="mask" data-k="0" style="left:40.89%;top:12.86%;width:9.11%;height:5.00%">a</span><span class="mask" data-k="0" style="left:84.11%;top:12.86%;width:9.46%;height:5.00%">a</span><span class="mask" data-k="1" style="left:10.00%;top:26.43%;width:10.54%;height:6.43%">b</span><span class="mask" data-k="1" style="left:38.57%;top:26.43%;width:10.71%;height:6.43%">b</span><span class="mask" data-k="1" style="left:81.96%;top:26.43%;width:10.89%;height:6.43%">b</span><span class="mask" data-k="2" style="left:60.00%;top:34.64%;width:13.39%;height:5.00%">c</span><span class="mask" data-k="3" style="left:23.57%;top:55.89%;width:10.54%;height:10.36%">d</span><span class="mask" data-k="4" style="left:77.86%;top:55.00%;width:9.64%;height:10.00%">e</span><span class="mask" data-k="4" style="left:77.86%;top:71.07%;width:9.64%;height:10.00%">e</span><span class="mask" data-k="4" style="left:77.86%;top:87.32%;width:9.64%;height:9.82%">e</span><span class="mask" data-k="5" style="left:52.68%;top:59.29%;width:12.86%;height:10.00%">f</span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="L1 Cache" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="L2 Cache" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="System Bus" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(d)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="3" data-ans="Main Memory" aria-label="Blank d"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(e)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="4" data-ans="I/O Adapter" aria-label="Blank e"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(f)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="5" data-ans="I/O Subsystem" aria-label="Blank f"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="button button--secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="button button--secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="button button--secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+      </div>
+    </section>
+
+    <section class="slide-sheet" id="slide-17">
+      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">17</span><span class="status-tag status-tag--memorize">احفظ + رسمة</span><span class="ltr-tag">TOPIC 5 · MULTICORE (SLIDES 31–33 · SHEET2 Q15)</span></div>
+        <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="17" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="17" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div></div>
+      <h2 class="slide-heading">Multicore: كذا core على نفس الشريحة</h2>
+      <p class="slide-sub-en">Dual-core design, multicore computer, Intel Core i7</p>
+      <div style="display:grid; gap:var(--space-md);">
+<div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 32</span></div><ol><li>Also known as a <strong>chip multiprocessor</strong>.</li><li>Combines <strong>two or more processors (cores) on a single piece of silicon (die)</strong>.</li><li>Each core consists of <strong>all of the components of an independent processor</strong>.</li><li>Multicore chips also include <strong>L2 cache</strong> and in some cases <strong>L3 cache</strong>.</li></ol></div>
+<div class="diagram-frame dr-fig" data-fig="dual"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Dual-Core Design</bdi> (سلايد 31) · كل core ليه registers وL1 لوحده، والـ L2 مشترك</p><div class="fig-show"><div class="dr-pic"><img src="img/dual.png" alt="Dual-Core Design" width="317" height="281" loading="lazy"></div><button type="button" class="button button--secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/dual.png" alt="Same diagram with hidden labels" width="317" height="281" loading="lazy"><span class="mask" data-k="0" style="left:14.55%;top:21.54%;width:23.86%;height:8.46%">a</span><span class="mask" data-k="0" style="left:63.41%;top:21.54%;width:23.86%;height:8.46%">a</span><span class="mask" data-k="1" style="left:14.55%;top:36.73%;width:23.86%;height:8.65%">b</span><span class="mask" data-k="1" style="left:63.41%;top:36.73%;width:23.86%;height:8.65%">b</span><span class="mask" data-k="2" style="left:21.82%;top:60.38%;width:57.27%;height:8.85%">c</span><span class="mask" data-k="3" style="left:36.82%;top:88.08%;width:22.73%;height:7.31%">d</span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="registers" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="L1 cache" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="L2 cache" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(d)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="3" data-ans="main memory" aria-label="Blank d"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="button button--secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="button button--secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="button button--secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+<div class="diagram-frame dr-fig" data-fig="i7"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Intel Core i7</bdi> (سلايد 33)</p><div class="dr-pic"><img src="img/i7.png" alt="Intel Core i7" width="360" height="302" loading="lazy"></div></div>
+<div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;">Dual-core: own <strong>registers + L1</strong>, shared <strong>L2</strong>. Core i7: 4 cores, <strong>32 kB L1</strong> and <strong>256 kB L2</strong> per core, shared <strong>8 MB L3</strong>.</p></div>
+      </div>
+    </section>
+
+    <section class="slide-sheet" id="slide-18">
+      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">18</span><span class="status-tag status-tag--memorize">احفظ + رسمة</span><span class="ltr-tag">TOPIC 5 · NUMA &amp; PC MOTHERBOARD (SLIDES 34, 37 · SHEET2 Q16)</span></div>
+        <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="18" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="18" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div></div>
+      <h2 class="slide-heading">NUMA: كل CPU ليه ميموري قريبة منه</h2>
+      <p class="slide-sub-en">Non-Uniform Memory Access System</p>
+      <div style="display:grid; gap:var(--space-md);">
+<div class="inset"><p class="inset-title">الفكرة</p><p style="margin:0;">⭐ كل CPU ليه local memory بيوصلها بسرعة، ويقدر يوصل لميموري غيره عن طريق الـ interconnect بس أبطأ. عشان كده الوقت مش موحد (Non-Uniform).</p></div>
+<div class="diagram-frame dr-fig" data-fig="numa"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Non-Uniform Memory Access System</bdi> (سلايد 34)</p><div class="fig-show"><div class="dr-pic"><img src="img/numa.png" alt="Non-Uniform Memory Access System" width="367" height="346" loading="lazy"></div><button type="button" class="button button--secondary no-print" onclick="figQuiz(this,true)">خلّصت؟ اخفي الرسمة وحلّها لوحدك</button></div>
+<div class="fig-quiz no-print" hidden><p class="fig-q" dir="ltr"><strong>Complete the following diagram:</strong></p><div class="dr-pic"><img src="img/numa.png" alt="Same diagram with hidden labels" width="367" height="346" loading="lazy"><span class="mask" data-k="0" style="left:7.06%;top:6.87%;width:23.92%;height:8.75%">a</span><span class="mask" data-k="0" style="left:69.02%;top:6.87%;width:23.73%;height:8.75%">a</span><span class="mask" data-k="0" style="left:7.06%;top:86.25%;width:23.92%;height:8.91%">a</span><span class="mask" data-k="0" style="left:69.02%;top:86.25%;width:23.73%;height:8.91%">a</span><span class="mask" data-k="1" style="left:11.76%;top:27.81%;width:15.10%;height:9.22%">b</span><span class="mask" data-k="1" style="left:73.53%;top:27.81%;width:14.71%;height:9.22%">b</span><span class="mask" data-k="1" style="left:11.76%;top:64.69%;width:15.10%;height:9.06%">b</span><span class="mask" data-k="1" style="left:73.53%;top:64.69%;width:14.71%;height:9.06%">b</span><span class="mask" data-k="2" style="left:38.04%;top:25.94%;width:22.75%;height:5.31%">c</span></div><ol class="fig-inputs"><li><label><span class="fig-l">(a)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="0" data-ans="memory" aria-label="Blank a"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(b)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="1" data-ans="CPU" aria-label="Blank b"></label><span class="fig-ans" aria-live="polite"></span></li><li><label><span class="fig-l">(c)</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" data-k="2" data-ans="interconnect" aria-label="Blank c"></label><span class="fig-ans" aria-live="polite"></span></li></ol><p class="fig-score" aria-live="polite"></p><div class="fig-btns"><button type="button" class="button button--secondary" onclick="figCheck(this,false)">صحّح</button><button type="button" class="button button--secondary" onclick="figCheck(this,true)">اظهر الإجابات</button><button type="button" class="button button--secondary" onclick="figQuiz(this,false)">رجّع الرسمة</button></div></div></div>
+<div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 37</span></div><ul><li>PC motherboard consists of a <strong>processor socket</strong> containing a CPU, <strong>DRAM sockets</strong>, <strong>PCIe bus slots</strong>, and <strong>I/O connectors</strong> of various types.</li><li>Even the lowest-cost general-purpose CPU contains <strong>multiple cores</strong>.</li><li>More advanced computers allow <strong>more than one system board, creating NUMA systems</strong>.</li></ul></div>
+<p>⭐ = شرح إضافي مش مكتوب في السلايد.</p>
+      </div>
+    </section>
+
+    <section class="slide-sheet" id="slide-19">
+      <div class="slide-top-bar">
+        <div class="slide-meta-left">
+          <span class="step-badge">19</span>
+          <span class="status-tag status-tag--understand">افهم + احفظ الاختصارات</span>
+          <span class="ltr-tag">TOPIC 5 · CLUSTERED SYSTEMS (SLIDES 35–36)</span>
+        </div>
+        <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="19" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="19" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
+      </div>
+
+      <h2 class="slide-heading">الـ Clustered Systems تربط عدة أجهزة للـ HPC وتمنع التعارض بـ DLM</h2>
+      <p class="slide-sub-en">Multiple nodes monitoring each other, High-Performance Computing (HPC) &amp; Distributed Lock Manager (DLM)</p>
+
+      <div class="slide-grid">
+        <div class="diagram-frame dr-fig" data-fig="cluster"><p class="diagram-caption"><strong>رسمة الدكتور</strong> — <bdi dir="ltr">Clustered Systems</bdi> (سلايد 36)</p><div class="dr-pic"><img src="img/cluster.png" alt="Clustered Systems" width="425" height="221" loading="lazy"></div></div>
+
+        <div class="callouts-stack">
+          <div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 35</span></div><ol><li>Like multiprocessor systems, but <strong>multiple systems working together</strong>.</li><li>Usually sharing storage via a <strong>storage-area network (SAN)</strong>.</li><li>Provides a <strong>high-availability</strong> service which survives failures.</li><li><strong>Asymmetric clustering</strong> has one machine in <strong>hot-standby mode</strong>.</li><li><strong>Symmetric clustering</strong> has multiple nodes running applications, <strong>monitoring each other</strong>.</li><li>Some clusters are for <strong>high-performance computing (HPC)</strong>. Applications must be written to use <strong>parallelization</strong>.</li><li>Some have <strong>distributed lock manager (DLM)</strong> to avoid conflicting operations.</li></ol></div>
+
+          <div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>HPC → parallelization.</strong> D<strong>L</strong>M → <strong>L</strong>ock → avoid conflicting operations. <strong>A</strong>symmetric = hot-standby. <strong>S</strong>ymmetric = monitoring each other.</p></div>
+
+          
+        </div>
+      </div>
+    </section>
+
+    <section class="review-block" id="quiz-topic-5b"><div class="review-header"><h3 class="review-title">مراجعة وأسئلة متوقعة — Multiprocessors, Multicore, Clusters</h3><span class="status-tag status-tag--practice">اتدرب وحل بنفسك</span></div>
+      <div class="slide-grid"><div style="display:grid; gap:var(--space-xs); align-content:start;"><details class="model-answer"><summary dir="ltr" style="text-align:left;">What are the SMP advantages?</summary><div class="answer-body ltr-cell"><strong>Performance, Availability, Incremental growth, Scaling.</strong></div></details><details class="model-answer"><summary dir="ltr" style="text-align:left;">What are the advantages of multiprocessor systems?</summary><div class="answer-body ltr-cell">1. <strong>Increased throughput</strong><br>2. <strong>Economy of scale</strong><br>3. <strong>Increased reliability</strong> – graceful degradation or fault tolerance</div></details><details class="model-answer"><summary dir="ltr" style="text-align:left;">Compare asymmetric and symmetric multiprocessing.</summary><div class="answer-body ltr-cell"><strong>Asymmetric:</strong> each processor is assigned a specific task.<br><strong>Symmetric:</strong> each processor performs all tasks.</div></details><details class="model-answer"><summary dir="ltr" style="text-align:left;">Compare asymmetric and symmetric clustering.</summary><div class="answer-body ltr-cell"><strong>Asymmetric:</strong> one machine in <strong>hot-standby mode</strong>.<br><strong>Symmetric:</strong> multiple nodes running applications, <strong>monitoring each other</strong>.</div></details></div><div class="no-print" style="display:flex; flex-direction:column; gap:var(--space-sm);"><div class="quiz-card" data-q="q21"><p class="quiz-q" dir="ltr">21. “The failure of a single processor does not halt the machine” describes:</p><div class="quiz-options"><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q21', 0, 1)">Scaling</button><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q21', 1, 1)">Availability</button><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q21', 2, 1)">Incremental growth</button></div><div class="quiz-feedback" id="fb-q21"></div></div><div class="quiz-card" data-q="q22"><p class="quiz-q" dir="ltr">22. In the dual-core design, which cache is shared by the two cores?</p><div class="quiz-options"><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q22', 0, 1)">L1</button><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q22', 1, 1)">L2</button><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q22', 2, 1)">registers</button></div><div class="quiz-feedback" id="fb-q22"></div></div></div></div></section>
+
+
+    <!-- ============================================================ -->
+    <!-- TOPIC 5: COMPUTING ENVIRONMENTS & OPEN-SOURCE OS -->
+    <!-- ============================================================ -->
+
+    <!-- SLIDE 11 -->
+    <section class="slide-sheet" id="slide-20">
+      <div class="slide-top-bar">
+        <div class="slide-meta-left">
+          <span class="step-badge">20</span>
+          <span class="status-tag status-tag--memorize">احفظ الـ 6 أنواع + شرط Real-time</span>
+          <span class="ltr-tag">TOPIC 6 · COMPUTING ENVIRONMENTS (SLIDES 39, 47 · SHEET2 Q17)</span>
+        </div>
+        <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="20" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="20" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
+      </div>
+
+      <h2 class="slide-heading">ست بيئات حوسبة (Computing Environments) وأدقها الـ Real-Time بقيود وقت صارمة</h2>
+      <p class="slide-sub-en">Traditional, Mobile, Client-Server, Peer-to-Peer, Cloud Computing &amp; Real-Time Embedded</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>البيئة (Environment)</th>
+              <th>الشرح السريع (من السلايد)</th>
+              <th>مثال بسيط</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="tabular">1</td>
+              <td><strong>Traditional</strong></td>
+              <td>أجهزة عادية مستقلة (<bdi dir="ltr">stand-alone general-purpose</bdi>)، دلوقتي بقت تتوصل ببعضها بالإنترنت.</td>
+              <td>الكمبيوتر العادي / اللاب توب.</td>
+            </tr>
+            <tr>
+              <td class="tabular">2</td>
+              <td><strong>Mobile</strong></td>
+              <td>بيئة الأجهزة المحمولة.</td>
+              <td>الموبايل والتابلت.</td>
+            </tr>
+            <tr>
+              <td class="tabular">3</td>
+              <td><strong>Client-Server</strong></td>
+              <td>سيرفر بيقدم الخدمة و Client بيطلبها.</td>
+              <td>تفتح موقع على متصفحك (Client) من سيرفر جوجل.</td>
+            </tr>
+            <tr>
+              <td class="tabular">4</td>
+              <td><strong>Peer-to-Peer</strong></td>
+              <td>أجهزة متساوية بتشارك بعض من غير سيرفر مركزي.</td>
+              <td>نقل ملفات مباشر بين جهازين.</td>
+            </tr>
+            <tr>
+              <td class="tabular">5</td>
+              <td><strong>Cloud computing</strong></td>
+              <td>الحوسبة السحابية عبر الإنترنت.</td>
+              <td>تخزين وموارد على السحابة.</td>
+            </tr>
+            <tr>
+              <td class="tabular">6</td>
+              <td><strong>Real-time Embedded</strong></td>
+              <td>أجهزة لغرض خاص (<bdi dir="ltr">special/limited purpose</bdi>)؛ بعضها بـ OS وبعضها بدون OS؛ <strong>Real-time OS</strong> له <strong>وقت محدد وثابت (Fixed time constraints)</strong> والعمل يعتبر صح <strong>فقط لو التزم بالوقت</strong>.</td>
+              <td>فرامل العربية ABS، أجهزة طبية، إشارات المرور.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="slide-grid">
+        <div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 39 · SHEET 2 Q17</span></div><ol><li><strong>Traditional</strong></li><li><strong>Mobile</strong></li><li><strong>Client Server</strong></li><li><strong>Peer-to-Peer</strong></li><li><strong>Cloud computing</strong></li><li><strong>Real-time Embedded</strong></li></ol></div>
+
+        <div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>T-M-C-P-C-R</strong>: <strong>T</strong>raditional, <strong>M</strong>obile, <strong>C</strong>lient Server, <strong>P</strong>eer-to-Peer, <strong>C</strong>loud, <strong>R</strong>eal-time Embedded.</p></div>
+      </div>
+    </section>
+
+    <section class="slide-sheet" id="slide-21">
+      <div class="slide-top-bar"><div class="slide-meta-left"><span class="step-badge">21</span><span class="status-tag status-tag--memorize">احفظ</span><span class="ltr-tag">TOPIC 6 · ENVIRONMENTS IN DETAIL (SLIDES 40–46 · SHEET2 Q17)</span></div>
+        <div class="mastery-checks no-print"><label class="check-label"><input type="checkbox" data-slide="21" data-kind="und" onchange="toggleMastery(this)"> فهمت</label><label class="check-label"><input type="checkbox" data-slide="21" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label></div></div>
+      <h2 class="slide-heading">تفاصيل البيئات: Traditional, Mobile, Client Server, P2P, Cloud</h2>
+      <p class="slide-sub-en">What the slides say about each environment</p>
+      <div style="display:grid; gap:var(--space-md);">
+<div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDES 40–43</span></div><ul><li><strong>Traditional:</strong> stand-alone general-purpose machines, but blurred as most systems interconnect with others (i.e., the Internet). <strong>Portals</strong> provide web access to internal systems. <strong>Network computers (thin clients)</strong> are like Web terminals. <strong>Firewalls</strong> protect home computers from Internet attacks.</li><li><strong>Mobile:</strong> handheld smartphones, tablets. Extra feature – more OS features (<strong>GPS, gyroscope</strong>). Allows new types of apps like <strong>augmented reality</strong>. Use <strong>IEEE 802.11 wireless, or cellular data networks</strong>. Leaders are <strong>Apple iOS and Google Android</strong>.</li><li><strong>Client Server:</strong> servers respond to requests generated by clients. <strong>Compute-server system</strong> provides an interface to client to request services (i.e., database). <strong>File-server system</strong> provides interface for clients to store and retrieve files.</li><li><strong>Peer-to-Peer:</strong> does <strong>not distinguish clients and servers</strong>; all nodes are considered <strong>peers</strong> and may each act as client, server or both. Node must <strong>join</strong> the network: registers its service with <strong>central lookup service</strong>, or broadcasts request via <strong>discovery protocol</strong>. Examples: <strong>Napster, Gnutella, VoIP such as Skype</strong>.</li></ul></div>
+<div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDES 44, 46</span></div><ul><li><strong>Cloud computing</strong> delivers <strong>computing, storage, even apps as a service across a network</strong>. Logical extension of <strong>virtualization</strong>.</li><li>Composed of traditional OSes, plus <strong>VMMs</strong>, plus <strong>cloud management tools</strong>. <strong>Load balancers</strong> spread traffic across multiple applications.</li></ul></div>
+<div class="table-wrap"><table class="en-table "><thead><tr><th>Cloud type</th><th>Memorize exactly</th></tr></thead><tbody><tr><td><strong>Public cloud</strong></td><td>available via Internet to <strong>anyone willing to pay</strong></td></tr><tr><td><strong>Private cloud</strong></td><td>run by a company for the <strong>company’s own use</strong></td></tr><tr><td><strong>Hybrid cloud</strong></td><td>includes <strong>both</strong> public and private cloud components</td></tr><tr><td><strong>SaaS</strong> Software as a Service</td><td>one or more <strong>applications</strong> available via the Internet (i.e., word processor)</td></tr><tr><td><strong>PaaS</strong> Platform as a Service</td><td><strong>software stack</strong> ready for application use via the Internet (i.e., a database server)</td></tr><tr><td><strong>IaaS</strong> Infrastructure as a Service</td><td><strong>servers or storage</strong> available over Internet (i.e., storage available for backup use)</td></tr></tbody></table></div>
+<div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 47</span></div><ul><li><strong>Real-time embedded systems</strong> most prevalent form of computers.</li><li>Some have OSes, some perform tasks <strong>without an OS</strong>.</li><li>Real-time OS has <strong>well-defined fixed time constraints</strong>.</li><li>Processing <strong>must be done within constraint</strong>. <strong>Correct operation only if constraints met</strong>.</li></ul></div>
+<div class="inset inset--positive mem-en"><p class="inset-title">💛 Memory key</p><p style="margin:0;"><strong>S</strong>aaS = <strong>s</strong>oftware (apps). <strong>P</strong>aaS = <strong>p</strong>latform (software stack). <strong>I</strong>aaS = <strong>i</strong>nfrastructure (servers, storage).</p></div>
+      </div>
+    </section>
+
+
+    <!-- SLIDE 12 -->
+    <section class="slide-sheet" id="slide-22">
+      <div class="slide-top-bar">
+        <div class="slide-meta-left">
+          <span class="step-badge">22</span>
+          <span class="status-tag status-tag--memorize">احفظ الأسماء والرخص!</span>
+          <span class="ltr-tag">TOPIC 6 · FREE &amp; OPEN-SOURCE OS (SLIDE 48 · SHEET2 Q18)</span>
+        </div>
+        <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="22" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="22" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
+      </div>
+
+      <h2 class="slide-heading">الأنظمة مفتوحة المصدر (Free &amp; Open-Source OS) تتيح الـ Source Code ضد الـ DRM</h2>
+      <p class="slide-sub-en">Source code vs closed binary, FSF, Copyleft GPL, GNU/Linux, BSD UNIX &amp; VMM tools</p>
+
+      <div class="slide-grid">
+        <div class="inset">
+          <p class="inset-title">كل نقطة الدكتور بيسأل فيها في السلايد ده:</p>
+          <ul style="margin:0; padding-right:1.25rem;">
+            <li><strong>الفكرة الأساسية:</strong> أنظمة بتتوفر في شكل <strong>Source-code format</strong> (تقدر تشوف الكود وتعدله) مش بس <strong>Binary closed-source and proprietary</strong> (مقفولة ومملوكة لشركة).</li>
+            <li><strong>الهدف:</strong> بتقف ضد حركة حماية النسخ و الـ <strong>Digital Rights Management (DRM)</strong>.</li>
+            <li><strong>مين بدأها؟</strong> مؤسسة البرمجيات الحرة <strong>Free Software Foundation (FSF)</strong> برخصة اسمها <strong>"copyleft" GNU Public License (GPL)</strong>.</li>
+            <li><strong>تنبيه مهم:</strong> الـ <strong>Free software</strong> والـ <strong>Open-source software</strong> <strong>فكرتان مختلفتان</strong> (<bdi dir="ltr">two different ideas</bdi>) بتدعمهم مجموعات مختلفة!</li>
+            <li><strong>الأمثلة:</strong> <strong>GNU/Linux</strong>، و <strong>BSD UNIX</strong> (اللي بيشكل نواة نظام <strong>Mac OS X</strong>).</li>
+            <li><strong>برامج VMM (أجهزة وهمية) تجرّب عليها:</strong> <strong>VMware Player</strong> (مجاني على ويندوز) و <strong>VirtualBox</strong> (مفتوح المصدر ومجاني على أنظمة كتير).</li>
+          </ul>
+        </div>
+
+        <div class="callouts-stack">
+          <div class="exam-en-box mem-en"><div class="exam-en-header" dir="ltr"><span>Memorize (slide wording)</span><span>SLIDE 48 · SHEET 2 Q18</span></div><ol><li>Operating systems made available in <strong>source-code format</strong> rather than just binary <strong>closed-source and proprietary</strong>.</li><li>Counter to the <strong>copy protection</strong> and <strong>Digital Rights Management (DRM)</strong> movement.</li><li>Started by <strong>Free Software Foundation (FSF)</strong>, which has <strong>“copyleft” GNU Public License (GPL)</strong>.</li><li>Free software and open-source software are <strong>two different ideas</strong> championed by different groups of people.</li><li>Examples include <strong>GNU/Linux</strong> and <strong>BSD UNIX</strong> (including core of Mac OS X), and many more.</li><li>Can use VMM like <strong>VMware Player</strong> (free on Windows), <strong>Virtualbox</strong> (open source and free on many platforms).</li></ol></div>
+
+          <div class="inset inset--error">
+            <p class="inset-title">⚠️ فخ شائع جداً في الامتحان (3 أفخاخ في سلايد واحد!)</p>
+            <p style="margin:0;">
+              1. <strong>Free software = Open-source?</strong> <strong>غلط!</strong> السلايد بيقول نصاً: <bdi dir="ltr">two different ideas</bdi>.<br>
+              2. رخصة الـ FSF اسمها <strong>copyleft</strong> مش copyright!<br>
+              3. نواة Mac OS X مبنية على <strong>BSD UNIX</strong> (مش Windows!).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOPIC 5 REVIEW & QUIZ -->
+    <section class="review-block" id="quiz-topic-5">
+      <div class="review-header">
+        <h3 class="review-title">مراجعة وأسئلة متوقعة — Topic 6 (Computing Environments &amp; Open Source)</h3>
+        <span class="status-tag status-tag--practice">اتدرب وحل بنفسك</span>
+      </div>
+
+      <div class="slide-grid">
+        <div>
+          <p style="font-weight:800; margin:0 0 var(--space-sm) 0;">أسئلة من Sheet 2 (Q17, Q18):</p>
+          <details class="model-answer">
+            <summary>س1 (Sheet 2 Q17): List the 6 computing environments and explain Real-time OS.</summary>
+            <div class="answer-body ltr-cell">
+              <strong>Model Answer:</strong> Traditional, Mobile, Client Server, Peer-to-Peer, Cloud computing, Real-time Embedded.<br>
+              <strong>Real-time OS:</strong> Has well-defined fixed time constraints; processing must be done within the constraint for correct operation.
+            </div>
+          </details>
+          <details class="model-answer" style="margin-top:var(--space-xs);">
+            <summary>س2 (Sheet 2 Q18): What are Free and Open-Source OS? Mention license, examples, and VMM tools.</summary>
+            <div class="answer-body ltr-cell">
+              <strong>Model Answer:</strong> Operating systems available in source-code format (counter to DRM), started by FSF using copyleft GPL license. Examples: GNU/Linux, BSD UNIX (core of Mac OS X). VMM tools: VMware Player, VirtualBox.
+            </div>
+          </details>
+        </div>
+
+        <div class="no-print" style="display:flex; flex-direction:column; gap:var(--space-sm);">
+          <p style="font-weight:800; margin:0;">اختبار فهم سريع (Topic 6):</p>
+
+          <div class="quiz-card" data-q="q12">
+            <p class="quiz-q" dir="ltr">12. Which OS is correct ONLY if processing finishes within fixed time constraints?</p>
+            <div class="quiz-options">
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q12', 0, 2)">Traditional OS</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q12', 1, 2)">Peer-to-Peer OS</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q12', 2, 2)">Real-time OS</button>
+            </div>
+            <div class="quiz-feedback" id="fb-q12"></div>
+          </div>
+
+          <div class="quiz-card" data-q="q13">
+            <p class="quiz-q" dir="ltr">13. The Free Software Foundation (FSF) uses which license?</p>
+            <div class="quiz-options">
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q13', 0, 0)">Copyleft GNU Public License (GPL)</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q13', 1, 0)">Closed DRM License</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q13', 2, 0)">Proprietary Binary License</button>
+            </div>
+            <div class="quiz-feedback" id="fb-q13"></div>
+          </div>
+
+          <div class="quiz-card" data-q="q14">
+            <p class="quiz-q" dir="ltr">14. Free software and open-source software are:</p>
+            <div class="quiz-options">
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q14', 0, 1)">The exact same idea</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q14', 1, 1)">Two different ideas</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q14', 2, 1)">Both closed-source binary</button>
+            </div>
+            <div class="quiz-feedback" id="fb-q14"></div>
+          </div>
+
+          <div class="quiz-card" data-q="q15">
+            <p class="quiz-q" dir="ltr">15. BSD UNIX forms the core of which operating system?</p>
+            <div class="quiz-options">
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q15', 0, 2)">Windows</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q15', 1, 2)">MS-DOS</button>
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz('q15', 2, 2)">Mac OS X</button>
+            </div>
+            <div class="quiz-feedback" id="fb-q15"></div>
+          </div>
+        </div>
+      </div>
+    <div class="slide-grid" style="margin-top:var(--space-md);"><div style="display:grid; gap:var(--space-xs); align-content:start;"><details class="model-answer"><summary dir="ltr" style="text-align:left;">Compare SaaS, PaaS and IaaS.</summary><div class="answer-body ltr-cell"><strong>SaaS:</strong> one or more applications available via the Internet.<br><strong>PaaS:</strong> software stack ready for application use via the Internet.<br><strong>IaaS:</strong> servers or storage available over Internet.</div></details></div><div class="no-print" style="display:flex; flex-direction:column; gap:var(--space-sm);"><div class="quiz-card" data-q="q23"><p class="quiz-q" dir="ltr">23. A database server offered as a software stack over the Internet is:</p><div class="quiz-options"><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q23', 0, 1)">SaaS</button><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q23', 1, 1)">PaaS</button><button type="button" class="quiz-opt-btn" onclick="answerQuiz('q23', 2, 1)">IaaS</button></div><div class="quiz-feedback" id="fb-q23"></div></div></div></div></section>
+
+    <!-- ============================================================ -->
+    <!-- SLIDE 13: CHEAT SHEET (ONE UNIFIED TABLE) -->
+    <!-- ============================================================ -->
+    <section class="slide-sheet" id="slide-23">
+      <div class="slide-top-bar">
+        <div class="slide-meta-left">
+          <span class="step-badge">23</span>
+          <span class="status-tag status-tag--memorize">ليلة الامتحان — ورقة واحدة</span>
+          <span class="ltr-tag">CHEAT SHEET · COMPLETE LECTURE 2 SUMMARY</span>
+        </div>
+        <div class="mastery-checks no-print">
+          <label class="check-label"><input type="checkbox" data-slide="23" data-kind="und" onchange="toggleMastery(this)"> فهمت</label>
+          <label class="check-label"><input type="checkbox" data-slide="23" data-kind="mem" onchange="toggleMastery(this)"> حفظت</label>
+        </div>
+      </div>
+
+      <h2 class="slide-heading">CHEAT SHEET: محاضرة 2 كلها في جدول واحد</h2>
+      <p class="slide-sub-en">One-page exam reference: Concepts, Mechanisms/Algorithms, Rules/Units, Easy English, Memory Tricks &amp; Common Traps</p>
+
+      <div class="table-wrap"><table class="en-table "><thead><tr><th>Topic</th><th>Memorize exactly</th><th>Memory key</th><th>Trap ⚠️</th></tr></thead><tbody><tr><td><strong>Bootstrap program</strong></td><td>Simple code to <strong>initialize the system, load the kernel</strong></td><td>B-D-I</td><td>Daemons are <strong>outside</strong> of the kernel</td></tr><tr><td><strong>Software interrupt</strong></td><td><strong>Software error</strong> or <strong>request for OS service (system call)</strong></td><td>Trap = software</td><td>A system call is not a hardware interrupt</td></tr><tr><td><strong>Multiprogramming</strong></td><td>Organizes jobs so <strong>CPU always has one to execute</strong></td><td>Job scheduling</td><td>Switches when the job has to <strong>wait</strong></td></tr><tr><td><strong>Multitasking</strong></td><td>CPU <strong>switches jobs so frequently</strong> that users can interact</td><td>Response time &lt; 1 second</td><td>CPU scheduling, not job scheduling</td></tr><tr><td><strong>Dual mode</strong></td><td><strong>User mode (1)</strong> and <strong>kernel mode (0)</strong>; mode bit provided by <strong>hardware</strong></td><td>System call → 0, return → 1</td><td>The user cannot set the mode bit</td></tr><tr><td><strong>Kernel data structures</strong></td><td><strong>Singly, doubly, circular linked list; binary search tree; hash map; bitmap</strong></td><td>3 lists + tree + hash + bitmap</td><td>BST is O(n); balanced is O(lg n)</td></tr><tr><td><strong>Process</strong></td><td><strong>Program in execution</strong>; active entity</td><td>Program = passive</td><td>Multi-threaded: one PC <strong>per thread</strong></td></tr><tr><td><strong>Process management (5)</strong></td><td>Create/delete, suspend/resume, synchronization, communication, deadlock handling</td><td>C-S-S-C-D</td><td>—</td></tr><tr><td><strong>Memory management (3)</strong></td><td><strong>Keeping track</strong> (by whom); <strong>deciding</strong> what to move in and out; <strong>allocating and deallocating</strong></td><td>Track, Decide, Allocate</td><td>—</td></tr><tr><td><strong>File management (4)</strong></td><td>Create/delete, primitives to manipulate, mapping, backup</td><td>C-P-M-B</td><td>File = <strong>logical storage unit</strong></td></tr><tr><td><strong>Mass storage (6)</strong></td><td>Mounting, free-space, storage allocation, disk scheduling, partitioning, protection</td><td>M-F-S-D-P-P</td><td>Disk scheduling belongs here, not to files</td></tr><tr><td><strong>I/O subsystem</strong></td><td><strong>Buffering</strong> while transferred; <strong>caching</strong> for performance; <strong>spooling</strong> overlaps output with input</td><td>B-C-S</td><td>Buffering is not caching</td></tr><tr><td><strong>Storage managed by</strong></td><td>Registers: <strong>compiler</strong>; cache: <strong>hardware</strong>; the rest: <strong>operating system</strong></td><td>—</td><td>—</td></tr><tr><td><strong>Protection vs security</strong></td><td><strong>Controlling access</strong> vs <strong>defense against attacks</strong></td><td>—</td><td>—</td></tr><tr><td><strong>Virtualization</strong></td><td>OS natively compiled for CPU, running guest OSes; <strong>VMM</strong> provides the services</td><td>Same CPU type</td><td><strong>Emulation</strong> = different CPU type, slowest</td></tr><tr><td><strong>Multiprocessor advantages (3)</strong></td><td><strong>Increased throughput, economy of scale, increased reliability</strong></td><td>T-E-R</td><td>Not the SMP list</td></tr><tr><td><strong>SMP advantages (4)</strong></td><td><strong>Performance, Availability, Incremental growth, Scaling</strong></td><td>P-A-I-S</td><td>Not the multiprocessor list</td></tr><tr><td><strong>Multicore</strong></td><td>Two or more cores on a <strong>single piece of silicon (die)</strong></td><td>Own L1, shared L2</td><td>—</td></tr><tr><td><strong>Clustered systems</strong></td><td>Multiple systems sharing storage via <strong>SAN</strong>; <strong>HPC</strong> needs parallelization; <strong>DLM</strong> avoids conflicting operations</td><td>DLM = lock</td><td>Asymmetric = hot-standby</td></tr><tr><td><strong>Environments (6)</strong></td><td>Traditional, Mobile, Client Server, Peer-to-Peer, Cloud computing, Real-time Embedded</td><td>T-M-C-P-C-R</td><td>Some embedded systems have no OS</td></tr><tr><td><strong>Cloud services</strong></td><td><strong>SaaS</strong> applications; <strong>PaaS</strong> software stack; <strong>IaaS</strong> servers or storage</td><td>S-P-I</td><td>—</td></tr><tr><td><strong>Free and open source</strong></td><td>Source-code format; <strong>FSF</strong>; <strong>copyleft GPL</strong>; GNU/Linux, BSD UNIX</td><td>—</td><td><strong>Two different ideas</strong></td></tr></tbody></table></div>
+    <p style="font-weight:800;">كل أسئلة Sheet 2 وموجودة فين هنا</p><div class="table-wrap"><table class="en-table "><thead><tr><th>Sheet 2</th><th>Doctor’s slide</th><th>Here</th></tr></thead><tbody><tr><td>1 Job scheduling</td><td>3</td><td>02</td></tr><tr><td>2 Interactive computing needs</td><td>4</td><td>03</td></tr><tr><td>3 Privileged instructions</td><td>6</td><td>04</td></tr><tr><td>4 User to kernel mode</td><td>7</td><td>04</td></tr><tr><td>5 Kernel structure</td><td>8–10</td><td>6</td></tr><tr><td>6 Process</td><td>11</td><td>7</td></tr><tr><td>7 Process management</td><td>12</td><td>8</td></tr><tr><td>8 Memory management</td><td>13</td><td>9</td></tr><tr><td>9 File management</td><td>14</td><td>10</td></tr><tr><td>10 Mass storage</td><td>15</td><td>10</td></tr><tr><td>11 Types of storage</td><td>17</td><td>12</td></tr><tr><td>12 IDs, escalation, emulation</td><td>20, 21</td><td>05</td></tr><tr><td>13 Virtualization</td><td>23</td><td>13</td></tr><tr><td>14 Multiprocessing</td><td>26–30</td><td>15, 16</td></tr><tr><td>15 Multicore</td><td>31–33</td><td>17</td></tr><tr><td>16 Memory access system</td><td>34–36</td><td>18, 19</td></tr><tr><td>17 Environments</td><td>39–47</td><td>20, 21</td></tr><tr><td>18 Open source</td><td>48</td><td>22</td></tr></tbody></table></div></section>
+
+    <!-- FOOTER -->
+    <footer class="source-footer"><p style="margin:0;"><strong>المصدر:</strong> سلايدات د. أشرف محروس (Operating System Concepts – 10th Edition, Silberschatz, Galvin &amp; Gagne) وملف SHEET2. — <a class="home-link" href="index.html">كل المحاضرات</a></p></footer>
+
+  </div>
+
+  <script>
+    // Keep progress between visits (outside NotebookLM there is no notebookAppApi).
+    if (!window.notebookAppApi) {
+      const KEY = 'os-lecture-2';
+      window.notebookAppApi = {
+        setAppState: async function (s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} },
+        getAppState: async function () { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+      };
+    }
+
+    // While a drawing is being solved, blur the answers written elsewhere in the same card.
+    function figHush(f, on) {
+      const card = f.closest('article, section');
+      card.querySelectorAll('.exam-english-box, .exam-en-box, .table-scroll, .table-wrap, .memory-trick, .inset, .sub-panel, .alert-box, .sim-box, .dr-fig').forEach(function (e) {
+        if (!e.contains(f)) e.classList.toggle('fig-hush', on);
+      });
+      f.classList.remove('fig-hush');
+    }
+    function figQuiz(btn, on) {
+      figHush(btn.closest('.dr-fig'), on);
+      const f = btn.closest('.dr-fig');
+      f.querySelector('.fig-show').hidden = on;
+      f.querySelector('.fig-quiz').hidden = !on;
+      if (on) {
+        f.querySelectorAll('.mask').forEach(function (m) { m.classList.remove('open'); });
+        f.querySelectorAll('input').forEach(function (i) { i.value = ''; i.className = ''; });
+        f.querySelectorAll('.fig-ans, .fig-score').forEach(function (a) { a.textContent = ''; });
+      }
+      f.scrollIntoView({ block: 'nearest' });
+    }
+    function figCheck(btn, reveal) {
+      const f = btn.closest('.dr-fig');
+      const norm = function (s) { return s.toLowerCase().replace(/[^a-z0-9]/g, ''); };
+      let ok = 0;
+      const inputs = f.querySelectorAll('.fig-inputs input');
+      inputs.forEach(function (i) {
+        const right = norm(i.value) === norm(i.dataset.ans);
+        if (right) ok++;
+        i.className = right ? 'ok' : (i.value || reveal ? 'no' : '');
+        i.closest('li').querySelector('.fig-ans').textContent = reveal && !right ? i.dataset.ans : '';
+        f.querySelectorAll('.mask[data-k="' + i.dataset.k + '"]').forEach(function (m) { m.classList.toggle('open', right || reveal); });
+      });
+      if (reveal || ok === inputs.length) figHush(f, false);
+      if (reveal) f.querySelectorAll('.mask.cover').forEach(function (m) { m.classList.add('open'); });
+      f.querySelector('.fig-score').textContent = ok + ' / ' + inputs.length + (ok === inputs.length ? ' — كله صح' : '');
+    }
+    const TOTAL_SLIDES = 24;
+    const TOTAL_QUIZ = 23;
+
+    const appState = {
+      mastery: {},
+      quizAnswers: {},
+      cpuStep: 1,
+      modeStep: 1,
+      modeTrap: false,
+      answersExpanded: false
+    };
+
+    const quizExplanations = {
+      q16: { ok: `صح! O(lg n) للـ balanced، وO(n) للعادي.`, bad: `راجعها: O(lg n) للـ balanced، وO(n) للعادي.` },
+      q17: { ok: `صح! دي جملة السلايد للـ bitmap.`, bad: `راجعها: دي جملة السلايد للـ bitmap.` },
+      q18: { ok: `صح! الـ disk scheduling من أنشطة الـ mass storage.`, bad: `راجعها: الـ disk scheduling من أنشطة الـ mass storage.` },
+      q19: { ok: `صح! الـ registers بيديرها الـ compiler، والـ cache الـ hardware.`, bad: `راجعها: الـ registers بيديرها الـ compiler، والـ cache الـ hardware.` },
+      q20: { ok: `صح! الـ multiprocessor لازم يوفر cache coherency في الـ hardware.`, bad: `راجعها: الـ multiprocessor لازم يوفر cache coherency في الـ hardware.` },
+      q21: { ok: `صح! دي الـ Availability.`, bad: `راجعها: دي الـ Availability.` },
+      q22: { ok: `صح! كل core ليه L1 لوحده، والـ L2 مشترك.`, bad: `راجعها: كل core ليه L1 لوحده، والـ L2 مشترك.` },
+      q23: { ok: `صح! PaaS = software stack جاهز، زي database server.`, bad: `راجعها: PaaS = software stack جاهز، زي database server.` },
+      q1: {
+        ok: `إجابة صحيحة! الـ Bootstrap program هو الكود البسيط اللي بيشغل النظام ويحمل الـ Kernel.`,
+        bad: `فخ! الـ System daemon بيشتغل بعد ما الـ Kernel يتحمل، أما اللي بيحمل الـ Kernel هو Bootstrap program.`
+      },
+      q2: {
+        ok: `ممتاز! شرط التفاعل المباشر في الـ Multitasking إن زمن الاستجابة يكون أقل من 1 ثانية (< 1 second).`,
+        bad: `خلي بالك! القاعدة الوحيدة في المحاضرة: Response time should be < 1 second.`
+      },
+      q3: {
+        ok: `صح جداً! الـ Virtual memory بتسمح بتشغيل بروسس مش موجودة بالكامل في الذاكرة.`,
+        bad: `راجع الفرق: الـ Job scheduling لاختيار مهمة في الـ Batch، أما تشغيل برنامج مش كله في الرام فهو Virtual memory.`
+      },
+      q4: {
+        ok: `صحيح! الهاردوير (Hardware) هو اللي بيوفر الـ Mode bit عشان يفرق بين User و Kernel.`,
+        bad: `احذر! مش البرنامج هو اللي بيوفر الـ Mode bit؛ الـ Hardware هو اللي بيوفره للحماية.`
+      },
+      q5: {
+        ok: `ممتاز! System call يغير الوضع لـ kernel، والـ Return from call يرجعه لـ user.`,
+        bad: `اللي بيرجع الوضع لـ user هو Return from call بعد انتهاء خدمة الـ OS.`
+      },
+      q6: {
+        ok: `برافو! Emulation بتُستخدم لما معالج المصدر (PowerPC) يختلف عن معالج الهدف (Intel x86).`,
+        bad: `راجع Sheet 2 Q12: اختلاف نوع الـ CPU بيحتاج Emulation.`
+      },
+      q7: {
+        ok: `صح! الـ Multi-threaded process ليها Program counter واحد لكل Thread.`,
+        bad: `فخ مشهور! الـ Single-threaded ليها 1 PC، أما Multi-threaded ليها one program counter PER THREAD.`
+      },
+      q8: {
+        ok: `مظبوط! الـ Spooling تبع الـ I/O subsystem مش تبع أنشطة إدارة العمليات (C-S-S-C-D).`,
+        bad: `Deadlock و Suspend/Resume تبع إدارة العمليات؛ المختلف هو Spooling لأنه تبع الـ I/O.`
+      },
+      q9: {
+        ok: `صحيح 100%! لازم كل أو جزء من الـ instructions والـ data يكونوا في الذاكرة.`,
+        bad: `عشان البرنامج يتنفذ لازم الـ instructions والـ data (كلهم أو جزء منهم) يكونوا في الذاكرة.`
+      },
+      q10: {
+        ok: `ممتاز! كلمة السر في Caching هي Faster storage for performance.`,
+        bad: `راجع الجدول: Buffering مؤقت أثناء النقل، Spooling تداخل، أما Caching في أسرع ذاكرة للأداء.`
+      },
+      q11: {
+        ok: `صح! الـ DLM (Distributed Lock Manager) بيمنع تضارب العمليات (avoid conflicting operations).`,
+        bad: `كلمة Lock تعني قفل لمنع التضارب (avoid conflicting operations).`
+      },
+      q12: {
+        ok: `ممتاز! الـ Real-time OS ليه قيود وقت ثابتة وصارمة (fixed time constraints).`,
+        bad: `المرتبط بالوقت الصارم (fixed time constraints) هو Real-time OS.`
+      },
+      q13: {
+        ok: `صح! مؤسسة FSF بدأت برخصة copyleft GNU Public License (GPL).`,
+        bad: `تذكر: FSF رخصتها اسمها Copyleft GPL (عكس DRM والأنظمة المقفولة).`
+      },
+      q14: {
+        ok: `برافو! مسكت الفخ صح: السلايد ينص إنهم فكرتان مختلفتان (two different ideas).`,
+        bad: `وقعنا في الفخ! السلايد بيحذر نصاً إن Free software و Open-source فكرتان مختلفتان (two different ideas).`
+      },
+      q15: {
+        ok: `صحيح 100%! BSD UNIX هو نواة نظام Mac OS X.`,
+        bad: `راجع سلايد 48: BSD UNIX بيشكل نواة Mac OS X.`
+      }
+    };
+
+    function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        window.notebookAppApi.setAppState(appState);
+      }
+    }
+
+    function updateProgressUI() {
+      const undCount = Object.keys(appState.mastery).filter(k => k.endsWith(`_und`) && appState.mastery[k]).length;
+      const memCount = Object.keys(appState.mastery).filter(k => k.endsWith(`_mem`) && appState.mastery[k]).length;
+      const correctCount = Object.values(appState.quizAnswers).filter(a => a && a.correct).length;
+
+      const elSlides = document.getElementById(`progress-slides`);
+      const elMem = document.getElementById(`progress-mem`);
+      const elQuiz = document.getElementById(`progress-quiz`);
+
+      if (elSlides) elSlides.textContent = `${undCount} / ${TOTAL_SLIDES}`;
+      if (elMem) elMem.textContent = `${memCount} / ${TOTAL_SLIDES}`;
+      if (elQuiz) elQuiz.textContent = `${correctCount} / ${TOTAL_QUIZ}`;
+    }
+
+    function toggleMastery(checkbox) {
+      if (!checkbox) return;
+      const slide = checkbox.dataset.slide;
+      const kind = checkbox.dataset.kind;
+      appState.mastery[`${slide}_${kind}`] = checkbox.checked;
+      updateProgressUI();
+      persistState();
+    }
+
+    function answerQuiz(qId, chosenIdx, correctIdx) {
+      const card = document.querySelector(`.quiz-card[data-q="${qId}"]`);
+      if (!card) return;
+      const buttons = card.querySelectorAll(`.quiz-opt-btn`);
+      buttons.forEach((btn, idx) => {
+        btn.classList.remove(`is-correct`, `is-wrong`);
+        if (idx === correctIdx) {
+          btn.classList.add(`is-correct`);
+        } else if (idx === chosenIdx) {
+          btn.classList.add(`is-wrong`);
+        }
+      });
+
+      const isCorrect = chosenIdx === correctIdx;
+      const fb = document.getElementById(`fb-${qId}`);
+      const exp = quizExplanations[qId];
+      if (fb && exp) {
+        fb.textContent = isCorrect ? exp.ok : exp.bad;
+        fb.classList.add(`is-visible`);
+      }
+
+      appState.quizAnswers[qId] = { chosen: chosenIdx, correct: isCorrect };
+      updateProgressUI();
+      persistState();
+    }
+
+    function renderCpuStepper() {
+      const step = appState.cpuStep;
+      const msgs = {
+        1: `خطوة 1: الـ CPU شغال على Job 1 داخل الذاكرة.`,
+        2: `خطوة 2: Job 1 احتاج يقرأ من الهارد ديسك (I/O Wait). بدل ما الـ CPU يقف فاضي...`,
+        3: `خطوة 3 (Multiprogramming): الأوبريتنج سيستم ينقل الـ CPU فوراً لـ Job 2 عبر Job Scheduling.`,
+        4: `خطوة 4 (Multitasking): التبديل بيحصل بسرعة أقل من 1 ثانية (< 1 sec) عبر CPU Scheduling عشان المستخدم يتفاعل فوراً!`
+      };
+      for (let i = 1; i <= 4; i++) {
+        const box = document.getElementById(`cpu-s${i}`);
+        if (box) {
+          box.classList.toggle(`is-active`, i === step);
+        }
+      }
+      const lbl = document.getElementById(`cpu-step-label`);
+      const ro = document.getElementById(`cpu-readout`);
+      if (lbl) lbl.textContent = `خطوة ${step} من 4`;
+      if (ro) ro.textContent = msgs[step] || ``;
+    }
+
+    function stepCpuDemo(delta) {
+      let next = appState.cpuStep + delta;
+      if (next > 4) next = 1;
+      if (next < 1) next = 4;
+      appState.cpuStep = next;
+      renderCpuStepper();
+      persistState();
+    }
+
+    function renderModeStepper() {
+      const step = appState.modeStep;
+      const isTrap = appState.modeTrap;
+      const badge = document.getElementById(`mode-bit-badge`);
+      const ro = document.getElementById(`mode-readout`);
+
+      for (let i = 1; i <= 4; i++) {
+        const box = document.getElementById(`mode-s${i}`);
+        if (box) {
+          box.classList.remove(`is-active`, `is-trap`);
+          if (isTrap && i === 1) {
+            box.classList.add(`is-trap`);
+          } else if (!isTrap && i === step) {
+            box.classList.add(`is-active`);
+          }
+        }
+      }
+
+      if (isTrap) {
+        if (badge) badge.textContent = `"user" -> TRAP!`;
+        if (ro) ro.textContent = `⚠️ خطأ حماية! برنامج المستخدم حاول تنفيذ أمر حساس (Privileged instruction) في User Mode. الهاردوير رفضه وحوله كـ Trap للـ OS!`;
+        return;
+      }
+
+      const modeMap = {
+        1: { bit: `"user"`, msg: `1. برنامج المستخدم يعمل بشكل عادي والـ Mode bit = "user".` },
+        2: { bit: `"user" -> System Call`, msg: `2. البرنامج طلب خدمة من الـ OS (مثل فتح ملف) فأرسل System Call.` },
+        3: { bit: `"kernel"`, msg: `3. الهاردوير حول الـ Mode bit إلى "kernel"؛ الـ Kernel ينفذ الأمر الحساس بأمان.` },
+        4: { bit: `"user"`, msg: `4. عند الانتهاء (Return from call)، يعود الـ Mode bit إلى "user" ويكمل البرنامج.` }
+      };
+      const cur = modeMap[step] || modeMap[1];
+      if (badge) badge.textContent = cur.bit;
+      if (ro) ro.textContent = cur.msg;
+    }
+
+    function stepModeDemo(action) {
+      if (action === `hack`) {
+        appState.modeTrap = true;
+      } else if (action === `reset`) {
+        appState.modeTrap = false;
+        appState.modeStep = 1;
+      } else {
+        appState.modeTrap = false;
+        appState.modeStep = appState.modeStep >= 4 ? 1 : appState.modeStep + 1;
+      }
+      renderModeStepper();
+      persistState();
+    }
+
+    function toggleAllAnswers() {
+      appState.answersExpanded = !appState.answersExpanded;
+      const detailsList = document.querySelectorAll(`details.model-answer`);
+      detailsList.forEach(d => {
+        d.open = appState.answersExpanded;
+      });
+      const btn = document.getElementById(`toggle-answers-btn`);
+      if (btn) {
+        btn.textContent = appState.answersExpanded ? `إخفاء كل الإجابات النموذجية` : `إظهار كل الإجابات النموذجية`;
+      }
+      persistState();
+    }
+
+    function resetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `اضغط مرة أخرى لتأكيد التصفير`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `تصفير التقدم`;
+
+      appState.mastery = {};
+      appState.quizAnswers = {};
+      appState.cpuStep = 1;
+      appState.modeStep = 1;
+      appState.modeTrap = false;
+
+      document.querySelectorAll(`input[type="checkbox"][data-slide]`).forEach(cb => {
+        cb.checked = false;
+      });
+      document.querySelectorAll(`.quiz-opt-btn`).forEach(b => {
+        b.classList.remove(`is-correct`, `is-wrong`);
+      });
+      document.querySelectorAll(`.quiz-feedback`).forEach(fb => {
+        fb.textContent = ``;
+        fb.classList.remove(`is-visible`);
+      });
+
+      renderCpuStepper();
+      renderModeStepper();
+      updateProgressUI();
+      persistState();
+    }
+
+    function restoreStateToDOM(saved) {
+      if (!saved || typeof saved !== `object`) return;
+      if (saved.mastery) appState.mastery = saved.mastery;
+      if (saved.quizAnswers) appState.quizAnswers = saved.quizAnswers;
+      if (typeof saved.cpuStep === `number`) appState.cpuStep = saved.cpuStep;
+      if (typeof saved.modeStep === `number`) appState.modeStep = saved.modeStep;
+      if (typeof saved.modeTrap === `boolean`) appState.modeTrap = saved.modeTrap;
+      if (typeof saved.answersExpanded === `boolean`) appState.answersExpanded = saved.answersExpanded;
+
+      document.querySelectorAll(`input[type="checkbox"][data-slide]`).forEach(cb => {
+        const key = `${cb.dataset.slide}_${cb.dataset.kind}`;
+        cb.checked = Boolean(appState.mastery[key]);
+      });
+
+      const correctMap = {
+        q1: 1, q2: 0, q3: 2, q4: 1, q5: 0,
+        q6: 2, q7: 1, q8: 2, q9: 0, q10: 1,
+        q11: 0, q12: 2, q13: 0, q14: 1, q15: 2, q16: 1, q17: 0, q18: 1, q19: 1, q20: 0, q21: 1, q22: 1, q23: 1
+      };
+
+      Object.keys(appState.quizAnswers).forEach(qId => {
+        const ans = appState.quizAnswers[qId];
+        if (!ans || typeof ans.chosen !== `number`) return;
+        const card = document.querySelector(`.quiz-card[data-q="${qId}"]`);
+        if (!card) return;
+        const cIdx = correctMap[qId];
+        const btns = card.querySelectorAll(`.quiz-opt-btn`);
+        btns.forEach((b, idx) => {
+          b.classList.remove(`is-correct`, `is-wrong`);
+          if (idx === cIdx) b.classList.add(`is-correct`);
+          else if (idx === ans.chosen) b.classList.add(`is-wrong`);
+        });
+        const fb = document.getElementById(`fb-${qId}`);
+        const exp = quizExplanations[qId];
+        if (fb && exp) {
+          fb.textContent = ans.correct ? exp.ok : exp.bad;
+          fb.classList.add(`is-visible`);
+        }
+      });
+
+      if (appState.answersExpanded) {
+        document.querySelectorAll(`details.model-answer`).forEach(d => { d.open = true; });
+        const btn = document.getElementById(`toggle-answers-btn`);
+        if (btn) btn.textContent = `إخفاء كل الإجابات النموذجية`;
+      }
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          restoreStateToDOM(saved);
+        }
+      } catch (e) {
+        // Proceed cleanly with default state
+      }
+      renderCpuStepper();
+      renderModeStepper();
+      updateProgressUI();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
