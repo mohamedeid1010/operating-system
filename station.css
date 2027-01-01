@@ -970,7 +970,7 @@ body:not(.ep-mode) .ep-nav, .rt-mode .ep-nav { display: none; }
 @media (max-width: 1230px) { .side-progress { left: 8px; top: auto; bottom: 10px; transform: none; width: 58px; height: 58px; } .side-progress > div { width: 46px; height: 46px; } .side-progress b { font-size: 0.9rem; } .side-progress small { display: none; } }
 @media print { .side-progress { display: none; } }
   
-/* ---- lectures 3 and 4 ---- */
+/* ---- lectures 3 to 6 ---- */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 2rem; }
 .hero > :is(.net, .hero-foot) { grid-column: 1 / -1; }
 .hero-art { width: 250px; grid-row: 1 / 3; grid-column: 2; align-self: center; background: none; --c: #1558b0; }
@@ -981,5 +981,9 @@ body:not(.ep-mode) .ep-nav, .rt-mode .ep-nav { display: none; }
 .slide-card.is-extra { border: 0; border-radius: 14px; }
 .xt { max-width: 62ch; font-size: 1.1rem; line-height: 1.95; }
 .lead h3 { margin: 0 0 0.3rem; }
+.mem-en { overflow-wrap: anywhere; }
+math mfrac > * { math-depth: 0; padding: 0.1em 0.2em; }
+.my-note math, .mem-en math { vertical-align: middle; }
+@media (max-width: 520px) { .my-note math, .mem-en math { font-size: 0.85em; } }
 @media (max-width: 720px) { .hero { display: block; } .hero-art { display: none; } }
 @media (prefers-reduced-motion: reduce) { .hero-art .tr { animation: none; } }
