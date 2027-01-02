@@ -284,6 +284,8 @@ initApp();
   const hash = () => { const t = location.hash && document.getElementById(location.hash.slice(1)), s = t && t.closest('.slide-card, .review-box'); if (s) go(s.id); };
   draw(); hash(); addEventListener('hashchange', hash);
   document.addEventListener('DOMContentLoaded', () => setTimeout(draw, 0));
+  // Missions in lab.js report here.
+  window.gate = { win: win, slip: function (q) { q.dataset.slip = 1; fire = 0; score(); } };
 })();
 
 // Side circle: this lecture's own percentage, read from the lecture's progress counter.
