@@ -985,5 +985,24 @@ body:not(.ep-mode) .ep-nav, .rt-mode .ep-nav { display: none; }
 math mfrac > * { math-depth: 0; padding: 0.1em 0.2em; }
 .my-note math, .mem-en math { vertical-align: middle; }
 @media (max-width: 520px) { .my-note math, .mem-en math { font-size: 0.85em; } }
+.hero h1 { padding-bottom: 0.22em; } .sign h2.sign-name { padding-bottom: 0.16em; }
+.tale { display: grid; gap: 0.7rem; margin-block: 0.4rem 1.2rem; }
+.tale-ep { margin: 0; color: var(--c); font: 700 1rem/1.6 var(--sign); }
+.tale-say { margin: 0; max-width: 60ch; font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.38rem); line-height: 1.95; }
+.who { display: flex; flex-wrap: wrap; gap: 8px; margin: 0.4rem 0 0; padding: 0; list-style: none; }
+.who li { display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0.9rem; border-radius: 8px; background: var(--t); font-weight: 700; line-height: 1.6; max-width: 100%; }
+.who bdi { color: var(--c); overflow-wrap: anywhere; } .who span::after { content: ' ='; }
+.in-os { margin: 1.4rem 0 0; font: 700 1.15rem/1.6 var(--sign); }
+.recap { counter-reset: r var(--from, 0); display: grid; gap: 0; margin: 0 0 1rem; padding: 0; list-style: none; }
+.recap li { counter-increment: r; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; padding: 0.55rem 0; border-bottom: 1px solid var(--t); font-size: 1.1rem; line-height: 1.8; }
+.recap li::before { content: counter(r); flex: none; width: 2rem; color: var(--c); font: 700 1rem/1 var(--sign); text-align: center; }
+.recap span { flex: 0 1 auto; }
+.recap button { min-height: 44px; min-width: 96px; max-width: 100%; padding: 0.3rem 0.9rem; border: 2px dashed var(--c); border-radius: 8px; background: #fff; color: var(--c); font: 700 1rem/1.5 var(--sign); cursor: pointer; overflow-wrap: anywhere; }
+.recap button bdi { display: none; } .recap button[aria-expanded=true] { border-style: solid; background: var(--t); } .recap button[aria-expanded=true] bdi { display: inline; } .recap button[aria-expanded=true] i { display: none; } .recap i { font-style: normal; }
+.recap button:focus-visible, .recap-all:focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; }
+.recap-h { margin: 0 0 0.3rem; } .recap-p { margin: 0 0 0.6rem; }
+.recap-all { margin-bottom: 1.4rem; }
+@media (max-width: 520px) { .recap li { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; } .recap li::before { width: auto; } .recap button { min-width: 52px; } .recap button[aria-expanded=true] { grid-column: 2 / -1; justify-self: start; } }
+@media print { .recap button bdi { display: inline; } .recap button i { display: none; } }
 @media (max-width: 720px) { .hero { display: block; } .hero-art { display: none; } }
 @media (prefers-reduced-motion: reduce) { .hero-art .tr { animation: none; } }

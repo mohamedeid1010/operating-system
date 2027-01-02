@@ -1,0 +1,142 @@
+/* Lecture 9 only: calculator, simulator and formula boxes. */
+.formula-line {
+  direction: ltr;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.35rem);
+  font-weight: 700;
+  background: var(--surface-container-low);
+  border: var(--card-border);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  color: var(--on-surface);
+  overflow-x: auto;
+}
+.field-group {
+  display: grid;
+  gap: var(--space-xs);
+}
+.formula-box {
+  background: var(--background);
+  border: 2px solid var(--outline);
+  border-left: 6px solid var(--primary-container);
+  border-radius: var(--rounded);
+  padding: var(--space-lg);
+  margin: var(--space-md) 0;
+}
+.formula-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+  color: var(--tertiary);
+  margin-bottom: var(--space-xs);
+}
+.formula-eq {
+  direction: ltr;
+  text-align: left;
+  font-family: var(--font-label);
+  font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.35rem);
+  font-weight: 600;
+  color: var(--on-surface);
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  padding: 0.85rem 1rem;
+  border-radius: var(--rounded);
+  overflow-x: auto;
+  margin-bottom: var(--space-md);
+}
+.lab-panel {
+  background: var(--background);
+  border: 1px solid var(--outline);
+  border-radius: var(--rounded);
+  padding: var(--space-lg);
+  margin: var(--space-md) 0;
+}
+.controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: var(--space-md);
+  align-items: end;
+  margin-bottom: var(--space-md);
+}
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.field-group label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--on-surface-variant);
+}
+.field-group input,
+.field-group select {
+  font-family: var(--font-label);
+  font-size: 0.9375rem;
+  padding: 0.55rem 0.7rem;
+  min-height: 44px;
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  color: var(--on-surface);
+}
+.field-group select { padding-right: 2rem; }
+.field-group input:focus,
+.field-group select:focus { border-color: var(--secondary); }
+.metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: var(--space-sm);
+  margin: var(--space-md) 0;
+}
+.metric-tile {
+  background: var(--surface-container-low);
+  border: var(--card-border);
+  border-top: 3px solid var(--secondary);
+  border-radius: var(--rounded);
+  padding: 0.75rem;
+}
+.metric-tile .m-label {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+.metric-tile .m-val {
+  font-family: var(--font-headline);
+  font-size: 1.45rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+.inline-status {
+  font-family: var(--font-label);
+  font-size: 0.8125rem;
+  color: var(--error);
+  min-height: 1.2em;
+  margin-bottom: var(--space-sm);
+}
+.formula-box, .calc-steps { direction: ltr; text-align: left; }
+.formula-eq { overflow-wrap: anywhere; }
+.given { direction: ltr; text-align: left; padding: 0.8rem 1rem; background: var(--surface-container); border-left: 4px solid var(--secondary); border-radius: 4px; line-height: 1.8; }
+.field-group label { text-transform: none; }
+.star-note { color: var(--on-surface-variant); font-size: 0.92rem; }
+.pen-area { position: relative; }
+.pen-area .ring { padding: 0.05em 0.5em; margin: 0 0.1em; border: 2.5px solid #c01235; border-radius: 52% 48% 55% 45% / 60% 48% 52% 40%; white-space: nowrap; }
+.hand { display: block; width: fit-content; max-width: 100%; direction: rtl; text-align: right; color: #c01235; font-family: 'My Hand', 'Noto Sans Arabic', serif; font-weight: 400; font-size: 1.6rem; line-height: 1.4; transform: rotate(-1deg); }
+.hand.below { margin: 1.8rem 6% 0.4rem auto; }
+.hand.below.start { margin: 1.6rem auto 0.4rem 0; }
+.hand math { font-size: 1em; }
+.hand math, .hand math * { font-family: 'My Hand', 'Noto Sans Arabic', sans-serif; }
+.hand.math { margin-top: 0.5rem; }
+.hand.cell { margin: 0.1rem 0 0 auto; font-size: 1.35rem; }
+.pen-arrows { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.pen-arrows path { fill: none; stroke: #c01235; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.mock { margin-block: 1rem; }
+.net { flex-wrap: wrap; row-gap: 0.9rem; } .net-line { flex: 1 1 calc(var(--n) * 44px); }
+@media (max-width: 720px) { .net { flex-wrap: nowrap; } .net-line { display: block; flex: none; } .net-line b { margin-bottom: 0.2rem; } .net-track { justify-content: flex-start; } .net button { flex: 0 1 44px; width: auto; min-width: 0; } .net button span { width: 28px; height: 28px; border-width: 3px; font-size: 0.78rem; } .net [aria-current] span { width: 34px; height: 34px; font-size: 0.9rem; } }

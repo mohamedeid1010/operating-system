@@ -209,7 +209,7 @@ initApp();
       row.innerHTML = '<b></b>'; row.firstChild.textContent = t; row.append(track);
       track.append(...on.map(s => {
         const b = document.createElement('button'), rev = s.matches('.review-box'), name = s.dataset.title || s.querySelector('h2').textContent.trim();
-        b.type = 'button'; b.dataset.to = s.id; b.innerHTML = '<span></span>'; b.firstChild.textContent = rev ? 'م' : s.dataset.ep || '';
+        b.type = 'button'; b.dataset.to = s.id; b.innerHTML = '<span></span>'; b.firstChild.textContent = rev ? s.dataset.mark || 'م' : s.dataset.ep || '';
         b.className = rev ? 'is-rev' : s.dataset.ep ? '' : 'is-dot'; b.title = name;
         b.setAttribute('aria-label', (s.dataset.ep ? 'محطة ' + s.dataset.ep + ': ' : '') + name);
         if (won(s)) b.classList.add('is-ok');
@@ -221,6 +221,7 @@ initApp();
     const i = list.indexOf(cur), next = list[i + 1], prev = list[i - 1], name = s => s.dataset.title || s.querySelector('h2').textContent.trim();
     nav.innerHTML = '<p></p><div></div>';
     nav.firstChild.textContent = next ? (next.dataset.line !== cur.dataset.line ? 'خلّصت خط ' + LINES[cur.dataset.line - 1] + '. غيّر لخط ' + LINES[next.dataset.line - 1] + '.' : 'المحطة الجاية: ' + name(next)) : LECTURE.end;
+    if (cur.dataset.hook) nav.firstChild.textContent = cur.dataset.hook;
     const add = (t, to, c) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.dataset.to = to; if (c) b.className = c; nav.lastChild.append(b); };
     if (next) add('اركب: ' + name(next), next.id, 'go');
     if (prev) add('ارجع محطة', prev.id);
@@ -260,6 +261,8 @@ initApp();
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.to) return go(b.dataset.to);
     if (b.matches('.key-btn')) { st.key = !st.key; return draw(); }
+    if (b.matches('.recap button')) return b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true'));
+    if (b.matches('.recap-all')) { const l = $$('.recap button', b.closest('.review-box')), on = l.some(x => x.getAttribute('aria-expanded') !== 'true'); l.forEach(x => x.setAttribute('aria-expanded', String(on))); b.textContent = on ? 'اخفي الكل' : 'اكشف الكل'; return; }
     if (b.matches('.view-btn')) { st.ep = !st.ep; return draw(); }
     if (b.id === 'reset-progress-btn' && b.dataset.armed === 'false') {
       st.got = {}; fire = 0;
